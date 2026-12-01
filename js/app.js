@@ -20,6 +20,7 @@
   let routeParams = null;
   let deferredInstallPrompt = null;
   let isUnlocked = false;
+  let stateInitialized = false;
   let pinBuffer = '';
 
   // Transaction Modal State

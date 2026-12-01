@@ -95,7 +95,7 @@ Personal Ledger is a complete, zero-dependency, offline-first personal finance w
 ---
 
 ## 7. Offline Service Worker, Self-Tests & Python Tools
-- **`sw.js`**: Pre-caches `CORE_ASSETS` including `./index.html`, `./guide.html`, `./manifest.webmanifest`, `./assets/icon.svg`, all CSS, and all JS modules under cache key `personal-ledger-v1.0.4`.
+- **`sw.js`**: Pre-caches `CORE_ASSETS` including `./index.html`, `./guide.html`, `./manifest.webmanifest`, `./assets/icon.svg`, all CSS, and all JS modules under cache key `personal-ledger-v1.0.5` using network-first updates with offline cache fallback.
 - **`tests/self-test.html`**: Browser test runner verifying math parsing, balance/transfer/lend/borrow math, split budget rollovers, recurring endDate/month-end math, CSV quoting/parsing, JSON merge, SHA-256 PIN hashing, and A4 HTML sanitization.
 - **`tools/serve.py`**: Local stdlib HTTP server with proper `.webmanifest` / `.svg` MIME types.
 - **`tools/build_portable.py`**: Bundles CSS, JS, and SVG into a single standalone `dist/personal-ledger-portable.html`.
