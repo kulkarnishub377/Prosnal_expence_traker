@@ -14,6 +14,20 @@
   <link rel="stylesheet" href="./css/tokens.css">
   <link rel="stylesheet" href="./css/layout.css">
   <link rel="stylesheet" href="./css/components.css">
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('sk_personal_ledger_mirror_v1');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.settings) {
+            if (parsed.settings.theme) document.documentElement.setAttribute('data-theme', parsed.settings.theme);
+            if (parsed.settings.pinEnabled) document.documentElement.classList.add('pin-prelock');
+          }
+        }
+      } catch (_) {}
+    })();
+  </script>
 </head>
 <body>
   <div class="app-shell">
@@ -118,9 +132,7 @@
         </div>
       </header>
 
-      <main class="content-wrap" id="app-content">
-        <div class="card">Loading local ledger...</div>
-      </main>
+      <main class="content-wrap" id="app-content"></main>
     </div>
 
     <!-- Mobile Bottom Tab Bar -->
@@ -171,6 +183,13 @@
                 <span class="xs muted" id="tx-calc-preview">Supports +, -, *, / (e.g. 240+65)</span>
               </label>
               <input type="text" inputmode="decimal" class="input input-lg-amount" id="tx-amount" placeholder="0.00" required autocomplete="off">
+              <div class="calc-ops-bar" id="tx-calc-ops">
+                <button type="button" class="btn btn-xs calc-op-btn" data-op="+">+</button>
+                <button type="button" class="btn btn-xs calc-op-btn" data-op="-">−</button>
+                <button type="button" class="btn btn-xs calc-op-btn" data-op="*">×</button>
+                <button type="button" class="btn btn-xs calc-op-btn" data-op="/">÷</button>
+                <button type="button" class="btn btn-xs calc-op-btn" data-op="=">=</button>
+              </div>
             </div>
 
             <div class="field">
@@ -303,23 +322,16 @@
         <img src="./assets/icon.svg" alt="" class="brand-logo">
         <span>Ledger Locked</span>
       </div>
-      <div class="small muted" id="pin-prompt-label">Enter your PIN to unlock local records</div>
-      <div class="pin-dots" id="pin-dots"></div>
-      <div class="xs expense-text pin-err-slot" id="pin-error"></div>
-      <div class="pin-pad" id="pin-pad">
-        <button type="button" class="pin-key" data-pin="1">1</button>
-        <button type="button" class="pin-key" data-pin="2">2</button>
-        <button type="button" class="pin-key" data-pin="3">3</button>
-        <button type="button" class="pin-key" data-pin="4">4</button>
-        <button type="button" class="pin-key" data-pin="5">5</button>
-        <button type="button" class="pin-key" data-pin="6">6</button>
-        <button type="button" class="pin-key" data-pin="7">7</button>
-        <button type="button" class="pin-key" data-pin="8">8</button>
-        <button type="button" class="pin-key" data-pin="9">9</button>
-        <button type="button" class="pin-key" data-pin="clear">Clr</button>
-        <button type="button" class="pin-key" data-pin="0">0</button>
-        <button type="button" class="pin-key" data-pin="back">⌫</button>
-      </div>
+      <div class="small muted" id="pin-prompt-label">Enter your 4-digit PIN to unlock</div>
+      <form id="pin-unlock-form" class="stack-sm">
+        <div class="pin-dots" id="pin-dots"></div>
+        <div class="row gap-1">
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" class="input pin-native-input flex-1 num" id="pin-native-input" placeholder="4-digit PIN" aria-label="Enter 4-digit PIN" required>
+          <button type="button" class="btn btn-sm" id="pin-show-toggle">Show</button>
+        </div>
+        <div class="xs expense-text pin-err-slot" id="pin-error"></div>
+        <button type="submit" class="btn btn-primary btn-block" id="pin-submit-btn">Unlock</button>
+      </form>
     </div>
   </div>
 

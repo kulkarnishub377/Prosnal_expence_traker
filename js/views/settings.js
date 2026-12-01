@@ -273,42 +273,52 @@
     const bodyHtml = `
       <form id="pin-setup-form" class="stack-sm">
         <div class="field">
-          <label class="field-label" for="new-pin-input">Enter 4 to 6 Digit PIN</label>
-          <input type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" class="input" id="new-pin-input" required placeholder="e.g. 4829">
+          <label class="field-label" for="new-pin-input">Enter 4-Digit PIN</label>
+          <input type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" class="input num pin-native-input" id="new-pin-input" required placeholder="••••">
         </div>
         <div class="field">
-          <label class="field-label" for="confirm-pin-input">Confirm PIN</label>
-          <input type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" class="input" id="confirm-pin-input" required placeholder="Re-enter PIN">
+          <label class="field-label" for="confirm-pin-input">Confirm 4-Digit PIN</label>
+          <input type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" class="input num pin-native-input" id="confirm-pin-input" required placeholder="••••">
         </div>
-        <div class="xs muted">PIN is hashed locally on this device using SHA-256. Keep a JSON backup in case you forget your PIN.</div>
+        <div class="xs muted">4-digit PIN is hashed locally on this device using SHA-256. Keep a JSON backup in case you forget your PIN.</div>
       </form>
     `;
     const footerHtml = `
       <button type="button" class="btn" id="pin-cancel">Cancel</button>
-      <button type="submit" form="pin-setup-form" class="btn btn-primary">Save PIN Lock</button>
+      <button type="submit" form="pin-setup-form" class="btn btn-primary">Save 4-Digit PIN</button>
     `;
     App.ui.openModal({
-      title: 'Set Local App PIN',
+      title: 'Set 4-Digit App PIN',
       bodyHtml,
       footerHtml,
       onMount: () => {
+        const newPinEl = document.getElementById('new-pin-input');
+        const confPinEl = document.getElementById('confirm-pin-input');
+        [newPinEl, confPinEl].forEach((inp) => {
+          inp.addEventListener('input', () => {
+            inp.value = inp.value.replace(/\D/g, '').slice(0, 4);
+          });
+        });
         document.getElementById('pin-cancel').addEventListener('click', App.ui.closeModal);
         document.getElementById('pin-setup-form').addEventListener('submit', async (e) => {
           e.preventDefault();
-          const p1 = document.getElementById('new-pin-input').value.trim();
-          const p2 = document.getElementById('confirm-pin-input').value.trim();
-          if (!/^\d{4,6}$/.test(p1)) {
-            App.ui.toast('PIN must be 4 to 6 digits.');
+          const p1 = newPinEl.value.trim();
+          const p2 = confPinEl.value.trim();
+          if (!/^\d{4}$/.test(p1)) {
+            App.ui.toast('PIN must be exactly 4 digits.');
+            newPinEl.focus();
             return;
           }
           if (p1 !== p2) {
             App.ui.toast('PIN entries do not match.');
+            confPinEl.focus();
             return;
           }
           await App.state.setPin(p1);
           App.ui.closeModal();
-          App.ui.toast('Local PIN lock enabled.');
+          App.ui.toast('4-digit PIN lock enabled.');
         });
+        global.setTimeout(() => newPinEl.focus(), 20);
       }
     });
   }

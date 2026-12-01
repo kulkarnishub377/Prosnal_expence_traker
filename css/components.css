@@ -514,7 +514,6 @@
   height: 100%;
   background: var(--accent-primary);
   border-radius: var(--radius-xs);
-  transition: width 0.2s ease;
 }
 
 .progress-fill.warn { background: var(--warning-color); }
@@ -684,11 +683,39 @@
   text-align: center;
 }
 
+html.pin-prelock .app-shell {
+  visibility: hidden;
+}
+
+html.pin-prelock .pin-overlay {
+  display: flex !important;
+}
+
+.pin-native-input {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  height: 38px;
+}
+
+.calc-ops-bar {
+  display: flex;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.calc-op-btn {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
 .pin-dots {
   display: flex;
   justify-content: center;
   gap: 8px;
-  margin: 12px 0;
+  margin: 10px 0 6px;
 }
 
 .pin-dot {
@@ -702,26 +729,6 @@
 .pin-dot.filled {
   background: var(--accent-primary);
   border-color: var(--accent-primary);
-}
-
-.pin-pad {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-
-.pin-key {
-  height: 44px;
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-sm);
-  background: var(--bg-subtle);
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.pin-key:hover {
-  background: var(--bg-hover);
 }
 
 /* Charts */
