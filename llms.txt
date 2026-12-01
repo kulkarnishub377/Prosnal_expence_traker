@@ -11,7 +11,7 @@
 ## Core Files
 - [index.html](./index.html): Responsive app shell (desktop sidebar, mobile bottom nav, Transaction modal with `Expense | Income | Transfer | Borrow / Give`, generic modal, PIN lock overlay, `#print-sheet-root`).
 - [guide.html](./guide.html): Standalone printable offline feature presentation & user guide.
-- [manifest.webmanifest](./manifest.webmanifest) & [sw.js](./sw.js): PWA manifest and network-first offline Service Worker (`personal-ledger-v1.0.6`).
+- [manifest.webmanifest](./manifest.webmanifest) & [sw.js](./sw.js): PWA manifest and network-first offline Service Worker (`personal-ledger-v1.0.7`).
 - [css/tokens.css](./css/tokens.css), [css/layout.css](./css/layout.css), [css/components.css](./css/components.css): Theme variables, responsive grid/nav, `@media print` A4 rules, and utility/component classes.
 - [js/namespace.js](./js/namespace.js): Currency/date/HTML-escaping/image-compression/data-URI-safety helpers and default categories/accounts.
 - [js/calc.js](./js/calc.js): Recursive-descent arithmetic expression parser, account balance engine (`income`, `expense`, `transfer`, `lend`, `borrow`), split breakdown, filtering, budget status/rollover/pace, recurring date advancement, and report series calculations.

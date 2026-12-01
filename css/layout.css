@@ -9,7 +9,7 @@
 html, body {
   margin: 0;
   padding: 0;
-  height: 100%;
+  min-height: 100%;
   background: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-sans);
@@ -268,8 +268,8 @@ a:hover {
   gap: var(--space-3);
 }
 
-.mobile-menu-btn,
-.sidebar-close-btn,
+.btn.mobile-menu-btn,
+.btn.sidebar-close-btn,
 .sidebar-backdrop {
   display: none;
 }
@@ -293,7 +293,7 @@ a:hover {
 }
 
 @media (max-width: 767px) {
-  .mobile-menu-btn {
+  .btn.mobile-menu-btn {
     display: inline-flex;
   }
 
@@ -325,7 +325,7 @@ a:hover {
     box-shadow: var(--shadow-modal);
   }
 
-  body.mobile-nav-open .sidebar-close-btn {
+  body.mobile-nav-open .btn.sidebar-close-btn {
     display: inline-flex;
   }
 
