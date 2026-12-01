@@ -3841,6 +3841,10 @@ svg[stroke="currentColor"] {
 </style>
   <script>
     (function () {
+      // Remember where the app lives; 404.html and 500.html link back to it.
+      try {
+        if (location.protocol !== 'file:') localStorage.setItem('hishob_home', new URL('./', location.href).pathname);
+      } catch (_) {}
       try {
         var raw = localStorage.getItem('sk_personal_ledger_mirror_v1');
         if (raw) {
@@ -14001,11 +14005,86 @@ svg[stroke="currentColor"] {
       : (activeRoute === 'goals' ? { ...(routeParams || {}), tab: 'goals' } : routeParams);
     routeParams = null;
     if (view && typeof view.render === 'function') {
-      view.render(container, params);
+      try {
+        // Some pages render asynchronously, so catch both sync throws and rejections.
+        Promise.resolve(view.render(container, params)).catch((err) => renderViewError(container, err));
+      } catch (err) {
+        renderViewError(container, err);
+      }
     } else {
-      container.innerHTML = `<div class="card">View "${escHtml(activeRoute)}" could not be loaded.</div>`;
+      renderViewError(container, new Error('The "' + activeRoute + '" page is missing.'));
     }
   }
+
+  // One page failing should not take the whole app down: show a message with a way out.
+  function renderViewError(container, err) {
+    if (global.console) global.console.error('[Hishob] page failed:', err);
+    const title = ROUTE_TITLES[activeRoute] || 'this page';
+    container.innerHTML = `
+      <section class="card stack-sm" role="alert">
+        <h2 class="card-title">${escHtml(title)} could not be shown</h2>
+        <p class="small secondary">Something went wrong while opening it. Your entries are safe on this device.</p>
+        <div class="row wrap gap-2">
+          <button type="button" class="btn btn-primary btn-sm" id="view-error-retry">Try again</button>
+          ${activeRoute !== 'overview' ? '<button type="button" class="btn btn-sm" id="view-error-home">Go to Overview</button>' : ''}
+        </div>
+        <details class="settings-details"><summary>Technical details</summary>
+          <pre class="xs muted" style="white-space:pre-wrap;margin:8px 0 0">${escHtml(String((err && (err.stack || err.message)) || err)).slice(0, 1200)}</pre>
+        </details>
+      </section>`;
+    const retry = document.getElementById('view-error-retry');
+    if (retry) retry.addEventListener('click', () => render());
+    const home = document.getElementById('view-error-home');
+    if (home) home.addEventListener('click', () => navigate('overview'));
+  }
+
+  // Full-screen fallback for a failure while the app is starting. Works with no
+  // CSS, no other scripts and no 500.html (so it also works in the single-file build).
+  let bootFinished = false;
+  let crashShown = false;
+  function showCrashScreen(err) {
+    if (crashShown) return;
+    crashShown = true;
+    if (global.console) global.console.error('[Hishob] failed to start:', err);
+    let raw = null;
+    try { raw = global.localStorage.getItem('sk_personal_ledger_mirror_v1'); } catch (_) { /* storage blocked */ }
+    const box = document.createElement('div');
+    box.setAttribute('role', 'alert');
+    box.style.cssText = 'position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:24px;background:#F0F3EE;color:#101A16;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;overflow:auto';
+    box.innerHTML = `
+      <div style="max-width:380px">
+        <div style="font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1">500</div>
+        <h1 style="margin:10px 0 8px;font-size:24px">Something went wrong</h1>
+        <p style="margin:0 0 18px;color:#43524B">Hishob couldn’t start. This is a problem in the app, not something you did.</p>
+        <p style="margin:0 0 20px;padding:10px 14px;border-radius:10px;background:#FCEFD6;color:#7A4A00;font-size:14px;text-align:left">${raw ? 'Your entries are stored on this device and haven’t been deleted.' : 'No copy of your entries could be read here.'}</p>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button type="button" id="crash-reload" style="height:48px;border-radius:10px;border:0;background:#0E4D3A;color:#fff;font:inherit;font-weight:650;cursor:pointer">Try again</button>
+          ${raw ? '<button type="button" id="crash-save" style="height:48px;border-radius:10px;border:1px solid #DDE3DB;background:#fff;color:#101A16;font:inherit;font-weight:650;cursor:pointer">Download my data</button>' : ''}
+        </div>
+        <details style="margin-top:16px;text-align:left;font-size:12px;color:#69776F"><summary style="cursor:pointer">Technical details</summary>
+          <pre style="white-space:pre-wrap;margin:8px 0 0"></pre></details>
+      </div>`;
+    box.querySelector('pre').textContent = String((err && (err.stack || err.message)) || err).slice(0, 1200);
+    document.body.appendChild(box);
+    box.querySelector('#crash-reload').addEventListener('click', () => global.location.reload());
+    const saveBtn = box.querySelector('#crash-save');
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => {
+        const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'hishob-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        global.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+    }
+  }
+  // Errors before the first screen is up mean the app cannot start. After that, a
+  // single failing click or page must not replace the whole app.
+  global.addEventListener('error', (e) => { if (!bootFinished) showCrashScreen(e.error || e.message); });
+  global.addEventListener('unhandledrejection', (e) => { if (!bootFinished) showCrashScreen(e.reason); });
 
   function navigate(route, params) {
     setMobileNavOpen(false);
@@ -14358,6 +14437,7 @@ svg[stroke="currentColor"] {
     // Home-screen / app-icon shortcuts change the URL hash while the app is
     // already open (no reload), so keep listening.
     global.addEventListener('hashchange', handleLaunchHash);
+    bootFinished = true;
   }
 
   // Shortcuts from the installed app icon: #add, #add-income, #add-transfer,
@@ -14387,7 +14467,7 @@ svg[stroke="currentColor"] {
     }
   }
 
-  document.addEventListener('DOMContentLoaded', boot);
+  document.addEventListener('DOMContentLoaded', () => { boot().catch(showCrashScreen); });
 })(window);
 
 </script>

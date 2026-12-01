@@ -22,6 +22,10 @@
   <link rel="stylesheet" href="./css/components.css">
   <script>
     (function () {
+      // Remember where the app lives; 404.html and 500.html link back to it.
+      try {
+        if (location.protocol !== 'file:') localStorage.setItem('hishob_home', new URL('./', location.href).pathname);
+      } catch (_) {}
       try {
         var raw = localStorage.getItem('sk_personal_ledger_mirror_v1');
         if (raw) {

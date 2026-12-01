@@ -26,6 +26,11 @@ A practical, fast, pure **HTML / CSS / JavaScript** personal expense tracker des
 - Long-press the app icon (Android/desktop) for shortcuts: **Add expense, Add income, Transactions, Budgets**.
 - **A name or icon change does not reach apps that are already installed.** Uninstall and install again (on iPhone: remove from Home Screen, then Share, Add to Home Screen). Bump `CACHE_NAME` in `sw.js` when you ship changes so browsers fetch fresh files.
 
+#### Error pages (404 and 500)
+- **`404.html`**: GitHub Pages (and Netlify / Firebase Hosting) serve it automatically for any address that does not exist. It is fully self-contained because it is served from the broken address itself, so relative links would not work. Its "Open Hishob" button uses the address the app saved the last time it opened (`hishob_home` in localStorage), so it also works when the app lives in a sub-folder.
+- **`500.html`**: static hosts cannot serve a 500 page on their own. It is used by `python tools/serve.py` when something fails on the server, and it offers "Download my data" when a copy of the ledger is readable in the browser.
+- **In the app:** if one page throws an error it shows a message with "Try again" instead of a blank area, and if the app cannot start at all it shows a full-screen "Something went wrong" with "Try again" and "Download my data". This works without any other file, so it also works in the single-file portable build.
+
 ### 2. Direct Browser Open (Desktop)
 Double-click `index.html` directly — all scripts use classic ordered loading (zero build step, zero CORS issues).
 

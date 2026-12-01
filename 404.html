@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0E4D3A">
+  <title>Page not found — Hishob</title>
+  <!--
+    Static hosts (GitHub Pages, Netlify, Firebase Hosting) serve this file for any
+    address that does not exist, and they serve it from that address. So everything
+    here is inline: relative links to css/ or assets/ would break on deep URLs.
+  -->
+  <style>
+    :root {
+      --bg: #F0F3EE; --card: #FFFFFF; --ink: #101A16; --ink-2: #43524B; --ink-3: #69776F;
+      --line: #DDE3DB; --green: #0E4D3A; --green-hover: #0A3B2C; --on-green: #FFFFFF;
+      --coin-a: #FFC93C; --coin-b: #EE9F00; --coin-ink: #6B3F00;
+    }
+    :root[data-theme="dark"] {
+      --bg: #0A110E; --card: #121C17; --ink: #EAF3EE; --ink-2: #B3C4BB; --ink-3: #82958B;
+      --line: #22332A; --green: #2FBF85; --green-hover: #45D09A; --on-green: #08130E;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); }
+    body {
+      font-family: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+      display: grid; place-items: center; min-height: 100vh; min-height: 100dvh; padding: 24px 20px;
+    }
+    main { width: 100%; max-width: 440px; text-align: center; }
+    .code {
+      display: flex; align-items: center; justify-content: center; gap: 0.02em;
+      margin: 0 0 8px; font-weight: 800; letter-spacing: -0.04em; line-height: 1;
+      font-size: clamp(96px, 28vw, 148px);
+    }
+    .code svg { width: 0.78em; height: 0.78em; flex-shrink: 0; margin: 0 0.04em; }
+    h1 { margin: 0 0 10px; font-size: 24px; letter-spacing: -0.015em; }
+    p { margin: 0 auto 24px; max-width: 34ch; color: var(--ink-2); }
+    .actions { display: flex; flex-direction: column; gap: 10px; align-items: stretch; max-width: 320px; margin: 0 auto; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 20px;
+      border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+      font: inherit; font-weight: 650; text-decoration: none; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--ink-3); }
+    .btn-primary { background: var(--green); border-color: var(--green); color: var(--on-green); }
+    .btn-primary:hover { background: var(--green-hover); border-color: var(--green-hover); }
+    .btn:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+    .note { margin-top: 28px; font-size: 13px; color: var(--ink-3); }
+    .brand { display: inline-flex; align-items: center; gap: 8px; margin-top: 36px; font-weight: 700; color: var(--ink-2); font-size: 14px; }
+    .brand svg { width: 22px; height: 22px; border-radius: 6px; }
+  </style>
+  <script>
+    // Follow the theme the person chose in the app (the app mirrors it into localStorage).
+    (function () {
+      try {
+        var raw = localStorage.getItem('sk_personal_ledger_mirror_v1');
+        var t = raw && JSON.parse(raw).settings && JSON.parse(raw).settings.theme;
+        if (t === 'system' || !t) t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (_) {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      }
+    })();
+  </script>
+</head>
+<body>
+  <main>
+    <div class="code" role="img" aria-label="Error 404">
+      4
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs><linearGradient id="coin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC93C"/><stop offset="1" stop-color="#EE9F00"/></linearGradient></defs>
+        <circle cx="50" cy="50" r="49" fill="url(#coin)"/>
+        <circle cx="50" cy="50" r="37" fill="none" stroke="#B06F00" stroke-opacity=".4" stroke-width="4.5"/>
+        <g fill="none" stroke="#6B3F00" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(50 50) scale(.96) translate(-316 -262)">
+          <g transform="translate(0 -2)"><path d="M297 243H335"/><path d="M297 257H335"/><path d="M305 243H318a13 13 0 0 1 0 26H305l22 21"/></g>
+        </g>
+      </svg>
+      4
+    </div>
+    <h1>This page doesn’t exist</h1>
+    <p>The link may be old or mistyped. Nothing in your ledger has changed.</p>
+    <div class="actions">
+      <a class="btn btn-primary" id="home" href="/">Open Hishob</a>
+      <button class="btn" type="button" id="back">Go back</button>
+    </div>
+    <div class="brand" aria-hidden="true">
+      <svg viewBox="0 0 512 512"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#136B50"/><stop offset="1" stop-color="#0A3B2C"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="url(#b)"/><path d="M138 118c0-9 7-16 16-16h26c9 0 16 7 16 16v204h170c9 0 16 7 16 16v22c0 9-7 16-16 16H154c-9 0-16-7-16-16V118z" fill="#F2FAF5"/></svg>
+      Hishob
+    </div>
+  </main>
+  <script>
+    // Find the app's own address. The app saves it the last time it opened
+    // (the app can live in a sub-folder, e.g. /myrepo/, which a 404 cannot guess).
+    (function () {
+      var home = '/';
+      try { home = localStorage.getItem('hishob_home') || home; } catch (_) {}
+      document.getElementById('home').setAttribute('href', home);
+      var back = document.getElementById('back');
+      if (history.length < 2) back.style.display = 'none';
+      back.addEventListener('click', function () { history.back(); });
+    })();
+  </script>
+</body>
+</html>
