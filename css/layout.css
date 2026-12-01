@@ -268,6 +268,12 @@ a:hover {
   gap: var(--space-3);
 }
 
+.mobile-menu-btn,
+.sidebar-close-btn,
+.sidebar-backdrop {
+  display: none;
+}
+
 /* Mobile Bottom Nav */
 .mobile-nav {
   display: none;
@@ -287,8 +293,40 @@ a:hover {
 }
 
 @media (max-width: 767px) {
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
   .sidebar {
     display: none;
+  }
+
+  body.mobile-nav-open {
+    overflow: hidden;
+  }
+
+  body.mobile-nav-open .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 16, 15, 0.48);
+    z-index: 50;
+  }
+
+  body.mobile-nav-open .sidebar {
+    display: flex;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 256px;
+    max-width: 84vw;
+    z-index: 55;
+    box-shadow: var(--shadow-modal);
+  }
+
+  body.mobile-nav-open .sidebar-close-btn {
+    display: inline-flex;
   }
 
   .main-area {
@@ -381,7 +419,7 @@ a:hover {
 }
 
 @media print {
-  .sidebar, .topbar, .mobile-nav, .no-print, .toast-container, .modal-backdrop, .pin-overlay {
+  .sidebar, .sidebar-backdrop, .topbar, .mobile-nav, .no-print, .toast-container, .modal-backdrop, .pin-overlay {
     display: none !important;
   }
   body.printing-a4-report .app-shell {

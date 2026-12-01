@@ -557,52 +557,93 @@
   // =========================================================================
   let pinVerifying = false;
 
-  function renderPinDots(filledCount) {
+  function isLegacyMultiDigitPin() {
+    if (!stateInitialized) return false;
+    const s = App.state.getData().settings;
+    return Boolean(s && s.pinEnabled && !s.pinLength);
+  }
+
+  function renderPinDots(filledCount, totalDots) {
     const dots = document.getElementById('pin-dots');
     if (!dots) return;
     const count = typeof filledCount === 'number' ? filledCount : pinBuffer.length;
+    const total = typeof totalDots === 'number' ? totalDots : 4;
     let html = '';
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < total; i++) {
       html += `<span class="pin-dot ${i < count ? 'filled' : ''}"></span>`;
     }
     dots.innerHTML = html;
   }
 
-  function showLockScreen() {
+  function showLockScreen(preserveExisting) {
     isUnlocked = false;
-    pinBuffer = '';
     const inputEl = document.getElementById('pin-native-input');
     const errEl = document.getElementById('pin-error');
     const toggleBtn = document.getElementById('pin-show-toggle');
+    const legacy = isLegacyMultiDigitPin();
+    const maxLen = legacy ? 6 : 4;
+
     if (inputEl) {
-      inputEl.value = '';
+      inputEl.maxLength = maxLen;
+      if (!preserveExisting) {
+        inputEl.value = '';
+      } else {
+        inputEl.value = String(inputEl.value || '').replace(/\D/g, '').slice(0, maxLen);
+      }
       inputEl.type = 'password';
     }
+    pinBuffer = preserveExisting && inputEl ? inputEl.value : '';
     if (toggleBtn) {
       toggleBtn.textContent = 'Show';
       toggleBtn.setAttribute('aria-pressed', 'false');
     }
     if (errEl) errEl.textContent = '';
-    renderPinDots(0);
+    renderPinDots(pinBuffer.length, Math.max(4, pinBuffer.length));
     document.getElementById('pin-overlay').classList.remove('hidden');
     document.documentElement.classList.remove('pin-prelock');
-    if (inputEl) {
+    if (inputEl && document.activeElement !== inputEl) {
       requestAnimationFrame(() => inputEl.focus());
     }
+  }
+
+  function finishUnlockSuccess(inputEl, errEl) {
+    isUnlocked = true;
+    pinBuffer = '';
+    if (inputEl) {
+      inputEl.value = '';
+      inputEl.maxLength = 4;
+      inputEl.blur();
+    }
+    if (errEl) errEl.textContent = '';
+    renderPinDots(0, 4);
+    document.getElementById('pin-overlay').classList.add('hidden');
+    document.documentElement.classList.remove('pin-prelock');
   }
 
   async function attemptUnlock(rawVal, forceSubmit) {
     const inputEl = document.getElementById('pin-native-input');
     const errEl = document.getElementById('pin-error');
+    const legacy = isLegacyMultiDigitPin();
+    const maxLen = legacy ? 6 : 4;
     const clean = String(rawVal !== undefined ? rawVal : (inputEl ? inputEl.value : ''))
       .replace(/\D/g, '')
-      .slice(0, 4);
+      .slice(0, maxLen);
 
     if (inputEl && inputEl.value !== clean) {
       inputEl.value = clean;
     }
     pinBuffer = clean;
-    renderPinDots(clean.length);
+    renderPinDots(clean.length, Math.max(4, clean.length));
+
+    if (!stateInitialized) {
+      if (errEl) errEl.textContent = '';
+      return;
+    }
+
+    if (isUnlocked || !App.state.getData().settings.pinEnabled) {
+      finishUnlockSuccess(inputEl, errEl);
+      return;
+    }
 
     if (clean.length < 4) {
       if (errEl) {
@@ -617,25 +658,27 @@
     try {
       const ok = await App.state.verifyPin(clean);
       if (ok) {
-        isUnlocked = true;
-        pinBuffer = '';
-        if (inputEl) {
-          inputEl.value = '';
-          inputEl.blur();
+        if (legacy && clean.length === 4) {
+          App.state.updateSettings({ pinLength: 4 }).catch(() => {});
+        } else if (legacy && clean.length > 4) {
+          toast('Unlocked. Open Settings to update to a 4-digit PIN.');
         }
-        if (errEl) errEl.textContent = '';
-        renderPinDots(0);
-        document.getElementById('pin-overlay').classList.add('hidden');
-        document.documentElement.classList.remove('pin-prelock');
-      } else {
-        if (errEl) errEl.textContent = 'Incorrect 4-digit PIN';
-        pinBuffer = '';
-        if (inputEl) {
-          inputEl.value = '';
-          inputEl.focus();
-        }
-        renderPinDots(0);
+        finishUnlockSuccess(inputEl, errEl);
+        return;
       }
+
+      if (legacy && clean.length < 6 && !forceSubmit) {
+        if (errEl) errEl.textContent = '';
+        return;
+      }
+
+      if (errEl) errEl.textContent = legacy ? 'Incorrect PIN' : 'Incorrect 4-digit PIN';
+      pinBuffer = '';
+      if (inputEl) {
+        inputEl.value = '';
+        inputEl.focus();
+      }
+      renderPinDots(0, 4);
     } finally {
       pinVerifying = false;
     }
@@ -672,6 +715,8 @@
     }
 
     document.getElementById('btn-lock-now').classList.toggle('hidden', !s.pinEnabled);
+    const topLockBtn = document.getElementById('btn-lock-top');
+    if (topLockBtn) topLockBtn.classList.toggle('hidden', !s.pinEnabled);
 
     const statusBadge = document.getElementById('storage-status-badge');
     const activeCount = (data.transactions || []).filter((t) => !t.deletedAt).length;
@@ -681,6 +726,17 @@
     privBtns.forEach((b) => {
       if (b) b.classList.toggle('btn-neutral', Boolean(s.hideBalances));
     });
+  }
+
+  function setMobileNavOpen(open) {
+    const isOpen = Boolean(open);
+    document.body.classList.toggle('mobile-nav-open', isOpen);
+    ['btn-mobile-menu', 'btn-mobile-more'].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+    const moreBtn = document.getElementById('btn-mobile-more');
+    if (moreBtn) moreBtn.classList.toggle('active', isOpen);
   }
 
   function render() {
@@ -700,6 +756,7 @@
   }
 
   function navigate(route, params) {
+    setMobileNavOpen(false);
     if (!ROUTE_TITLES[route]) route = 'overview';
     activeRoute = route;
     routeParams = params || null;
@@ -707,51 +764,33 @@
     window.scrollTo(0, 0);
   }
 
-  function openMobileMoreMenu() {
-    const pinEnabled = Boolean(App.state.getData().settings.pinEnabled);
-    openModal({
-      title: 'More Sections',
-      bodyHtml: `
-        <div class="mobile-more-grid">
-          <button type="button" class="btn mobile-more-btn" data-go="ious">Borrow &amp; Give (IOUs)</button>
-          <button type="button" class="btn mobile-more-btn" data-go="goals">Savings Goals</button>
-          <button type="button" class="btn mobile-more-btn" data-go="accounts">Accounts &amp; Cards</button>
-          <button type="button" class="btn mobile-more-btn" data-go="recurring">Recurring &amp; Bills</button>
-          <button type="button" class="btn mobile-more-btn" data-go="reports">Reports &amp; PDF</button>
-          <button type="button" class="btn mobile-more-btn" data-go="settings">Backup &amp; Settings</button>
-          ${pinEnabled ? '<button type="button" class="btn mobile-more-btn" id="mobile-more-lock">Lock App Now</button>' : ''}
-        </div>
-      `,
-      onMount: () => {
-        document.querySelectorAll('[data-go]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const target = btn.getAttribute('data-go');
-            closeModal();
-            navigate(target);
-          });
-        });
-        const lockBtn = document.getElementById('mobile-more-lock');
-        if (lockBtn) {
-          lockBtn.addEventListener('click', () => {
-            closeModal();
-            showLockScreen();
-          });
-        }
-      }
-    });
-  }
-
   function wireGlobalEvents() {
     // Nav clicks
     document.querySelectorAll('#sidebar-nav .nav-item, #mobile-nav .mobile-nav-btn[data-route]').forEach((btn) => {
       btn.addEventListener('click', () => navigate(btn.getAttribute('data-route')));
     });
-    document.getElementById('btn-mobile-more').addEventListener('click', openMobileMoreMenu);
+
+    const toggleDrawer = () => {
+      setMobileNavOpen(!document.body.classList.contains('mobile-nav-open'));
+    };
+    const mobileMenuBtn = document.getElementById('btn-mobile-menu');
+    if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', toggleDrawer);
+    const mobileMoreBtn = document.getElementById('btn-mobile-more');
+    if (mobileMoreBtn) mobileMoreBtn.addEventListener('click', toggleDrawer);
+    const sidebarCloseBtn = document.getElementById('btn-sidebar-close');
+    if (sidebarCloseBtn) sidebarCloseBtn.addEventListener('click', () => setMobileNavOpen(false));
+    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+    if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', () => setMobileNavOpen(false));
 
     // Quick Add triggers
     ['btn-add-side', 'btn-add-top', 'btn-add-mobile'].forEach((id) => {
       const el = document.getElementById(id);
-      if (el) el.addEventListener('click', () => openTxModal({ type: 'expense' }));
+      if (el) {
+        el.addEventListener('click', () => {
+          setMobileNavOpen(false);
+          openTxModal({ type: 'expense' });
+        });
+      }
     });
 
     // Privacy mask toggle
@@ -772,16 +811,21 @@
 
     // Quick backup
     document.getElementById('btn-quick-backup').addEventListener('click', async () => {
+      setMobileNavOpen(false);
       await App.backup.exportVaultJSON(App.state.getData());
       await App.state.updateSettings({ lastBackupAt: todayISO() });
       toast('Full JSON backup exported.');
     });
 
-    // Lock button
-    document.getElementById('btn-lock-now').addEventListener('click', () => {
+    // Lock buttons (sidebar footer + top bar)
+    const lockNow = () => {
+      setMobileNavOpen(false);
       isUnlocked = false;
       showLockScreen();
-    });
+    };
+    document.getElementById('btn-lock-now').addEventListener('click', lockNow);
+    const topLockBtn = document.getElementById('btn-lock-top');
+    if (topLockBtn) topLockBtn.addEventListener('click', lockNow);
 
     // Generic modal close
     document.getElementById('generic-modal-close').addEventListener('click', closeModal);
@@ -948,6 +992,7 @@
       if (e.key === 'Escape') {
         if (!document.getElementById('tx-modal-backdrop').classList.contains('hidden')) closeTxModal();
         else if (!document.getElementById('generic-modal-backdrop').classList.contains('hidden')) closeModal();
+        else if (document.body.classList.contains('mobile-nav-open')) setMobileNavOpen(false);
         return;
       }
 
@@ -989,7 +1034,19 @@
 
   function registerServiceWorker() {
     if ('serviceWorker' in navigator && global.location.protocol !== 'file:') {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      let reloadedForSw = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (hadController && !reloadedForSw) {
+          reloadedForSw = true;
+          global.location.reload();
+        }
+      });
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+        .then((reg) => {
+          if (reg && typeof reg.update === 'function') reg.update().catch(() => {});
+        })
+        .catch(() => {});
     }
   }
 
@@ -1012,12 +1069,18 @@
     registerServiceWorker();
     App.state.subscribe(() => render());
     const data = await App.state.init();
+    stateInitialized = true;
 
     if (data.settings.pinEnabled && !isUnlocked) {
-      showLockScreen();
+      showLockScreen(true);
+      const pinInputEl = document.getElementById('pin-native-input');
+      if (pinInputEl && pinInputEl.value && pinInputEl.value.length >= 4) {
+        attemptUnlock(pinInputEl.value, false);
+      }
     } else {
       isUnlocked = true;
       document.documentElement.classList.remove('pin-prelock');
+      document.getElementById('pin-overlay').classList.add('hidden');
     }
 
     const hash = (global.location.hash || '').replace('#', '').trim();

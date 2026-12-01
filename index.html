@@ -31,16 +31,20 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Desktop Sidebar -->
-    <aside class="sidebar" aria-label="Main navigation">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+    <!-- Desktop Sidebar / Mobile Drawer Navbar -->
+    <aside class="sidebar" id="app-sidebar" aria-label="Main navigation">
       <div class="sidebar-brand">
         <div class="brand-mark">
           <img src="./assets/icon.svg" alt="" class="brand-logo">
           <span>Personal Ledger</span>
         </div>
-        <button type="button" class="btn btn-ghost btn-sm btn-icon" id="btn-privacy-side" title="Hide or show balances">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-        </button>
+        <div class="row gap-1">
+          <button type="button" class="btn btn-ghost btn-sm btn-icon" id="btn-privacy-side" title="Hide or show balances">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm btn-icon sidebar-close-btn" id="btn-sidebar-close" title="Hide navigation" aria-label="Hide navigation">✕</button>
+        </div>
       </div>
 
       <div class="sidebar-quick-add">
@@ -111,6 +115,9 @@
     <div class="main-area">
       <header class="topbar">
         <div class="topbar-left">
+          <button type="button" class="btn btn-sm btn-icon mobile-menu-btn" id="btn-mobile-menu" title="Open Navigation" aria-label="Open navigation menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
           <div class="mobile-brand-mini">
             <img src="./assets/icon.svg" alt="" class="brand-logo">
             <span class="page-title-sep">/</span>
@@ -119,10 +126,13 @@
         </div>
         <div class="topbar-right">
           <button type="button" class="btn btn-sm hidden" id="btn-install-pwa">Install App</button>
-          <button type="button" class="btn btn-sm btn-icon" id="btn-privacy-top" title="Toggle balance privacy">
+          <button type="button" class="btn btn-sm btn-icon hidden" id="btn-lock-top" title="Lock App" aria-label="Lock App">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </button>
+          <button type="button" class="btn btn-sm btn-icon" id="btn-privacy-top" title="Toggle balance privacy" aria-label="Toggle balance privacy">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
-          <button type="button" class="btn btn-sm btn-icon" id="btn-theme-top" title="Toggle Dark/Light theme">
+          <button type="button" class="btn btn-sm btn-icon" id="btn-theme-top" title="Toggle Dark/Light theme" aria-label="Toggle Dark/Light theme">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
           </button>
           <button type="button" class="btn btn-primary btn-sm" id="btn-add-top">
@@ -153,9 +163,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
         <span>Budgets</span>
       </button>
-      <button type="button" class="mobile-nav-btn" id="btn-mobile-more">
+      <button type="button" class="mobile-nav-btn" id="btn-mobile-more" aria-label="Toggle navigation menu" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-        <span>More</span>
+        <span>Menu</span>
       </button>
     </nav>
   </div>
