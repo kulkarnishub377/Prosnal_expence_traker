@@ -1959,7 +1959,6 @@ html.pin-prelock .pin-overlay {
 }
 
 .shortcut-hint { opacity: 0.8; margin-left: auto; }
-.brand-mark-center { justify-content: center; margin-bottom: 8px; flex-direction: column; gap: 10px; }
 .pin-err-slot { min-height: 18px; margin-bottom: 6px; }
 
 .split-row {
@@ -2866,4 +2865,73 @@ svg[stroke="currentColor"] {
   .cat-chip-card {
     padding: 6px 6px 6px 12px;
   }
+}
+
+
+/* ---------- PIN lock screen ---------- */
+.pin-box {
+  max-width: 340px;
+  padding: 32px 26px 22px;
+}
+
+.pin-box .brand-logo {
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 14px;
+  border-radius: 20px;
+  box-shadow: 0 10px 24px rgba(10, 59, 44, 0.28);
+}
+
+.pin-title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.pin-lock-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 3px 11px;
+  border-radius: var(--radius-full);
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.pin-lock-state svg {
+  width: 13px;
+  height: 13px;
+}
+
+.pin-prompt {
+  margin: 16px 0 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.pin-box .pin-dots {
+  margin: 16px 0 12px;
+}
+
+.pin-foot {
+  margin: 16px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.pin-box.shake {
+  animation: pin-shake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes pin-shake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-7px); }
+  40%, 60% { transform: translateX(7px); }
 }

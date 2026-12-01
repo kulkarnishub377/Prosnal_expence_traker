@@ -745,7 +745,13 @@
         return;
       }
 
-      if (errEl) errEl.textContent = legacy ? 'Incorrect PIN' : 'Incorrect 4-digit PIN';
+      if (errEl) errEl.textContent = 'That PIN is not right. Try again.';
+      const pinBox = document.querySelector('.pin-box');
+      if (pinBox) {
+        pinBox.classList.remove('shake');
+        void pinBox.offsetWidth; // restart the animation
+        pinBox.classList.add('shake');
+      }
       pinBuffer = '';
       if (inputEl) {
         inputEl.value = '';

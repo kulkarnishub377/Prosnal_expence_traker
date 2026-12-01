@@ -350,17 +350,20 @@
   <!-- PIN Lock Overlay -->
   <div class="pin-overlay hidden" id="pin-overlay">
     <div class="pin-box">
-      <div class="brand-mark brand-mark-center">
-        <img src="./assets/icon.svg" alt="" class="brand-logo">
-        <span>Ledger is locked</span>
-      </div>
-      <div class="small muted" id="pin-prompt-label">Enter your 4-digit PIN to unlock</div>
+      <img src="./assets/icon.svg" alt="" class="brand-logo">
+      <h1 class="pin-title">Hishob</h1>
+      <p class="pin-lock-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        Locked
+      </p>
+      <p class="pin-prompt" id="pin-prompt-label">Enter your 4-digit PIN to open</p>
       <form id="pin-unlock-form" class="stack-sm" novalidate>
         <div class="pin-dots" id="pin-dots"><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span></div>
         <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" enterkeyhint="done" autocomplete="off" class="input pin-native-input num" id="pin-native-input" placeholder="••••" aria-label="Enter 4-digit PIN" required>
         <div class="xs expense-text pin-err-slot" id="pin-error"></div>
         <button type="submit" class="btn btn-primary btn-block" id="pin-submit-btn">Unlock</button>
       </form>
+      <p class="pin-foot">Your records stay on this device.</p>
     </div>
   </div>
 
