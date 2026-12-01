@@ -274,11 +274,11 @@
       <form id="pin-setup-form" class="stack-sm">
         <div class="field">
           <label class="field-label" for="new-pin-input">Enter 4-Digit PIN</label>
-          <input type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" class="input num pin-native-input" id="new-pin-input" required placeholder="••••">
+          <input type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" enterkeyhint="next" autocomplete="off" class="input num pin-native-input" id="new-pin-input" required placeholder="••••">
         </div>
         <div class="field">
           <label class="field-label" for="confirm-pin-input">Confirm 4-Digit PIN</label>
-          <input type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" class="input num pin-native-input" id="confirm-pin-input" required placeholder="••••">
+          <input type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" enterkeyhint="done" autocomplete="off" class="input num pin-native-input" id="confirm-pin-input" required placeholder="••••">
         </div>
         <div class="xs muted">4-digit PIN is hashed locally on this device using SHA-256. Keep a JSON backup in case you forget your PIN.</div>
       </form>
