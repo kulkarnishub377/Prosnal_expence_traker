@@ -15,32 +15,32 @@
     { code: 'JPY', symbol: '¥', name: 'Japanese Yen (¥)', locale: 'ja-JP' }
   ];
 
-  // Earthy, high-contrast financial palette — strictly no purple or blue tones
+  // Vivid-but-balanced palette so category tiles read clearly on the rounded UI
   const CATEGORY_COLORS = [
-    '#14533B', '#2C6E49', '#5C7428', '#8C5A2B', '#A15C07',
-    '#B42318', '#7A3E26', '#4A524D', '#37423D', '#9A6B16',
-    '#6B4F3B', '#2F5233'
+    '#1F9D6B', '#E07B39', '#4F7CAC', '#8A6F4D', '#D69A1C',
+    '#C4568B', '#D64545', '#7C6BC4', '#3E9BA8', '#2E86C1',
+    '#B5651D', '#6E7C75'
   ];
 
   const DEFAULT_CATEGORIES = [
-    { id: 'cat_groceries', name: 'Groceries', type: 'expense', color: '#14533B', short: 'GR' },
-    { id: 'cat_dining', name: 'Dining & Tea', type: 'expense', color: '#8C5A2B', short: 'DN' },
-    { id: 'cat_transport', name: 'Transport & Fuel', type: 'expense', color: '#4A524D', short: 'TR' },
-    { id: 'cat_housing', name: 'Rent & Housing', type: 'expense', color: '#37423D', short: 'HS' },
-    { id: 'cat_utilities', name: 'Utilities & Bills', type: 'expense', color: '#A15C07', short: 'UT' },
-    { id: 'cat_shopping', name: 'Shopping', type: 'expense', color: '#7A3E26', short: 'SH' },
-    { id: 'cat_health', name: 'Health & Medical', type: 'expense', color: '#B42318', short: 'HL' },
-    { id: 'cat_subs', name: 'Subscriptions', type: 'expense', color: '#6B4F3B', short: 'SB' },
-    { id: 'cat_education', name: 'Education', type: 'expense', color: '#5C7428', short: 'ED' },
-    { id: 'cat_travel', name: 'Travel', type: 'expense', color: '#2F5233', short: 'TV' },
-    { id: 'cat_personal', name: 'Personal & Family', type: 'expense', color: '#9A6B16', short: 'PF' },
-    { id: 'cat_misc_exp', name: 'Other Expense', type: 'expense', color: '#50524E', short: 'EX' },
+    { id: 'cat_groceries', name: 'Groceries', type: 'expense', color: '#1F9D6B', short: 'GR' },
+    { id: 'cat_dining', name: 'Dining & Tea', type: 'expense', color: '#E07B39', short: 'DN' },
+    { id: 'cat_transport', name: 'Transport & Fuel', type: 'expense', color: '#4F7CAC', short: 'TR' },
+    { id: 'cat_housing', name: 'Rent & Housing', type: 'expense', color: '#8A6F4D', short: 'HS' },
+    { id: 'cat_utilities', name: 'Utilities & Bills', type: 'expense', color: '#D69A1C', short: 'UT' },
+    { id: 'cat_shopping', name: 'Shopping', type: 'expense', color: '#C4568B', short: 'SH' },
+    { id: 'cat_health', name: 'Health & Medical', type: 'expense', color: '#D64545', short: 'HL' },
+    { id: 'cat_subs', name: 'Subscriptions', type: 'expense', color: '#7C6BC4', short: 'SB' },
+    { id: 'cat_education', name: 'Education', type: 'expense', color: '#3E9BA8', short: 'ED' },
+    { id: 'cat_travel', name: 'Travel', type: 'expense', color: '#2E86C1', short: 'TV' },
+    { id: 'cat_personal', name: 'Personal & Family', type: 'expense', color: '#B5651D', short: 'PF' },
+    { id: 'cat_misc_exp', name: 'Other Expense', type: 'expense', color: '#6E7C75', short: 'EX' },
 
-    { id: 'cat_salary', name: 'Salary', type: 'income', color: '#14533B', short: 'SL' },
-    { id: 'cat_freelance', name: 'Freelance & Side', type: 'income', color: '#2C6E49', short: 'FL' },
-    { id: 'cat_interest', name: 'Interest & Returns', type: 'income', color: '#5C7428', short: 'IN' },
-    { id: 'cat_refund', name: 'Refund & Cashback', type: 'income', color: '#A15C07', short: 'RF' },
-    { id: 'cat_misc_inc', name: 'Other Income', type: 'income', color: '#4A524D', short: 'OI' }
+    { id: 'cat_salary', name: 'Salary', type: 'income', color: '#0E7A4F', short: 'SL' },
+    { id: 'cat_freelance', name: 'Freelance & Side', type: 'income', color: '#2FA36B', short: 'FL' },
+    { id: 'cat_interest', name: 'Interest & Returns', type: 'income', color: '#6FA33A', short: 'IN' },
+    { id: 'cat_refund', name: 'Refund & Cashback', type: 'income', color: '#D69A1C', short: 'RF' },
+    { id: 'cat_misc_inc', name: 'Other Income', type: 'income', color: '#5F7A6E', short: 'OI' }
   ];
 
   const DEFAULT_ACCOUNTS = [

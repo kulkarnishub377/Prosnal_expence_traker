@@ -134,7 +134,7 @@
     return `
       <div class="stack-sm">
         <div class="toolbar">
-          <input type="search" class="input toolbar-search" id="ledger-search-input" placeholder="Search payee, notes, category, tag..." value="${escHtml(filters.search)}" aria-label="Search transactions">
+          <input type="search" class="input toolbar-search" id="ledger-search-input" placeholder="Search payee, note or tag" value="${escHtml(filters.search)}" aria-label="Search transactions">
 
           <div class="row gap-1">
             <button type="button" class="btn btn-sm btn-icon" id="ledger-prev-month" title="Previous Month" aria-label="Previous Month">‹</button>

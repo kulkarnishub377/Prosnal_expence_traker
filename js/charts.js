@@ -13,9 +13,25 @@
       surface: cs.getPropertyValue('--bg-surface').trim() || '#FFFFFF',
       income: cs.getPropertyValue('--income-color').trim() || '#146C43',
       expense: cs.getPropertyValue('--expense-color').trim() || '#B42318',
-      accent: cs.getPropertyValue('--accent-primary').trim() || '#14533B',
+      accent: cs.getPropertyValue('--accent-primary').trim() || '#0E4D3A',
       warning: cs.getPropertyValue('--warning-color').trim() || '#A15C07'
     };
+  }
+
+  const FONT = '"Figtree", system-ui, sans-serif';
+
+  function roundTopRect(ctx, x, y, w, h, r) {
+    if (h <= 0) return;
+    const rad = Math.min(r, w / 2, h);
+    ctx.beginPath();
+    ctx.moveTo(x, y + h);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h);
+    ctx.closePath();
+    ctx.fill();
   }
 
   function setupCanvas(canvas) {
@@ -39,7 +55,7 @@
 
     if (!series || series.length === 0) {
       ctx.fillStyle = c.textMuted;
-      ctx.font = '12px sans-serif';
+      ctx.font = '12px ' + FONT;
       ctx.textAlign = 'center';
       ctx.fillText('No monthly cashflow data yet.', width / 2, height / 2);
       return;
@@ -59,7 +75,7 @@
 
     // Horizontal gridlines
     const steps = 4;
-    ctx.font = '11px sans-serif';
+    ctx.font = '11px ' + FONT;
     ctx.textBaseline = 'middle';
     for (let i = 0; i <= steps; i++) {
       const val = (maxVal * i) / steps;
@@ -78,7 +94,7 @@
 
     // Bars
     const groupW = plotW / series.length;
-    const barW = Math.max(6, Math.min(22, groupW * 0.3));
+    const barW = Math.max(8, Math.min(26, groupW * 0.3));
     const gap = Math.max(2, barW * 0.2);
 
     series.forEach((s, idx) => {
@@ -88,15 +104,15 @@
 
       // Income bar
       ctx.fillStyle = c.income;
-      ctx.fillRect(Math.round(center - barW - gap / 2), Math.round(pad.top + plotH - incH), Math.round(barW), Math.round(incH));
+      roundTopRect(ctx, Math.round(center - barW - gap / 2), Math.round(pad.top + plotH - incH), Math.round(barW), Math.round(incH), 5);
 
       // Expense bar
       ctx.fillStyle = c.expense;
-      ctx.fillRect(Math.round(center + gap / 2), Math.round(pad.top + plotH - expH), Math.round(barW), Math.round(expH));
+      roundTopRect(ctx, Math.round(center + gap / 2), Math.round(pad.top + plotH - expH), Math.round(barW), Math.round(expH), 5);
 
       // X-axis label
       ctx.fillStyle = c.textMuted;
-      ctx.font = '11px sans-serif';
+      ctx.font = '11px ' + FONT;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       ctx.fillText(s.label, center, pad.top + plotH + 7);
@@ -135,7 +151,7 @@
     maxVal = maxVal * 1.1;
 
     const steps = 4;
-    ctx.font = '11px sans-serif';
+    ctx.font = '11px ' + FONT;
     ctx.textBaseline = 'middle';
     for (let i = 0; i <= steps; i++) {
       const val = (maxVal * i) / steps;
@@ -161,7 +177,7 @@
       if (dVal <= 0) return;
       const barH = (dVal / maxDaily) * (plotH * 0.42);
       const x = pad.left + i * slotW + (slotW - barW) / 2;
-      ctx.fillRect(Math.round(x), Math.round(pad.top + plotH - barH), Math.max(2, Math.round(barW)), Math.round(barH));
+      roundTopRect(ctx, Math.round(x), Math.round(pad.top + plotH - barH), Math.max(2, Math.round(barW)), Math.round(barH), 2);
     });
 
     // Optional Budget Limit horizontal & steady pace line
@@ -180,7 +196,9 @@
 
     // Cumulative actual line
     ctx.strokeStyle = c.expense;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
     ctx.beginPath();
     cum.forEach((val, i) => {
       const x = pad.left + (i + 0.5) * slotW;
@@ -193,7 +211,7 @@
     // X-axis key day ticks
     const tickDays = [1, 5, 10, 15, 20, 25, totalDays];
     ctx.fillStyle = c.textMuted;
-    ctx.font = '11px sans-serif';
+    ctx.font = '11px ' + FONT;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     tickDays.forEach((day) => {

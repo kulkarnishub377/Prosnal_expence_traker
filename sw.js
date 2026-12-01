@@ -2,7 +2,7 @@
    Offline Service Worker — Cache-First App Shell for Reliable Offline Usage
    ========================================================================== */
 
-const CACHE_NAME = 'personal-ledger-v1.0.7';
+const CACHE_NAME = 'personal-ledger-v1.1.0';
 
 const CORE_ASSETS = [
   './',
@@ -10,6 +10,10 @@ const CORE_ASSETS = [
   './guide.html',
   './manifest.webmanifest',
   './assets/icon.svg',
+  './assets/fonts/bricolage-grotesque-latin-wght-normal.woff2',
+  './assets/fonts/bricolage-grotesque-latin-ext-wght-normal.woff2',
+  './assets/fonts/figtree-latin-wght-normal.woff2',
+  './assets/fonts/figtree-latin-ext-wght-normal.woff2',
   './css/tokens.css',
   './css/layout.css',
   './css/components.css',
@@ -28,6 +32,7 @@ const CORE_ASSETS = [
   './js/views/goals.js',
   './js/views/reports.js',
   './js/views/settings.js',
+  './js/palette.js',
   './js/app.js'
 ];
 

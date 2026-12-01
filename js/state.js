@@ -312,7 +312,7 @@
       id: existing ? existing.id : uid('cat'),
       name,
       type: catInput.type || 'expense',
-      color: catInput.color || '#14533B',
+      color: catInput.color || '#0E4D3A',
       short: (catInput.short || name.slice(0, 2)).toUpperCase(),
       archived: Boolean(catInput.archived)
     };

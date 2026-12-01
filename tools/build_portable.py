@@ -29,8 +29,18 @@ def svg_data_uri(rel_path: str) -> str:
     return f"data:image/svg+xml;base64,{b64}"
 
 
+def font_data_uri(rel_path: str) -> str:
+    path = os.path.join(ROOT_DIR, rel_path.lstrip("./").replace("/", os.sep))
+    with open(path, "rb") as f:
+        b64 = base64.b64encode(f.read()).decode("ascii")
+    return f"data:font/woff2;base64,{b64}"
+
+
 def build() -> None:
     html = read_text("index.html")
+
+    # Font preloads point at files that are inlined below
+    html = re.sub(r'\s*<link rel="preload"[^>]*>', "", html)
 
     # Inline SVG icons so portable bundle has zero external references
     icon_uri = svg_data_uri("assets/icon.svg")
@@ -43,6 +53,11 @@ def build() -> None:
     def replace_css(match):
         href = match.group(1)
         css_content = read_text(href)
+        css_content = re.sub(
+            r'url\("\.\./(assets/fonts/[^"]+)"\)',
+            lambda m: 'url("' + font_data_uri(m.group(1)) + '")',
+            css_content,
+        )
         return f"<style>\n/* {href} */\n{css_content}\n</style>"
 
     html = re.sub(

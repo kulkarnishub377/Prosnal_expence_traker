@@ -163,80 +163,216 @@
     `;
   }
 
-  function renderKpiStrip(data, computedAccounts, monthSum, budgetStatus, curYm) {
+  function greetingFor(date) {
+    const h = date.getHours();
+    return h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  }
+
+  function renderHero(data, computedAccounts, monthSum, budgetStatus, curYm) {
     const s = data.settings;
     const activeAccounts = computedAccounts.filter((a) => !a.archived);
 
-    let nonCreditTotal = 0;
-    let creditNet = 0;
+    let netWorth = 0;
     let creditDebt = 0;
     activeAccounts.forEach((acc) => {
       const bal = Number(acc.balance) || 0;
-      if (acc.type === 'credit') {
-        creditNet = round2(creditNet + bal);
-        if (bal < 0) creditDebt = round2(creditDebt + Math.abs(bal));
-      } else {
-        nonCreditTotal = round2(nonCreditTotal + bal);
-      }
+      netWorth = round2(netWorth + bal);
+      if (acc.type === 'credit' && bal < 0) creditDebt = round2(creditDebt + Math.abs(bal));
     });
-    const netWorth = round2(nonCreditTotal + creditNet);
 
-    const netWorthMeta = creditDebt > 0
-      ? `${activeAccounts.length} active · Card debt ${formatMoney(creditDebt, s)}`
-      : `${activeAccounts.length} active account${activeAccounts.length === 1 ? '' : 's'}`;
+    const now = new Date();
+    const dateLabel = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+    const sub = creditDebt > 0
+      ? `${activeAccounts.length} accounts · card debt ${formatMoney(creditDebt, s)}`
+      : `Across ${activeAccounts.length} account${activeAccounts.length === 1 ? '' : 's'}`;
 
-    const monthLabel = formatMonthLabel(curYm);
-    const activeMonthTx = (data.transactions || []).filter((t) => !t.deletedAt && monthKey(t.date) === curYm);
-    const incCount = activeMonthTx.filter((t) => t.type === 'income').length;
-    const expCount = activeMonthTx.filter((t) => t.type === 'expense').length;
-
-    const hasOverallBudget = budgetStatus.overall.effectiveLimit > 0;
-    let fourthLabel = 'Monthly Net Cashflow';
-    let fourthValue = (monthSum.net >= 0 ? '+' : '') + formatMoney(monthSum.net, s);
-    let fourthClass = monthSum.net >= 0 ? 'income' : 'expense';
-    let fourthMeta = monthSum.income > 0
-      ? `Savings rate ${Math.round((monthSum.net / monthSum.income) * 100)}%`
-      : 'No income logged this month';
-
-    if (hasOverallBudget) {
-      const ov = budgetStatus.overall;
-      fourthLabel = 'Daily Safe-to-Spend';
-      fourthValue = formatMoney(ov.dailyPace, s);
-      fourthClass = ov.status === 'over' ? 'expense' : ov.status === 'warn' ? 'warning' : 'income';
-      if (ov.remaining < 0) {
-        fourthMeta = `Over budget by ${formatMoney(Math.abs(ov.remaining), s)}`;
-      } else {
-        fourthMeta = `${formatMoney(ov.remaining, s)} left · ${budgetStatus.daysRemaining}d left`;
-      }
+    const net = monthSum.net;
+    const ov = budgetStatus.overall;
+    let paceHtml = '';
+    if (ov.effectiveLimit > 0) {
+      const over = ov.remaining < 0;
+      const paceText = over
+        ? `Over this month's budget by <strong class="num">${escHtml(formatMoney(Math.abs(ov.remaining), s))}</strong>`
+        : `<strong class="num">${escHtml(formatMoney(ov.remaining, s))}</strong> left to spend · about <strong class="num">${escHtml(formatMoney(ov.dailyPace, s))}</strong>/day`;
+      paceHtml = `
+        <div class="hero-pace">
+          <div class="hero-pace-row">
+            <span>${paceText}</span>
+            <span class="num">${budgetStatus.daysRemaining}d left</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill ${over ? 'over' : ''}" style="width:${Math.min(100, ov.pct)}%"></div></div>
+        </div>`;
+    } else if (monthSum.income > 0) {
+      paceHtml = `<div class="hero-pace"><div class="hero-pace-row"><span>You kept <strong class="num">${Math.round((net / monthSum.income) * 100)}%</strong> of this month's income</span></div></div>`;
     }
 
+    const plusIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+
     return `
-      <section class="grid-4" aria-label="Key metrics">
-        <div class="kpi-card">
-          <div class="kpi-label">Net Worth</div>
-          <div class="kpi-value num ${netWorth < 0 ? 'expense' : ''}">${escHtml(formatMoney(netWorth, s))}</div>
-          <div class="kpi-meta">${escHtml(netWorthMeta)}</div>
+      <section class="hero" aria-label="Net worth and this month">
+        <div class="hero-top">
+          <div class="hero-greeting">${escHtml(greetingFor(now))} · ${escHtml(dateLabel)}</div>
         </div>
-
-        <div class="kpi-card">
-          <div class="kpi-label">This Month Income</div>
-          <div class="kpi-value income num">${escHtml(formatMoney(monthSum.income, s))}</div>
-          <div class="kpi-meta">${escHtml(monthLabel)} · <span class="num">${incCount}</span> entr${incCount === 1 ? 'y' : 'ies'}</div>
+        <div class="hero-main">
+          <span class="hero-label">Net worth</span>
+          <span class="hero-balance num">${escHtml(formatMoney(netWorth, s))}</span>
+          <span class="hero-sub">${escHtml(sub)}</span>
         </div>
-
-        <div class="kpi-card">
-          <div class="kpi-label">This Month Expenses</div>
-          <div class="kpi-value expense num">${escHtml(formatMoney(monthSum.expense, s))}</div>
-          <div class="kpi-meta">${escHtml(monthLabel)} · <span class="num">${expCount}</span> entr${expCount === 1 ? 'y' : 'ies'}</div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="hero-stat-label">Income</div>
+            <div class="hero-stat-value num pos">${escHtml(formatMoney(monthSum.income, s))}</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-label">Spent</div>
+            <div class="hero-stat-value num">${escHtml(formatMoney(monthSum.expense, s))}</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-label">Left over</div>
+            <div class="hero-stat-value num ${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : '−'}${escHtml(formatMoney(Math.abs(net), s))}</div>
+          </div>
         </div>
-
-        <div class="kpi-card">
-          <div class="kpi-label">${escHtml(fourthLabel)}</div>
-          <div class="kpi-value ${fourthClass} num">${escHtml(fourthValue)}</div>
-          <div class="kpi-meta">${escHtml(fourthMeta)}</div>
+        ${paceHtml}
+        <div class="hero-actions">
+          <button type="button" class="btn btn-coin" id="ov-hero-expense">${plusIcon}Add expense</button>
+          <button type="button" class="btn" id="ov-hero-income">Add income</button>
+          <button type="button" class="btn" id="ov-hero-transfer">Transfer</button>
         </div>
       </section>
     `;
+  }
+
+  function renderSpendingCard(data, curYm) {
+    const s = data.settings;
+    const report = App.calc.computeCategoryReport(data.transactions, data.categories, curYm);
+    const rows = report.rows.filter((r) => r.amount > 0);
+    let bodyHtml;
+    if (rows.length === 0) {
+      bodyHtml = '<div class="empty-state">No spending logged this month yet.<br>Your category breakdown will appear here.</div>';
+    } else {
+      const top = rows.slice(0, 5);
+      const restAmt = round2(rows.slice(5).reduce((sum, r) => sum + r.amount, 0));
+      const slices = top.map((r) => ({ id: r.category.id, name: r.category.name, color: r.category.color, amount: r.amount }));
+      if (restAmt > 0) slices.push({ id: '', name: 'Everything else', color: '#9AA79F', amount: restAmt });
+      const total = report.totalExpense || 1;
+      const R = 52;
+      const C = 2 * Math.PI * R;
+      let offset = 0;
+      const arcs = slices.map((sl) => {
+        const len = (sl.amount / total) * C;
+        const gap = slices.length > 1 ? 2 : 0;
+        const drawLen = Math.max(0, len - gap);
+        const el = `<circle cx="70" cy="70" r="${R}" fill="none" stroke="${escHtml(sl.color)}" stroke-width="16" stroke-dasharray="${drawLen.toFixed(2)} ${(C - drawLen).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 70 70)"></circle>`;
+        offset += len;
+        return el;
+      }).join('');
+      const legend = slices.map((sl) => `
+        <div class="donut-legend-row" ${sl.id ? `data-cat-id="${escHtml(sl.id)}"` : ''}>
+          <span class="color-swatch" style="background:${escHtml(sl.color)}"></span>
+          <span class="name">${escHtml(sl.name)}</span>
+          <span class="num bold">${escHtml(formatMoney(sl.amount, s))}</span>
+        </div>`).join('');
+      bodyHtml = `
+        <div class="donut-wrap">
+          <svg class="donut-svg" viewBox="0 0 140 140" role="img" aria-label="Spending by category this month">
+            <circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--bg-muted)" stroke-width="16"></circle>
+            ${arcs}
+            <text x="70" y="66" text-anchor="middle" class="donut-center-label">Spent</text>
+            <text x="70" y="84" text-anchor="middle" class="donut-center-value">${escHtml(formatShortMoney(report.totalExpense, s))}</text>
+          </svg>
+          <div class="donut-legend">${legend}</div>
+        </div>`;
+    }
+    return `
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Where it went</h2>
+            <div class="card-subtitle">${escHtml(formatMonthLabel(curYm))} spending by category</div>
+          </div>
+          <button type="button" class="btn btn-sm" id="ov-go-reports">Reports</button>
+        </div>
+        ${bodyHtml}
+      </section>`;
+  }
+
+  function renderInsightsCard(data, curYm, today) {
+    const s = data.settings;
+    const report = App.calc.computeCategoryReport(data.transactions, data.categories, curYm);
+    const items = [];
+    const svgOpen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">';
+    const ico = {
+      up: svgOpen + '<polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>',
+      down: svgOpen + '<polyline points="3 7 9 13 13 9 21 17"/><polyline points="15 17 21 17 21 11"/></svg>',
+      star: svgOpen + '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+      coin: svgOpen + '<circle cx="12" cy="12" r="9"/><path d="M9 9h6M9 12h6M10 9c4 0 4 4 0 4h-1l4 4"/></svg>'
+    };
+
+    if (report.prevTotalExpense > 0 && report.totalExpense > 0 && Number(today.slice(8, 10)) >= 7) {
+      const dayOfMonth = Number(today.slice(8, 10));
+      const totalDays = App.utils.daysInMonth(curYm);
+      const projected = round2((report.totalExpense / Math.max(1, dayOfMonth)) * totalDays);
+      const diffPct = Math.round(((projected - report.prevTotalExpense) / report.prevTotalExpense) * 100);
+      if (Math.abs(diffPct) >= 5) {
+        items.push({
+          icon: diffPct > 0 ? 'up' : 'down',
+          cls: diffPct > 0 ? 'bad' : '',
+          title: diffPct > 0 ? `On track to spend ${diffPct}% more than last month` : `On track to spend ${Math.abs(diffPct)}% less than last month`,
+          text: `Projected ${formatMoney(projected, s)} against ${formatMoney(report.prevTotalExpense, s)} last month.`
+        });
+      }
+    }
+
+    const risers = report.rows.filter((r) => r.delta > 0 && r.deltaPct !== null && r.deltaPct >= 25 && r.amount > 0);
+    if (risers.length > 0) {
+      const top = risers.sort((a, b) => b.delta - a.delta)[0];
+      items.push({
+        icon: 'up',
+        cls: 'warn',
+        title: `${top.category.name} is up ${top.deltaPct}% on last month`,
+        text: `${formatMoney(top.amount, s)} so far, ${formatMoney(top.delta, s)} more than the same category last month.`
+      });
+    }
+
+    const monthExp = (data.transactions || []).filter((t) => !t.deletedAt && t.type === 'expense' && monthKey(t.date) === curYm);
+    if (monthExp.length > 0) {
+      const biggest = monthExp.reduce((m, t) => (t.amount > m.amount ? t : m), monthExp[0]);
+      items.push({
+        icon: 'coin',
+        cls: 'coin',
+        title: `Biggest expense: ${formatMoney(biggest.amount, s)}`,
+        text: `${biggest.merchant || 'Unnamed'} on ${formatDate(biggest.date)}.`
+      });
+
+      const dayOfMonth = Number(today.slice(8, 10));
+      const spentDays = new Set(monthExp.map((t) => t.date));
+      const noSpendDays = Math.max(0, dayOfMonth - spentDays.size);
+      if (noSpendDays >= 3) {
+        items.push({
+          icon: 'star',
+          cls: '',
+          title: `${noSpendDays} no-spend days this month`,
+          text: 'Days with nothing logged as an expense.'
+        });
+      }
+    }
+
+    const body = items.length === 0
+      ? '<div class="empty-state">Log a few expenses and tips about your spending will show up here.</div>'
+      : `<div class="insight-list">${items.slice(0, 4).map((it) => `
+          <div class="insight">
+            <div class="insight-icon ${it.cls}">${ico[it.icon]}</div>
+            <div>
+              <div class="insight-title">${escHtml(it.title)}</div>
+              <div class="insight-text">${escHtml(it.text)}</div>
+            </div>
+          </div>`).join('')}</div>`;
+
+    return `
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Worth knowing</h2></div>
+        ${body}
+      </section>`;
   }
 
   function renderRecentTransactionsCard(data) {
@@ -244,16 +380,16 @@
     const bodyHtml = recent.length > 0
       ? `<div class="ledger-day-group">${recent.map((tx) => App.ui.renderTransactionRow(tx, { compact: true, showDate: true })).join('')}</div>`
       : `<div class="empty-state">
-           <div class="mb-2">No transactions recorded yet.</div>
-           <button type="button" class="btn btn-primary btn-sm" id="ov-empty-add">Add First Entry</button>
+           <div class="mb-2">Nothing logged yet.</div>
+           <button type="button" class="btn btn-primary btn-sm" id="ov-empty-add">Add your first entry</button>
          </div>`;
 
     return `
       <section class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Recent Transactions</h2>
-            <div class="card-subtitle">Latest 8 entries · click any row to edit</div>
+            <h2 class="card-title">Recent activity</h2>
+            <div class="card-subtitle">Your latest 8 entries. Tap one to edit.</div>
           </div>
           <button type="button" class="btn btn-sm" id="ov-view-all-tx">View All</button>
         </div>
@@ -266,7 +402,7 @@
     return `
       <section class="card">
         <div class="card-header">
-          <h2 class="card-title">6-Month Cashflow</h2>
+          <h2 class="card-title">Income vs spending</h2>
           <div class="row gap-2 xs secondary">
             <span class="row gap-1"><span class="color-swatch swatch-income"></span>Income</span>
             <span class="row gap-1"><span class="color-swatch swatch-expense"></span>Expense</span>
@@ -350,7 +486,7 @@
     return `
       <section class="card">
         <div class="card-header">
-          <h2 class="card-title">Budget Watch</h2>
+          <h2 class="card-title">Budgets</h2>
           <button type="button" class="btn btn-sm" id="ov-go-budgets">Budgets</button>
         </div>
         ${contentHtml}
@@ -399,7 +535,7 @@
     return `
       <section class="card">
         <div class="card-header">
-          <h2 class="card-title">Accounts Summary</h2>
+          <h2 class="card-title">Accounts</h2>
           <button type="button" class="btn btn-sm" id="ov-go-accounts">Accounts</button>
         </div>
         ${bodyHtml}
@@ -446,7 +582,7 @@
     return `
       <section class="card">
         <div class="card-header">
-          <h2 class="card-title">Upcoming Bills (Next 7 Days)</h2>
+          <h2 class="card-title">Bills due this week</h2>
           <button type="button" class="btn btn-sm" id="ov-go-recurring-card">Recurring</button>
         </div>
         ${bodyHtml}
@@ -483,7 +619,7 @@
     return `
       <section class="card">
         <div class="card-header">
-          <h2 class="card-title">Borrow &amp; Give (IOUs)</h2>
+          <h2 class="card-title">Borrowed &amp; lent</h2>
           <div class="row gap-1">
             <button type="button" class="btn btn-sm" id="ov-quick-iou">+ Borrow / Give</button>
             <button type="button" class="btn btn-sm" id="ov-go-ious">View</button>
@@ -515,13 +651,15 @@
       renderFirstRunSetup(data),
       renderDueBillsBanner(data, today, accMap, catMap),
       renderBackupReminderBanner(data),
-      renderKpiStrip(data, computedAccounts, monthSum, budgetStatus, curYm),
+      renderHero(data, computedAccounts, monthSum, budgetStatus, curYm),
       `<div class="grid-main-side">
         <div class="stack-md">
           ${renderRecentTransactionsCard(data)}
           ${renderCashflowChartCard()}
         </div>
         <div class="stack-md">
+          ${renderSpendingCard(data, curYm)}
+          ${renderInsightsCard(data, curYm, today)}
           ${renderBudgetWatchCard(data, budgetStatus, catMap, curYm)}
           ${renderAccountsSummaryCard(data, computedAccounts)}
           ${renderIousSummaryCard(data)}
@@ -634,6 +772,19 @@
     Object.entries(navMap).forEach(([id, route]) => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('click', () => App.ui.navigate(route));
+    });
+
+    const heroBind = { 'ov-hero-expense': 'expense', 'ov-hero-income': 'income', 'ov-hero-transfer': 'transfer' };
+    Object.entries(heroBind).forEach(([id, type]) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', () => App.ui.openTxModal({ type }));
+    });
+    const reportsBtn = document.getElementById('ov-go-reports');
+    if (reportsBtn) reportsBtn.addEventListener('click', () => App.ui.navigate('reports'));
+    container.querySelectorAll('.donut-legend-row[data-cat-id]').forEach((row) => {
+      row.addEventListener('click', () => {
+        App.ui.navigate('ledger', { categoryId: row.getAttribute('data-cat-id'), month: curYm, type: 'expense' });
+      });
     });
 
     const quickIouBtn = document.getElementById('ov-quick-iou');

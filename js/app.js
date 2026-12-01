@@ -137,9 +137,9 @@
     if (isTransfer) {
       cat = { name: 'Transfer', color: '#4A524D', short: 'TF' };
     } else if (isLend) {
-      cat = { name: tx.iouRole === 'repay_paid' ? 'Debt Repaid' : 'Gave / Lent', color: '#A15C07', short: 'GV' };
+      cat = { name: tx.iouRole === 'repay_paid' ? 'Debt Repaid' : 'Gave / Lent', color: '#D69A1C', short: 'GV' };
     } else if (isBorrow) {
-      cat = { name: tx.iouRole === 'repay_received' ? 'Loan Returned' : 'Borrowed', color: '#14533B', short: 'BR' };
+      cat = { name: tx.iouRole === 'repay_received' ? 'Loan Returned' : 'Borrowed', color: '#0E4D3A', short: 'BR' };
     } else {
       cat = catMap[tx.categoryId] || { name: 'Uncategorized', color: '#50524E', short: '??' };
     }
@@ -242,7 +242,8 @@
 
     const isTransfer = typeVal === 'transfer';
     const isIou = typeVal === 'iou';
-    document.getElementById('tx-account-label').textContent = isTransfer ? 'From Account' : 'Account';
+    document.getElementById('tx-account-label').textContent = isTransfer ? 'From account' : 'Account';
+    document.getElementById('tx-account-wrap').classList.toggle('span-2', !isTransfer);
     document.getElementById('tx-to-account-wrap').classList.toggle('hidden', !isTransfer);
     document.getElementById('tx-category-wrap').classList.toggle('hidden', isTransfer || isIou);
     document.getElementById('tx-iou-wrap').classList.toggle('hidden', !isIou);
@@ -263,6 +264,8 @@
       if (hasCat) document.getElementById('tx-category').value = prevCat;
     }
     if (isIou) syncIouAccountLabel();
+    renderCatPicker();
+    renderRecentChips();
     if (txSplitsMode && !isTransfer && !isIou) {
       const data = App.state.getData();
       const cats = data.categories.filter((c) => !c.archived && c.type === (typeVal === 'income' ? 'income' : 'expense'));
@@ -332,6 +335,72 @@
     }
   }
 
+  // Visual category tiles that mirror the (hidden) #tx-category select
+  function renderCatPicker() {
+    const picker = document.getElementById('tx-cat-picker');
+    const sel = document.getElementById('tx-category');
+    if (!picker || !sel) return;
+    const catMap = App.state.getCategoryMap();
+    const current = sel.value;
+    picker.innerHTML = Array.from(sel.options).map((opt) => {
+      const cat = catMap[opt.value] || { name: opt.textContent, color: '#69776F' };
+      const label = cat.name || opt.textContent;
+      const short = cat.short || label.slice(0, 2).toUpperCase();
+      const on = opt.value === current;
+      return `
+        <button type="button" class="cat-pick ${on ? 'selected' : ''}" role="radio" aria-checked="${on}" data-cat-id="${escHtml(opt.value)}">
+          <span class="cat-pick-dot" style="background:${escHtml(cat.color || '#69776F')}">${escHtml(short)}</span>
+          <span class="cat-pick-name">${escHtml(label)}</span>
+        </button>`;
+    }).join('');
+    const selected = picker.querySelector('.cat-pick.selected');
+    if (selected && typeof selected.scrollIntoView === 'function') {
+      selected.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  // One-tap recent payees (most recent first) for the current entry type
+  function renderRecentChips() {
+    const wrap = document.getElementById('tx-recent-chips');
+    if (!wrap) return;
+    if (txEditId || txType === 'transfer' || txType === 'iou') {
+      wrap.classList.add('hidden');
+      wrap.innerHTML = '';
+      return;
+    }
+    const seen = new Set();
+    const picks = [];
+    const sorted = (App.state.getData().transactions || [])
+      .filter((t) => !t.deletedAt && t.type === txType && t.merchant)
+      .sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')));
+    for (const t of sorted) {
+      const key = t.merchant.trim().toLowerCase();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      picks.push({ merchant: t.merchant.trim(), categoryId: t.categoryId, accountId: t.accountId });
+      if (picks.length >= 8) break;
+    }
+    wrap.classList.toggle('hidden', picks.length === 0);
+    wrap.innerHTML = picks.map((p, i) => `<button type="button" class="chip" data-idx="${i}">${escHtml(p.merchant)}</button>`).join('');
+    wrap.onclick = (e) => {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      const p = picks[Number(btn.getAttribute('data-idx'))];
+      if (!p) return;
+      document.getElementById('tx-merchant').value = p.merchant;
+      const catSel = document.getElementById('tx-category');
+      if (p.categoryId && Array.from(catSel.options).some((o) => o.value === p.categoryId)) {
+        catSel.value = p.categoryId;
+        renderCatPicker();
+      }
+      const accSel = document.getElementById('tx-account');
+      if (p.accountId && Array.from(accSel.options).some((o) => o.value === p.accountId)) {
+        accSel.value = p.accountId;
+      }
+      document.getElementById('tx-amount').focus();
+    };
+  }
+
   async function openTxModal(txOrPreset) {
     const data = App.state.getData();
     if (!data.accounts.some((a) => !a.archived)) {
@@ -346,8 +415,8 @@
     txEditId = isEdit ? item.id : null;
     txReceiptState = null;
 
-    document.getElementById('tx-modal-title').textContent = isEdit ? 'Edit Transaction' : 'Add Transaction';
-    document.getElementById('tx-btn-save').textContent = isEdit ? 'Update Entry' : 'Save Entry';
+    document.getElementById('tx-modal-title').textContent = isEdit ? 'Edit transaction' : 'Add transaction';
+    document.getElementById('tx-btn-save').textContent = isEdit ? 'Update entry' : 'Save entry';
     document.getElementById('tx-btn-save-new').classList.toggle('hidden', isEdit);
     document.getElementById('tx-btn-delete').classList.toggle('hidden', !isEdit);
     document.getElementById('tx-btn-duplicate').classList.toggle('hidden', !isEdit);
@@ -373,6 +442,8 @@
     if (item.accountId) document.getElementById('tx-account').value = item.accountId;
     if (item.toAccountId) document.getElementById('tx-to-account').value = item.toAccountId;
     if (item.categoryId) document.getElementById('tx-category').value = item.categoryId;
+    renderCatPicker();
+    renderRecentChips();
     document.getElementById('tx-merchant').value = item.merchant || '';
     document.getElementById('tx-tags').value = Array.isArray(item.tags) ? item.tags.join(', ') : '';
     document.getElementById('tx-notes').value = item.notes || '';
@@ -890,8 +961,16 @@
         const sel = document.getElementById('tx-category');
         if (Array.from(sel.options).some((o) => o.value === matchedCat)) {
           sel.value = matchedCat;
+          renderCatPicker();
         }
       }
+    });
+
+    document.getElementById('tx-cat-picker').addEventListener('click', (e) => {
+      const btn = e.target.closest('.cat-pick');
+      if (!btn) return;
+      document.getElementById('tx-category').value = btn.getAttribute('data-cat-id');
+      renderCatPicker();
     });
 
     document.getElementById('tx-toggle-split').addEventListener('click', () => {
@@ -1053,6 +1132,7 @@
   App.ui = {
     navigate,
     getActiveRoute: () => activeRoute,
+    isUnlocked: () => isUnlocked || !App.state.getData().settings.pinEnabled,
     render,
     toast,
     openModal,

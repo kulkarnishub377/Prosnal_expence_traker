@@ -1,14 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="64" fill="#14533B"/>
-  <rect x="88" y="88" width="336" height="336" rx="20" fill="#F4F4F0"/>
-  <rect x="88" y="88" width="76" height="336" rx="12" fill="#1E201E"/>
-  <rect x="200" y="148" width="180" height="24" rx="4" fill="#14533B"/>
-  <rect x="200" y="204" width="136" height="18" rx="4" fill="#525450"/>
-  <rect x="200" y="246" width="180" height="18" rx="4" fill="#C4C4BC"/>
-  <rect x="200" y="288" width="152" height="18" rx="4" fill="#C4C4BC"/>
-  <rect x="200" y="340" width="180" height="34" rx="4" fill="#E7F2EC"/>
-  <rect x="212" y="351" width="96" height="12" rx="3" fill="#14533B"/>
-  <rect x="116" y="152" width="20" height="20" rx="3" fill="#F4F4F0"/>
-  <rect x="116" y="246" width="20" height="20" rx="3" fill="#F4F4F0"/>
-  <rect x="116" y="340" width="20" height="20" rx="3" fill="#F4F4F0"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Personal Ledger">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#136B50"/>
+      <stop offset="1" stop-color="#0A3B2C"/>
+    </linearGradient>
+    <linearGradient id="coin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFC93C"/>
+      <stop offset="1" stop-color="#EE9F00"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="120" fill="url(#bg)"/>
+  <!-- ledger "L": spine + ruled baseline -->
+  <path d="M138 118c0-9 7-16 16-16h26c9 0 16 7 16 16v204h170c9 0 16 7 16 16v22c0 9-7 16-16 16H154c-9 0-16-7-16-16V118z" fill="#F2FAF5"/>
+  <!-- ledger rule lines -->
+  <rect x="244" y="150" width="124" height="14" rx="7" fill="#F2FAF5" opacity="0.38"/>
+  <rect x="244" y="190" width="94" height="14" rx="7" fill="#F2FAF5" opacity="0.24"/>
+  <!-- the coin resting on the baseline -->
+  <circle cx="316" cy="262" r="46" fill="url(#coin)"/>
+  <circle cx="316" cy="262" r="31" fill="none" stroke="#B06F00" stroke-opacity="0.45" stroke-width="5"/>
+  <path d="M303 248h26M303 262h26M311 248c14 0 14 14 0 14h-4l16 18" fill="none" stroke="#7A4A00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
