@@ -317,46 +317,51 @@
           </div>
         </div>
 
-        <div class="toolbar no-print">
-          <label class="small bold secondary" for="rep-preset">Period</label>
+        <div class="report-head no-print">
+          <div class="report-period">
+            <label class="field-label" for="rep-preset">Period</label>
+            <div class="report-period-row">
           <select class="select" id="rep-preset">
-            <option value="this_month" ${selectedPreset === 'this_month' ? 'selected' : ''}>This Month</option>
-            <option value="last_month" ${selectedPreset === 'last_month' ? 'selected' : ''}>Last Month</option>
-            <option value="last_3" ${selectedPreset === 'last_3' ? 'selected' : ''}>Last 3 Months</option>
-            <option value="last_6" ${selectedPreset === 'last_6' ? 'selected' : ''}>Last 6 Months</option>
-            <option value="this_year" ${selectedPreset === 'this_year' ? 'selected' : ''}>This Year</option>
-            <option value="custom_month" ${selectedPreset === 'custom_month' ? 'selected' : ''}>Custom Month</option>
+            <option value="this_month" ${selectedPreset === 'this_month' ? 'selected' : ''}>This month</option>
+            <option value="last_month" ${selectedPreset === 'last_month' ? 'selected' : ''}>Last month</option>
+            <option value="last_3" ${selectedPreset === 'last_3' ? 'selected' : ''}>Last 3 months</option>
+            <option value="last_6" ${selectedPreset === 'last_6' ? 'selected' : ''}>Last 6 months</option>
+            <option value="this_year" ${selectedPreset === 'this_year' ? 'selected' : ''}>This year</option>
+            <option value="custom_month" ${selectedPreset === 'custom_month' ? 'selected' : ''}>Pick a month</option>
           </select>
           <input type="month" class="input ${selectedPreset === 'custom_month' ? '' : 'hidden'}" id="rep-custom-month" value="${escHtml(customYm)}" aria-label="Custom report month">
-          <span class="xs muted num">${escHtml(formatDate(spec.dateFrom))} – ${escHtml(formatDate(spec.dateTo))}</span>
-          <div class="flex-1"></div>
-          <button type="button" class="btn btn-sm" id="rep-export-csv">Export CSV</button>
-          <button type="button" class="btn btn-primary btn-sm" id="rep-print">Print / Export A4 PDF</button>
+            </div>
+            <span class="xs muted num">${escHtml(formatDate(spec.dateFrom))} – ${escHtml(formatDate(spec.dateTo))}</span>
+          </div>
+          <div class="report-actions">
+            <button type="button" class="btn btn-sm" id="rep-export-csv">Export CSV</button>
+            <button type="button" class="btn btn-primary btn-sm" id="rep-print">Save as PDF</button>
+          </div>
         </div>
 
         <div class="kpi-strip">
           <div class="kpi-card">
-            <span class="kpi-label">Total Income</span>
+            <span class="kpi-label">Income</span>
             <span class="kpi-value income num">${escHtml(formatMoney(summary.income, s))}</span>
             <span class="kpi-meta num">${escHtml(spec.label)}</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Total Expense</span>
+            <span class="kpi-label">Spending</span>
             <span class="kpi-value expense num">${escHtml(formatMoney(summary.expense, s))}</span>
-            <span class="kpi-meta num">${summary.count} transactions</span>
+            <span class="kpi-meta num">${summary.count} ${summary.count === 1 ? 'entry' : 'entries'}</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Net Savings</span>
+            <span class="kpi-label">Saved</span>
             <span class="kpi-value ${netClass} num">${summary.net > 0 ? '+' : ''}${escHtml(formatMoney(summary.net, s))}</span>
             <span class="kpi-meta">Income minus expense</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Savings Rate</span>
+            <span class="kpi-label">Savings rate</span>
             <span class="kpi-value ${rateClass} num">${savingsRate !== null ? savingsRate + '%' : '—'}</span>
-            <span class="kpi-meta">${savingsRate !== null ? 'Of total income' : 'No income in period'}</span>
+            <span class="kpi-meta">${savingsRate !== null ? 'Of your income' : 'No income in this period'}</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Avg Daily Spend</span>
+            <span class="kpi-label">Average per day</span>
             <span class="kpi-value num">${escHtml(formatMoney(avgDailySpend, s))}</span>
             <span class="kpi-meta num">Across ${spec.daysCount} ${spec.daysCount === 1 ? 'day' : 'days'}</span>
           </div>
@@ -366,7 +371,7 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">Monthly Cashflow Trend</h2>
+                <h2 class="card-title">Income vs spending</h2>
                 <div class="card-subtitle">Last ${spec.trendMonths} months ending ${escHtml(formatMonthLabel(spec.focusYm))}</div>
               </div>
               <div class="row gap-2 xs">
@@ -382,10 +387,10 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">Daily Spend &amp; Pace</h2>
+                <h2 class="card-title">Daily spending</h2>
                 <div class="card-subtitle">${escHtml(formatMonthLabel(spec.focusYm))}${overallLimit > 0 ? ' · Budget ' + escHtml(formatMoney(overallLimit, s)) : ''}</div>
               </div>
-              <span class="xs muted">Cumulative line vs daily bars</span>
+              <span class="xs muted">Line shows the running total, bars show each day</span>
             </div>
             <div class="chart-box">
               <canvas class="chart-canvas" id="rep-daily-canvas"></canvas>
@@ -396,8 +401,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Category Breakdown</h2>
-              <div class="card-subtitle">Click any category row to inspect matching transactions in the ledger</div>
+              <h2 class="card-title">By category</h2>
+              <div class="card-subtitle">Tap a category to see its entries</div>
             </div>
             <span class="small bold num">${escHtml(formatMoney(summary.expense, s))} total</span>
           </div>
@@ -410,8 +415,8 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">Top Payees / Merchants</h2>
-                <div class="card-subtitle">Top 10 expense payees in period</div>
+                <h2 class="card-title">Where you spend most</h2>
+                <div class="card-subtitle">Top 10 payees in this period</div>
               </div>
             </div>
             ${topPayees.length === 0 ? `
@@ -421,8 +426,8 @@
                 <table class="table">
                   <thead>
                     <tr>
-                      <th>Payee / Merchant</th>
-                      <th class="right">Txns</th>
+                      <th>Payee</th>
+                      <th class="right">Entries</th>
                       <th class="right">Total</th>
                       <th class="right">Share</th>
                     </tr>
@@ -446,8 +451,8 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">Account Activity Summary</h2>
-                  <div class="card-subtitle">Inflow, outflow, and net change in period</div>
+                  <h2 class="card-title">Accounts</h2>
+                  <div class="card-subtitle">Money in, money out and the change in this period</div>
                 </div>
               </div>
               ${accountActivity.length === 0 ? `
@@ -458,8 +463,8 @@
                     <thead>
                       <tr>
                         <th>Account</th>
-                        <th class="right">Inflow</th>
-                        <th class="right">Outflow</th>
+                        <th class="right">In</th>
+                        <th class="right">Out</th>
                         <th class="right">Net</th>
                       </tr>
                     </thead>
@@ -486,8 +491,8 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">Top Tags</h2>
-                  <div class="card-subtitle">Click a tag to filter transactions</div>
+                  <h2 class="card-title">Tags</h2>
+                  <div class="card-subtitle">Tap a tag to see its entries</div>
                 </div>
               </div>
               ${topTags.length === 0 ? `
@@ -498,7 +503,7 @@
                     <thead>
                       <tr>
                         <th>Tag</th>
-                        <th class="right">Txns</th>
+                        <th class="right">Entries</th>
                         <th class="right">Expense</th>
                         <th class="right">Income</th>
                       </tr>

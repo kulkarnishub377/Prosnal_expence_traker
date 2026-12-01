@@ -2572,3 +2572,298 @@ svg[stroke="currentColor"] {
     flex-wrap: wrap;
   }
 }
+
+/* ---------- Goals & Borrowed/Lent: summary panel and item cards ---------- */
+.seg-count {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.seg-btn.active .seg-count {
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary-text);
+}
+
+.tab-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.tab-summary-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tab-summary-figures.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.tab-summary-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding-right: 12px;
+}
+
+.tab-summary-cell + .tab-summary-cell {
+  padding-left: 14px;
+  border-left: 1px solid var(--border-hairline);
+}
+
+.tab-summary-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.tab-summary-cell strong {
+  font-family: var(--font-display);
+  font-size: 19px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-summary-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tab-summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.tab-summary-toggle {
+  margin-right: auto;
+}
+
+.item-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.item-card-title {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.item-card-title > .bold {
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.item-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.item-card-pct {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.item-card-figures {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.item-card-figures > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.item-card-figures > div.right {
+  align-items: flex-end;
+}
+
+.item-card-figures strong {
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+/* ---------- Reports ---------- */
+.report-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.report-period {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.report-period-row {
+  display: flex;
+  gap: 8px;
+}
+
+.report-period-row .select,
+.report-period-row .input {
+  height: 38px;
+  width: auto;
+  min-width: 170px;
+}
+
+.report-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* amounts never break across lines ("+" on one line, number on the next) */
+.table td.right,
+.table th.right {
+  white-space: nowrap;
+}
+
+/* ---------- Settings ---------- */
+.settings-actions:empty {
+  display: none;
+}
+
+.settings-details {
+  border-top: 1px solid var(--border-hairline);
+  margin-top: 12px;
+}
+
+.settings-details > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0 4px;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+
+.settings-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-details > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  margin-right: 4px;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform var(--dur-fast);
+}
+
+.settings-details[open] > summary::after {
+  transform: rotate(-135deg) translateY(-2px);
+}
+
+.settings-details[open] > summary {
+  margin-bottom: 8px;
+}
+
+/* ---------- Phone layout for Goals, Reports, Settings ---------- */
+@media (max-width: 640px) {
+  .tab-summary {
+    padding: 12px;
+    border-radius: var(--radius-md);
+  }
+  .tab-summary-cell strong {
+    font-size: 16px;
+  }
+  .tab-summary-cell + .tab-summary-cell {
+    padding-left: 10px;
+  }
+  .tab-summary-figures.cols-3 .tab-summary-cell strong {
+    font-size: 14.5px;
+  }
+  .tab-summary-actions .btn {
+    flex: 1 1 auto;
+  }
+  .tab-summary-toggle {
+    flex-basis: 100%;
+  }
+  .item-card-pct {
+    font-size: 18px;
+  }
+
+  .report-head {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+    border-radius: var(--radius-md);
+  }
+  .report-period-row {
+    flex-wrap: wrap;
+  }
+  .report-period-row .select,
+  .report-period-row .input {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .report-actions .btn {
+    flex: 1;
+    height: 38px;
+  }
+  .chart-box {
+    height: 190px;
+  }
+  /* odd number of figure tiles: the last one spans the row instead of sitting alone */
+  .kpi-strip > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .settings-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .settings-actions > .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .cat-chip-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .cat-chip-card {
+    padding: 6px 6px 6px 12px;
+  }
+}

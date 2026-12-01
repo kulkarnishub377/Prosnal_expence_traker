@@ -343,76 +343,34 @@
 
     container.innerHTML = `
       <div class="stack-md">
-        <!-- Storage Longevity & Diagnostics -->
-        <section class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">On-Device Storage &amp; Durability</h2>
-              <div class="card-subtitle">Multi-layer local persistence keeps your ledger intact across sessions</div>
-            </div>
-            <span class="tag ${diag.persisted ? 'tag-ok' : 'tag-warning'}">${diag.persisted ? 'Protected (Persistent)' : 'Standard Browser Storage'}</span>
-          </div>
-
-          <div class="stack-sm">
-            <div class="diag-row">
-              <span>Primary Database (IndexedDB)</span>
-              <span class="bold ${diag.indexedDBAvailable ? 'income-text' : 'expense-text'}">${diag.indexedDBAvailable ? 'Active (' + activeTxCount + ' entries)' : 'Unavailable (using Mirror)'}</span>
-            </div>
-            <div class="diag-row">
-              <span>Emergency Recovery Mirror (localStorage)</span>
-              <span class="num">${formatBytes(diag.localMirrorSizeBytes)}</span>
-            </div>
-            <div class="diag-row">
-              <span>OPFS Auto-Snapshot Layer</span>
-              <span>${diag.opfsSupported ? 'Active' : 'Not supported on this browser'}</span>
-            </div>
-            <div class="diag-row">
-              <span>Device Storage Usage / Quota</span>
-              <span class="num">${formatBytes(diag.usageBytes)} / ${formatBytes(diag.quotaBytes)}</span>
-            </div>
-            <div class="diag-row">
-              <span>Boot Load Source</span>
-              <span>${escHtml(App.state.getBootSource())}</span>
-            </div>
-            <div class="diag-row">
-              <span>Last Full JSON Backup</span>
-              <span>${s.lastBackupAt ? escHtml(s.lastBackupAt.slice(0, 10)) : 'Never exported'}</span>
-            </div>
-          </div>
-
-          <div class="row wrap gap-2 mt-2">
-            ${!diag.persisted && diag.persistSupported ? '<button type="button" class="btn btn-primary btn-sm" id="btn-req-persist">Enable Storage Protection</button>' : ''}
-            ${diag.fileSystemAccessSupported ? '<button type="button" class="btn btn-sm" id="btn-link-disk-file">Link Disk Auto-Backup File</button>' : ''}
-            ${s.linkedBackupName && diag.fileSystemAccessSupported ? `<button type="button" class="btn btn-sm" id="btn-sync-disk-now">Sync to ${escHtml(s.linkedBackupName)}</button>` : ''}
-          </div>
-          ${!diag.persisted ? '<div class="xs muted mt-2">Tip: Installing this app (or bookmarking and exporting periodic JSON backups) prevents your device from ever clearing local site storage.</div>' : ''}
-        </section>
-
         <!-- Backup, Export & Restore -->
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">Backup, Export &amp; Import</h2>
+            <div>
+              <h2 class="card-title">Backup &amp; restore</h2>
+              <div class="card-subtitle">Last backup: ${s.lastBackupAt ? escHtml(s.lastBackupAt.slice(0, 10)) : 'never'}. Your data lives only on this device, so keep a copy somewhere safe.</div>
+            </div>
           </div>
           <div class="grid-2">
             <div class="stack-sm">
-              <div class="small bold">Export Data</div>
-              <div class="row wrap gap-1">
-                <button type="button" class="btn btn-primary" id="btn-export-json">Export Full JSON Vault</button>
-                <button type="button" class="btn" id="btn-export-csv">Export Ledger CSV</button>
-                <button type="button" class="btn" id="btn-export-a4">Print / Export A4 PDF Report</button>
+              <div class="small bold">Save a copy</div>
+              <div class="row wrap gap-1 settings-actions">
+                <button type="button" class="btn btn-primary" id="btn-export-json">Download full backup</button>
+                <button type="button" class="btn" id="btn-export-csv">Export entries (CSV)</button>
+                <button type="button" class="btn" id="btn-export-a4">Save statement as PDF</button>
               </div>
-              <div class="xs muted">JSON Vault saves every transaction, account, budget, recurring rule, goal, IOU, and receipt photo.</div>
+              <div class="xs muted">The full backup includes every entry, account, budget, bill, goal, IOU and receipt photo.</div>
             </div>
 
             <div class="stack-sm">
-              <div class="small bold">Restore or Import</div>
-              <div class="row wrap gap-1">
-                <label class="btn" for="input-restore-json">Restore JSON Vault</label>
+              <div class="small bold">Bring data in</div>
+              <div class="row wrap gap-1 settings-actions">
+                <label class="btn" for="input-restore-json">Restore from backup</label>
                 <input type="file" accept=".json,application/json" id="input-restore-json" class="hidden">
-                <button type="button" class="btn" id="btn-open-csv-import">Import CSV Statement</button>
-                ${preSnap ? '<button type="button" class="btn btn-sm" id="btn-undo-snapshot">Undo Last Import/Reset</button>' : ''}
+                <button type="button" class="btn" id="btn-open-csv-import">Import bank statement (CSV)</button>
+                ${preSnap ? '<button type="button" class="btn btn-sm" id="btn-undo-snapshot">Undo last import or reset</button>' : ''}
               </div>
-              <div class="xs muted">Restoring a JSON backup automatically creates an internal rollback snapshot first.</div>
+              <div class="xs muted">Before restoring, the app keeps a copy of your current data so you can undo.</div>
             </div>
           </div>
         </section>
@@ -420,7 +378,7 @@
         <!-- Preferences, Currency, Security & Mobile Install -->
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">Preferences &amp; Security</h2>
+            <h2 class="card-title">Preferences &amp; security</h2>
           </div>
           <div class="form-grid">
             <div class="field">
@@ -430,7 +388,7 @@
               </select>
             </div>
             <div class="field">
-              <label class="field-label" for="pref-locale">Number Grouping Format</label>
+              <label class="field-label" for="pref-locale">Number format</label>
               <select class="select" id="pref-locale">
                 <option value="en-IN" ${s.numberLocale === 'en-IN' ? 'selected' : ''}>1,00,000.00 (South Asian)</option>
                 <option value="en-US" ${s.numberLocale === 'en-US' ? 'selected' : ''}>100,000.00 (International)</option>
@@ -446,7 +404,7 @@
               </select>
             </div>
             <div class="field">
-              <label class="field-label" for="pref-backup-days">Backup Reminder Interval</label>
+              <label class="field-label" for="pref-backup-days">Remind me to back up</label>
               <select class="select" id="pref-backup-days">
                 <option value="7" ${Number(s.backupReminderDays) === 7 ? 'selected' : ''}>Every 7 days</option>
                 <option value="14" ${Number(s.backupReminderDays || 14) === 14 ? 'selected' : ''}>Every 14 days</option>
@@ -460,11 +418,11 @@
 
           <div class="row-between wrap gap-2">
             <div>
-              <div class="small bold">Local 4-Digit App PIN Lock</div>
-              <div class="xs muted">${s.pinEnabled ? 'Enabled — 4-digit PIN required when opening the app.' : 'Disabled — anyone using this browser can view your ledger.'}</div>
+              <div class="small bold">PIN lock</div>
+              <div class="xs muted">${s.pinEnabled ? 'On. The app asks for your 4-digit PIN when it opens.' : 'Off. Anyone using this browser can see your ledger.'}</div>
             </div>
             <div class="row gap-1">
-              <button type="button" class="btn btn-sm" id="btn-setup-pin">${s.pinEnabled ? 'Change PIN' : 'Enable PIN Lock'}</button>
+              <button type="button" class="btn btn-sm" id="btn-setup-pin">${s.pinEnabled ? 'Change PIN' : 'Turn on PIN lock'}</button>
               ${s.pinEnabled ? '<button type="button" class="btn btn-sm btn-danger-outline" id="btn-disable-pin">Remove PIN</button>' : ''}
             </div>
           </div>
@@ -473,25 +431,29 @@
 
           <div class="row-between wrap gap-2">
             <div>
-              <div class="small bold">Mobile &amp; Desktop Offline App</div>
+              <div class="small bold">Use it as an app</div>
               <div class="xs muted">
                 ${isStandalone
-                  ? 'Running in installed standalone offline mode.'
-                  : 'To use offline on mobile: host via GitHub Pages (HTTPS) or local server, open in Chrome/Safari, and tap "Install App" or "Add to Home Screen".'}
+                  ? 'Installed. Works fully offline.'
+                  : 'Open this page in Chrome or Safari over HTTPS and choose "Install app" or "Add to Home Screen" to use it offline like a normal app.'}
               </div>
             </div>
-            <span class="tag ${isStandalone ? 'tag-ok' : ''}">${isStandalone ? 'Installed App' : (global.location.protocol === 'file:' ? 'Local File Mode' : 'Browser Mode')}</span>
+            <span class="tag ${isStandalone ? 'tag-ok' : ''}">${isStandalone ? 'Installed' : (global.location.protocol === 'file:' ? 'Opened as a file' : 'In browser')}</span>
           </div>
         </section>
 
         <!-- Categories Manager -->
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">Categories (${data.categories.length})</h2>
-            <button type="button" class="btn btn-sm btn-primary" id="btn-add-category">+ Add Category</button>
+            <div>
+              <h2 class="card-title">Categories</h2>
+              <div class="card-subtitle">Rename, recolour or hide the categories you pick from</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-add-category">+ New category</button>
           </div>
-          <div class="small bold mb-1">Expense Categories</div>
-          <div class="cat-chip-grid mb-2">
+          <details class="settings-details">
+            <summary>Spending categories <span class="tag num">${expenseCats.length}</span></summary>
+          <div class="cat-chip-grid">
             ${expenseCats.map((c) => `
               <div class="cat-chip-card">
                 <span class="row gap-1">
@@ -505,7 +467,9 @@
               </div>
             `).join('')}
           </div>
-          <div class="small bold mb-1">Income Categories</div>
+          </details>
+          <details class="settings-details">
+            <summary>Income categories <span class="tag num">${incomeCats.length}</span></summary>
           <div class="cat-chip-grid">
             ${incomeCats.map((c) => `
               <div class="cat-chip-card">
@@ -520,13 +484,63 @@
               </div>
             `).join('')}
           </div>
+          </details>
+        </section>
+
+        <!-- Storage Longevity & Diagnostics -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Storage on this device</h2>
+              <div class="card-subtitle">Your ledger is saved in several places on this device so it survives restarts</div>
+            </div>
+            <span class="tag ${diag.persisted ? 'tag-ok' : 'tag-warning'}">${diag.persisted ? 'Protected' : 'Not protected yet'}</span>
+          </div>
+
+          <div class="row wrap gap-2 mt-2 settings-actions">
+            ${!diag.persisted && diag.persistSupported ? '<button type="button" class="btn btn-primary btn-sm" id="btn-req-persist">Protect my data</button>' : ''}
+            ${diag.fileSystemAccessSupported ? '<button type="button" class="btn btn-sm" id="btn-link-disk-file">Auto-save to a file</button>' : ''}
+            ${s.linkedBackupName && diag.fileSystemAccessSupported ? `<button type="button" class="btn btn-sm" id="btn-sync-disk-now">Sync to ${escHtml(s.linkedBackupName)}</button>` : ''}
+          </div>
+          ${!diag.persisted ? '<div class="xs muted mt-2">Browsers can clear website data when space runs low. Installing the app and keeping regular backups prevents losing your entries.</div>' : ''}
+
+          <details class="settings-details">
+            <summary>Technical details</summary>
+          <div class="stack-sm">
+            <div class="diag-row">
+              <span>Main database (IndexedDB)</span>
+              <span class="bold ${diag.indexedDBAvailable ? 'income-text' : 'expense-text'}">${diag.indexedDBAvailable ? 'Working (' + activeTxCount + ' entries)' : 'Unavailable, using backup copy'}</span>
+            </div>
+            <div class="diag-row">
+              <span>Backup copy (localStorage)</span>
+              <span class="num">${formatBytes(diag.localMirrorSizeBytes)}</span>
+            </div>
+            <div class="diag-row">
+              <span>Snapshot file (OPFS)</span>
+              <span>${diag.opfsSupported ? 'Working' : 'Not supported in this browser'}</span>
+            </div>
+            <div class="diag-row">
+              <span>Space used / available</span>
+              <span class="num">${formatBytes(diag.usageBytes)} / ${formatBytes(diag.quotaBytes)}</span>
+            </div>
+            <div class="diag-row">
+              <span>Loaded from</span>
+              <span>${escHtml(App.state.getBootSource())}</span>
+            </div>
+            <div class="diag-row">
+              <span>Last full backup</span>
+              <span>${s.lastBackupAt ? escHtml(s.lastBackupAt.slice(0, 10)) : 'Never'}</span>
+            </div>
+          </div>
+          </details>
+
         </section>
 
         <!-- Trash Bin (30-Day Soft Delete Recovery) -->
         <section class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Trash Bin (${data.trash.length})</h2>
+              <h2 class="card-title">Trash (${data.trash.length})</h2>
               <div class="card-subtitle">Deleted transactions stay recoverable here for 30 days</div>
             </div>
             ${data.trash.length ? '<button type="button" class="btn btn-sm btn-danger-outline" id="btn-empty-trash">Empty Trash</button>' : ''}
@@ -556,7 +570,7 @@
         <section class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">User Guide &amp; Feature Reference</h2>
+              <h2 class="card-title">Help &amp; guide</h2>
               <div class="card-subtitle">Complete offline help for daily tracking, backups, budgets, and mobile install</div>
             </div>
             <a href="./guide.html" target="_blank" class="btn btn-sm btn-primary">Open Full Feature Guide</a>
@@ -647,7 +661,7 @@
         <!-- Demo & Reset Controls -->
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">Sample Data &amp; Reset</h2>
+            <h2 class="card-title">Sample data &amp; reset</h2>
           </div>
           <div class="row wrap gap-2">
             <button type="button" class="btn btn-sm" id="btn-load-sample">Load 45-Day Sample Ledger</button>

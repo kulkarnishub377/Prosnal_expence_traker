@@ -13,7 +13,7 @@
     ious: 'Borrow & Give',
     goals: 'Savings Goals',
     reports: 'Reports',
-    settings: 'Backup & Settings'
+    settings: 'Settings'
   };
 
   let activeRoute = 'overview';

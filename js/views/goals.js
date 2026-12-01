@@ -394,19 +394,31 @@
     const overallPct = totalTarget > 0 ? Math.min(100, Math.round((totalSaved / totalTarget) * 100)) : 0;
 
     return `
-      <div class="summary-strip">
-        <div class="summary-strip-metrics">
-          <span>Saved: <strong class="income-text num">${escHtml(formatMoney(totalSaved, s))}</strong></span>
-          <span>Target: <strong class="num">${escHtml(formatMoney(totalTarget, s))}</strong></span>
-          <span>Overall: <strong class="num">${overallPct}%</strong></span>
+      <section class="tab-summary" aria-label="All goals">
+        <div class="tab-summary-figures">
+          <div class="tab-summary-cell">
+            <span class="tab-summary-label">Saved so far</span>
+            <strong class="income-text num">${escHtml(formatMoney(totalSaved, s))}</strong>
+          </div>
+          <div class="tab-summary-cell">
+            <span class="tab-summary-label">Across all goals</span>
+            <strong class="num">${escHtml(formatMoney(totalTarget, s))}</strong>
+          </div>
         </div>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-goal-add">+ Add Goal</button>
-      </div>
+        ${totalTarget > 0 ? `
+          <div class="tab-summary-progress">
+            <div class="progress-track"><div class="progress-fill" style="width:${overallPct}%"></div></div>
+            <span class="xs secondary num">${overallPct}% of the way there</span>
+          </div>` : ''}
+        <div class="tab-summary-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-goal-add">+ New goal</button>
+        </div>
+      </section>
 
       ${goals.length === 0 ? `
         <div class="empty-state">
-          <div class="mb-2">No savings goals yet. Set a target for your emergency fund, travel, or next purchase.</div>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-goal-empty-add">+ Add Goal</button>
+          <div class="mb-2">No goals yet. Set a target for an emergency fund, a trip or your next big purchase.</div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-goal-empty-add">+ New goal</button>
         </div>
       ` : `
         <div class="grid-2">
@@ -421,30 +433,39 @@
             const monthlyHint = getMonthlySavingHint(g, remaining, today, s);
 
             return `
-              <div class="card stack-sm" data-goal-id="${escHtml(g.id)}">
-                <div class="row-between wrap gap-1">
-                  <div class="row wrap gap-1">
+              <div class="card stack-sm item-card" data-goal-id="${escHtml(g.id)}">
+                <div class="item-card-head">
+                  <div class="item-card-title">
                     <span class="bold">${escHtml(g.name)}</span>
-                    ${linkedAcc ? `<span class="tag">${escHtml(linkedAcc.name)}</span>` : ''}
-                    ${reached ? '<span class="tag tag-ok">Goal Reached</span>' : ''}
+                    ${linkedAcc || reached ? `<div class="item-card-meta">
+                      ${linkedAcc ? `<span class="tag">${escHtml(linkedAcc.name)}</span>` : ''}
+                      ${reached ? '<span class="tag tag-ok">Goal reached</span>' : ''}
+                    </div>` : ''}
                   </div>
-                  <span class="bold num ${reached ? 'income-text' : ''}">${pct}%</span>
+                  <span class="item-card-pct num ${reached ? 'income-text' : ''}">${pct}%</span>
                 </div>
 
                 <div class="progress-track">
                   <div class="progress-fill" style="width:${widthPct}%"></div>
                 </div>
 
-                <div class="row-between small">
-                  <span>Saved: <strong class="num">${escHtml(formatMoney(saved, s))}</strong> / <span class="num">${escHtml(formatMoney(target, s))}</span></span>
-                  <span class="muted">Remaining: <strong class="num">${escHtml(formatMoney(remaining, s))}</strong></span>
+                <div class="item-card-figures">
+                  <div>
+                    <span class="tab-summary-label">Saved</span>
+                    <strong class="num">${escHtml(formatMoney(saved, s))}</strong>
+                    <span class="xs muted num">of ${escHtml(formatMoney(target, s))}</span>
+                  </div>
+                  <div class="right">
+                    <span class="tab-summary-label">Still needed</span>
+                    <strong class="num">${escHtml(formatMoney(remaining, s))}</strong>
+                  </div>
                 </div>
 
                 ${monthlyHint ? `<div class="xs ${reached ? 'income-text bold' : 'secondary'} num">${escHtml(monthlyHint)}</div>` : ''}
                 ${g.notes ? `<div class="xs muted">${escHtml(g.notes)}</div>` : ''}
 
                 <div class="account-card-actions">
-                  <button type="button" class="btn btn-primary btn-sm" data-goal-act="contribute" data-goal-id="${escHtml(g.id)}">Add Contribution</button>
+                  <button type="button" class="btn btn-primary btn-sm" data-goal-act="contribute" data-goal-id="${escHtml(g.id)}">Add money</button>
                   <button type="button" class="btn btn-sm" data-goal-act="edit" data-goal-id="${escHtml(g.id)}">Edit</button>
                   <button type="button" class="btn btn-sm btn-danger-outline" data-goal-act="delete" data-goal-id="${escHtml(g.id)}">Delete</button>
                 </div>
@@ -484,29 +505,38 @@
       });
 
     return `
-      <div class="summary-strip">
-        <div class="summary-strip-metrics">
-          <span>Owed to You: <strong class="income-text num">${escHtml(formatMoney(totalOwedToYou, s))}</strong></span>
-          <span>You Owe: <strong class="expense-text num">${escHtml(formatMoney(totalYouOwe, s))}</strong></span>
-          <span>Net Position: <strong class="num ${netIou >= 0 ? 'income-text' : 'expense-text'}">${netIou > 0 ? '+' : ''}${escHtml(formatMoney(netIou, s))}</strong></span>
+      <section class="tab-summary" aria-label="Borrowed and lent totals">
+        <div class="tab-summary-figures cols-3">
+          <div class="tab-summary-cell">
+            <span class="tab-summary-label">Others owe you</span>
+            <strong class="income-text num">${escHtml(formatMoney(totalOwedToYou, s))}</strong>
+          </div>
+          <div class="tab-summary-cell">
+            <span class="tab-summary-label">You owe</span>
+            <strong class="expense-text num">${escHtml(formatMoney(totalYouOwe, s))}</strong>
+          </div>
+          <div class="tab-summary-cell">
+            <span class="tab-summary-label">Net</span>
+            <strong class="num ${netIou >= 0 ? 'income-text' : 'expense-text'}">${netIou > 0 ? '+' : ''}${escHtml(formatMoney(netIou, s))}</strong>
+          </div>
         </div>
-        <div class="row wrap gap-2">
-          <label class="row gap-1 small">
+        <div class="tab-summary-actions">
+          <label class="row gap-1 small tab-summary-toggle">
             <input type="checkbox" class="checkbox-input" id="chk-iou-settled" ${showSettled ? 'checked' : ''}>
             <span class="num">Show settled (${settledCount})</span>
           </label>
-          <button type="button" class="btn btn-sm" id="btn-iou-add">+ IOU Only</button>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-iou-ledger-add">+ Borrow / Give</button>
+          <button type="button" class="btn btn-sm" id="btn-iou-add" title="Track an IOU without moving money between accounts">+ Note only</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-iou-ledger-add">+ Borrow or lend</button>
         </div>
-      </div>
+      </section>
 
       ${debts.length === 0 ? `
         <div class="empty-state">
-          <div class="mb-2">No borrowed or lent IOUs tracked yet.</div>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-iou-empty-add">+ Borrow / Give</button>
+          <div class="mb-2">Nothing borrowed or lent. Record money you gave or took so nobody forgets.</div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-iou-empty-add">+ Borrow or lend</button>
         </div>
       ` : (visible.length === 0 ? `
-        <div class="empty-state">All IOUs are settled! Turn on "Show settled" above to review past repayments.</div>
+        <div class="empty-state">Everything is settled. Turn on "Show settled" to see past repayments.</div>
       ` : `
         <div class="grid-2">
           ${visible.map((d) => {
@@ -520,36 +550,46 @@
 
             let statusTag = '<span class="tag">Open</span>';
             if (d.settled) statusTag = '<span class="tag tag-ok">Settled</span>';
-            else if (isOverdue) statusTag = '<span class="tag tag-expense">Overdue (' + escHtml(formatDate(d.dueDate)) + ')</span>';
+            else if (isOverdue) statusTag = '<span class="tag tag-expense">Overdue since ' + escHtml(formatDate(d.dueDate)) + '</span>';
             else if (d.dueDate) statusTag = '<span class="tag tag-warning">Due ' + escHtml(formatDate(d.dueDate)) + '</span>';
 
             return `
-              <div class="card stack-sm" data-debt-id="${escHtml(d.id)}">
-                <div class="row-between wrap gap-1">
-                  <div class="row wrap gap-1">
-                    <span class="tag ${isLent ? 'tag-income' : 'tag-expense'}">${isLent ? 'Lent · Owed to you' : 'Borrowed · You owe'}</span>
+              <div class="card stack-sm item-card" data-debt-id="${escHtml(d.id)}">
+                <div class="item-card-head">
+                  <div class="item-card-title">
                     <span class="bold">${escHtml(d.person)}</span>
+                    <div class="item-card-meta">
+                      <span class="tag ${isLent ? 'tag-income' : 'tag-expense'}">${isLent ? 'Owes you' : 'You owe'}</span>
+                      ${statusTag}
+                    </div>
                   </div>
-                  ${statusTag}
+                  <span class="item-card-pct num">${pct}%<span class="xs muted"> paid</span></span>
                 </div>
 
                 <div class="progress-track">
                   <div class="progress-fill" style="width:${pct}%"></div>
                 </div>
 
-                <div class="row-between small">
-                  <span>Total: <strong class="num">${escHtml(formatMoney(total, s))}</strong> · Paid: <span class="num">${escHtml(formatMoney(paid, s))}</span></span>
-                  <span>Remaining: <strong class="num ${remaining > 0 ? (isLent ? 'income-text' : 'expense-text') : ''}">${escHtml(formatMoney(remaining, s))}</strong></span>
+                <div class="item-card-figures">
+                  <div>
+                    <span class="tab-summary-label">Paid back</span>
+                    <strong class="num">${escHtml(formatMoney(paid, s))}</strong>
+                    <span class="xs muted num">of ${escHtml(formatMoney(total, s))}</span>
+                  </div>
+                  <div class="right">
+                    <span class="tab-summary-label">Left</span>
+                    <strong class="num ${remaining > 0 ? (isLent ? 'income-text' : 'expense-text') : ''}">${escHtml(formatMoney(remaining, s))}</strong>
+                  </div>
                 </div>
 
                 <div class="xs muted">
-                  Date: <span class="num">${escHtml(formatDate(d.date))}</span>${d.note ? ' · ' + escHtml(d.note) : ''}
+                  <span class="num">${escHtml(formatDate(d.date))}</span>${d.note ? ' · ' + escHtml(d.note) : ''}
                 </div>
 
                 ${payments.length > 0 ? `
                   <hr class="section-divider">
                   <div class="stack-sm">
-                    <div class="xs bold secondary num">Repayment History (${payments.length})</div>
+                    <div class="xs bold secondary num">Repayments (${payments.length})</div>
                     ${payments.map((p) => `
                       <div class="row-between xs">
                         <span class="muted"><span class="num">${escHtml(formatDate(p.date))}</span>${p.note ? ' · ' + escHtml(p.note) : ''}</span>
@@ -560,8 +600,8 @@
                 ` : ''}
 
                 <div class="account-card-actions">
-                  ${!d.settled && remaining > 0 ? `<button type="button" class="btn btn-primary btn-sm" data-debt-act="pay" data-debt-id="${escHtml(d.id)}">Record Payment</button>` : ''}
-                  ${!d.settled && remaining > 0 ? `<button type="button" class="btn btn-sm" data-debt-act="schedule" data-debt-id="${escHtml(d.id)}">Schedule Repay</button>` : ''}
+                  ${!d.settled && remaining > 0 ? `<button type="button" class="btn btn-primary btn-sm" data-debt-act="pay" data-debt-id="${escHtml(d.id)}">Record payment</button>` : ''}
+                  ${!d.settled && remaining > 0 ? `<button type="button" class="btn btn-sm" data-debt-act="schedule" data-debt-id="${escHtml(d.id)}">Set reminder</button>` : ''}
                   <button type="button" class="btn btn-sm" data-debt-act="edit" data-debt-id="${escHtml(d.id)}">Edit</button>
                   <button type="button" class="btn btn-sm btn-danger-outline" data-debt-act="delete" data-debt-id="${escHtml(d.id)}">Delete</button>
                 </div>
@@ -585,9 +625,9 @@
 
     container.innerHTML = `
       <div class="stack-md">
-        <div class="segmented" id="goals-tabs">
-          <button type="button" class="seg-btn ${activeTab === 'goals' ? 'active' : ''}" data-goals-tab="goals">Savings Goals (${goalsCount})</button>
-          <button type="button" class="seg-btn ${activeTab === 'ious' ? 'active' : ''}" data-goals-tab="ious">Borrowed &amp; Lent (${activeIouCount} active)</button>
+        <div class="segmented full" id="goals-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected="${activeTab === 'goals'}" class="seg-btn ${activeTab === 'goals' ? 'active' : ''}" data-goals-tab="goals">Goals <span class="seg-count num">${goalsCount}</span></button>
+          <button type="button" role="tab" aria-selected="${activeTab === 'ious'}" class="seg-btn ${activeTab === 'ious' ? 'active' : ''}" data-goals-tab="ious">Borrow &amp; give <span class="seg-count num">${activeIouCount}</span></button>
         </div>
 
         ${activeTab === 'goals' ? renderGoalsTab(data, accMap, today) : renderDebtsTab(data, today)}

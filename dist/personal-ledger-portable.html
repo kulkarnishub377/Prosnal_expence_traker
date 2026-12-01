@@ -3414,6 +3414,301 @@ svg[stroke="currentColor"] {
   }
 }
 
+/* ---------- Goals & Borrowed/Lent: summary panel and item cards ---------- */
+.seg-count {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.seg-btn.active .seg-count {
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary-text);
+}
+
+.tab-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.tab-summary-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tab-summary-figures.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.tab-summary-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding-right: 12px;
+}
+
+.tab-summary-cell + .tab-summary-cell {
+  padding-left: 14px;
+  border-left: 1px solid var(--border-hairline);
+}
+
+.tab-summary-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.tab-summary-cell strong {
+  font-family: var(--font-display);
+  font-size: 19px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-summary-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tab-summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.tab-summary-toggle {
+  margin-right: auto;
+}
+
+.item-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.item-card-title {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.item-card-title > .bold {
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.item-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.item-card-pct {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.item-card-figures {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.item-card-figures > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.item-card-figures > div.right {
+  align-items: flex-end;
+}
+
+.item-card-figures strong {
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+/* ---------- Reports ---------- */
+.report-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.report-period {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.report-period-row {
+  display: flex;
+  gap: 8px;
+}
+
+.report-period-row .select,
+.report-period-row .input {
+  height: 38px;
+  width: auto;
+  min-width: 170px;
+}
+
+.report-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* amounts never break across lines ("+" on one line, number on the next) */
+.table td.right,
+.table th.right {
+  white-space: nowrap;
+}
+
+/* ---------- Settings ---------- */
+.settings-actions:empty {
+  display: none;
+}
+
+.settings-details {
+  border-top: 1px solid var(--border-hairline);
+  margin-top: 12px;
+}
+
+.settings-details > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0 4px;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+
+.settings-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-details > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  margin-right: 4px;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform var(--dur-fast);
+}
+
+.settings-details[open] > summary::after {
+  transform: rotate(-135deg) translateY(-2px);
+}
+
+.settings-details[open] > summary {
+  margin-bottom: 8px;
+}
+
+/* ---------- Phone layout for Goals, Reports, Settings ---------- */
+@media (max-width: 640px) {
+  .tab-summary {
+    padding: 12px;
+    border-radius: var(--radius-md);
+  }
+  .tab-summary-cell strong {
+    font-size: 16px;
+  }
+  .tab-summary-cell + .tab-summary-cell {
+    padding-left: 10px;
+  }
+  .tab-summary-figures.cols-3 .tab-summary-cell strong {
+    font-size: 14.5px;
+  }
+  .tab-summary-actions .btn {
+    flex: 1 1 auto;
+  }
+  .tab-summary-toggle {
+    flex-basis: 100%;
+  }
+  .item-card-pct {
+    font-size: 18px;
+  }
+
+  .report-head {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+    border-radius: var(--radius-md);
+  }
+  .report-period-row {
+    flex-wrap: wrap;
+  }
+  .report-period-row .select,
+  .report-period-row .input {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .report-actions .btn {
+    flex: 1;
+    height: 38px;
+  }
+  .chart-box {
+    height: 190px;
+  }
+  /* odd number of figure tiles: the last one spans the row instead of sitting alone */
+  .kpi-strip > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .settings-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .settings-actions > .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .cat-chip-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .cat-chip-card {
+    padding: 6px 6px 6px 12px;
+  }
+}
+
 </style>
   <script>
     (function () {
@@ -3501,7 +3796,7 @@ svg[stroke="currentColor"] {
         </button>
         <button type="button" class="nav-item" data-route="settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span>Backup &amp; Settings</span>
+          <span>Settings &amp; backup</span>
         </button>
       </nav>
 
@@ -3537,7 +3832,10 @@ svg[stroke="currentColor"] {
           <button type="button" class="btn btn-sm btn-icon" id="btn-search-top" title="Search (Ctrl K)" aria-label="Search and jump to anything">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </button>
-          <button type="button" class="btn btn-sm hidden" id="btn-install-pwa">Install app</button>
+          <button type="button" class="btn btn-sm hidden" id="btn-install-pwa" aria-label="Install app" title="Install app">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>
+            <span class="hide-mobile">Install app</span>
+          </button>
           <button type="button" class="btn btn-sm btn-icon hidden" id="btn-lock-top" title="Lock App" aria-label="Lock App">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           </button>
@@ -10650,19 +10948,31 @@ svg[stroke="currentColor"] {
     const overallPct = totalTarget > 0 ? Math.min(100, Math.round((totalSaved / totalTarget) * 100)) : 0;
 
     return `
-      <div class="summary-strip">
-        <div class="summary-strip-metrics">
-          <span>Saved: <strong class="income-text num">${escHtml(formatMoney(totalSaved, s))}</strong></span>
-          <span>Target: <strong class="num">${escHtml(formatMoney(totalTarget, s))}</strong></span>
-          <span>Overall: <strong class="num">${overallPct}%</strong></span>
+      <section class="tab-summary" aria-label="All goals">
+        <div class="tab-summary-figures">
+          <div class="tab-summary-cell">
+            <span class="tab-summary-label">Saved so far</span>
+            <strong class="income-text num">${escHtml(formatMoney(totalSaved, s))}</strong>
+          </div>
+          <div class="tab-summary-cell">
+            <span class="tab-summary-label">Across all goals</span>
+            <strong class="num">${escHtml(formatMoney(totalTarget, s))}</strong>
+          </div>
         </div>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-goal-add">+ Add Goal</button>
-      </div>
+        ${totalTarget > 0 ? `
+          <div class="tab-summary-progress">
+            <div class="progress-track"><div class="progress-fill" style="width:${overallPct}%"></div></div>
+            <span class="xs secondary num">${overallPct}% of the way there</span>
+          </div>` : ''}
+        <div class="tab-summary-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-goal-add">+ New goal</button>
+        </div>
+      </section>
 
       ${goals.length === 0 ? `
         <div class="empty-state">
-          <div class="mb-2">No savings goals yet. Set a target for your emergency fund, travel, or next purchase.</div>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-goal-empty-add">+ Add Goal</button>
+          <div class="mb-2">No goals yet. Set a target for an emergency fund, a trip or your next big purchase.</div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-goal-empty-add">+ New goal</button>
         </div>
       ` : `
         <div class="grid-2">
@@ -10677,30 +10987,39 @@ svg[stroke="currentColor"] {
             const monthlyHint = getMonthlySavingHint(g, remaining, today, s);
 
             return `
-              <div class="card stack-sm" data-goal-id="${escHtml(g.id)}">
-                <div class="row-between wrap gap-1">
-                  <div class="row wrap gap-1">
+              <div class="card stack-sm item-card" data-goal-id="${escHtml(g.id)}">
+                <div class="item-card-head">
+                  <div class="item-card-title">
                     <span class="bold">${escHtml(g.name)}</span>
-                    ${linkedAcc ? `<span class="tag">${escHtml(linkedAcc.name)}</span>` : ''}
-                    ${reached ? '<span class="tag tag-ok">Goal Reached</span>' : ''}
+                    ${linkedAcc || reached ? `<div class="item-card-meta">
+                      ${linkedAcc ? `<span class="tag">${escHtml(linkedAcc.name)}</span>` : ''}
+                      ${reached ? '<span class="tag tag-ok">Goal reached</span>' : ''}
+                    </div>` : ''}
                   </div>
-                  <span class="bold num ${reached ? 'income-text' : ''}">${pct}%</span>
+                  <span class="item-card-pct num ${reached ? 'income-text' : ''}">${pct}%</span>
                 </div>
 
                 <div class="progress-track">
                   <div class="progress-fill" style="width:${widthPct}%"></div>
                 </div>
 
-                <div class="row-between small">
-                  <span>Saved: <strong class="num">${escHtml(formatMoney(saved, s))}</strong> / <span class="num">${escHtml(formatMoney(target, s))}</span></span>
-                  <span class="muted">Remaining: <strong class="num">${escHtml(formatMoney(remaining, s))}</strong></span>
+                <div class="item-card-figures">
+                  <div>
+                    <span class="tab-summary-label">Saved</span>
+                    <strong class="num">${escHtml(formatMoney(saved, s))}</strong>
+                    <span class="xs muted num">of ${escHtml(formatMoney(target, s))}</span>
+                  </div>
+                  <div class="right">
+                    <span class="tab-summary-label">Still needed</span>
+                    <strong class="num">${escHtml(formatMoney(remaining, s))}</strong>
+                  </div>
                 </div>
 
                 ${monthlyHint ? `<div class="xs ${reached ? 'income-text bold' : 'secondary'} num">${escHtml(monthlyHint)}</div>` : ''}
                 ${g.notes ? `<div class="xs muted">${escHtml(g.notes)}</div>` : ''}
 
                 <div class="account-card-actions">
-                  <button type="button" class="btn btn-primary btn-sm" data-goal-act="contribute" data-goal-id="${escHtml(g.id)}">Add Contribution</button>
+                  <button type="button" class="btn btn-primary btn-sm" data-goal-act="contribute" data-goal-id="${escHtml(g.id)}">Add money</button>
                   <button type="button" class="btn btn-sm" data-goal-act="edit" data-goal-id="${escHtml(g.id)}">Edit</button>
                   <button type="button" class="btn btn-sm btn-danger-outline" data-goal-act="delete" data-goal-id="${escHtml(g.id)}">Delete</button>
                 </div>
@@ -10740,29 +11059,38 @@ svg[stroke="currentColor"] {
       });
 
     return `
-      <div class="summary-strip">
-        <div class="summary-strip-metrics">
-          <span>Owed to You: <strong class="income-text num">${escHtml(formatMoney(totalOwedToYou, s))}</strong></span>
-          <span>You Owe: <strong class="expense-text num">${escHtml(formatMoney(totalYouOwe, s))}</strong></span>
-          <span>Net Position: <strong class="num ${netIou >= 0 ? 'income-text' : 'expense-text'}">${netIou > 0 ? '+' : ''}${escHtml(formatMoney(netIou, s))}</strong></span>
+      <section class="tab-summary" aria-label="Borrowed and lent totals">
+        <div class="tab-summary-figures cols-3">
+          <div class="tab-summary-cell">
+            <span class="tab-summary-label">Others owe you</span>
+            <strong class="income-text num">${escHtml(formatMoney(totalOwedToYou, s))}</strong>
+          </div>
+          <div class="tab-summary-cell">
+            <span class="tab-summary-label">You owe</span>
+            <strong class="expense-text num">${escHtml(formatMoney(totalYouOwe, s))}</strong>
+          </div>
+          <div class="tab-summary-cell">
+            <span class="tab-summary-label">Net</span>
+            <strong class="num ${netIou >= 0 ? 'income-text' : 'expense-text'}">${netIou > 0 ? '+' : ''}${escHtml(formatMoney(netIou, s))}</strong>
+          </div>
         </div>
-        <div class="row wrap gap-2">
-          <label class="row gap-1 small">
+        <div class="tab-summary-actions">
+          <label class="row gap-1 small tab-summary-toggle">
             <input type="checkbox" class="checkbox-input" id="chk-iou-settled" ${showSettled ? 'checked' : ''}>
             <span class="num">Show settled (${settledCount})</span>
           </label>
-          <button type="button" class="btn btn-sm" id="btn-iou-add">+ IOU Only</button>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-iou-ledger-add">+ Borrow / Give</button>
+          <button type="button" class="btn btn-sm" id="btn-iou-add" title="Track an IOU without moving money between accounts">+ Note only</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-iou-ledger-add">+ Borrow or lend</button>
         </div>
-      </div>
+      </section>
 
       ${debts.length === 0 ? `
         <div class="empty-state">
-          <div class="mb-2">No borrowed or lent IOUs tracked yet.</div>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-iou-empty-add">+ Borrow / Give</button>
+          <div class="mb-2">Nothing borrowed or lent. Record money you gave or took so nobody forgets.</div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-iou-empty-add">+ Borrow or lend</button>
         </div>
       ` : (visible.length === 0 ? `
-        <div class="empty-state">All IOUs are settled! Turn on "Show settled" above to review past repayments.</div>
+        <div class="empty-state">Everything is settled. Turn on "Show settled" to see past repayments.</div>
       ` : `
         <div class="grid-2">
           ${visible.map((d) => {
@@ -10776,36 +11104,46 @@ svg[stroke="currentColor"] {
 
             let statusTag = '<span class="tag">Open</span>';
             if (d.settled) statusTag = '<span class="tag tag-ok">Settled</span>';
-            else if (isOverdue) statusTag = '<span class="tag tag-expense">Overdue (' + escHtml(formatDate(d.dueDate)) + ')</span>';
+            else if (isOverdue) statusTag = '<span class="tag tag-expense">Overdue since ' + escHtml(formatDate(d.dueDate)) + '</span>';
             else if (d.dueDate) statusTag = '<span class="tag tag-warning">Due ' + escHtml(formatDate(d.dueDate)) + '</span>';
 
             return `
-              <div class="card stack-sm" data-debt-id="${escHtml(d.id)}">
-                <div class="row-between wrap gap-1">
-                  <div class="row wrap gap-1">
-                    <span class="tag ${isLent ? 'tag-income' : 'tag-expense'}">${isLent ? 'Lent · Owed to you' : 'Borrowed · You owe'}</span>
+              <div class="card stack-sm item-card" data-debt-id="${escHtml(d.id)}">
+                <div class="item-card-head">
+                  <div class="item-card-title">
                     <span class="bold">${escHtml(d.person)}</span>
+                    <div class="item-card-meta">
+                      <span class="tag ${isLent ? 'tag-income' : 'tag-expense'}">${isLent ? 'Owes you' : 'You owe'}</span>
+                      ${statusTag}
+                    </div>
                   </div>
-                  ${statusTag}
+                  <span class="item-card-pct num">${pct}%<span class="xs muted"> paid</span></span>
                 </div>
 
                 <div class="progress-track">
                   <div class="progress-fill" style="width:${pct}%"></div>
                 </div>
 
-                <div class="row-between small">
-                  <span>Total: <strong class="num">${escHtml(formatMoney(total, s))}</strong> · Paid: <span class="num">${escHtml(formatMoney(paid, s))}</span></span>
-                  <span>Remaining: <strong class="num ${remaining > 0 ? (isLent ? 'income-text' : 'expense-text') : ''}">${escHtml(formatMoney(remaining, s))}</strong></span>
+                <div class="item-card-figures">
+                  <div>
+                    <span class="tab-summary-label">Paid back</span>
+                    <strong class="num">${escHtml(formatMoney(paid, s))}</strong>
+                    <span class="xs muted num">of ${escHtml(formatMoney(total, s))}</span>
+                  </div>
+                  <div class="right">
+                    <span class="tab-summary-label">Left</span>
+                    <strong class="num ${remaining > 0 ? (isLent ? 'income-text' : 'expense-text') : ''}">${escHtml(formatMoney(remaining, s))}</strong>
+                  </div>
                 </div>
 
                 <div class="xs muted">
-                  Date: <span class="num">${escHtml(formatDate(d.date))}</span>${d.note ? ' · ' + escHtml(d.note) : ''}
+                  <span class="num">${escHtml(formatDate(d.date))}</span>${d.note ? ' · ' + escHtml(d.note) : ''}
                 </div>
 
                 ${payments.length > 0 ? `
                   <hr class="section-divider">
                   <div class="stack-sm">
-                    <div class="xs bold secondary num">Repayment History (${payments.length})</div>
+                    <div class="xs bold secondary num">Repayments (${payments.length})</div>
                     ${payments.map((p) => `
                       <div class="row-between xs">
                         <span class="muted"><span class="num">${escHtml(formatDate(p.date))}</span>${p.note ? ' · ' + escHtml(p.note) : ''}</span>
@@ -10816,8 +11154,8 @@ svg[stroke="currentColor"] {
                 ` : ''}
 
                 <div class="account-card-actions">
-                  ${!d.settled && remaining > 0 ? `<button type="button" class="btn btn-primary btn-sm" data-debt-act="pay" data-debt-id="${escHtml(d.id)}">Record Payment</button>` : ''}
-                  ${!d.settled && remaining > 0 ? `<button type="button" class="btn btn-sm" data-debt-act="schedule" data-debt-id="${escHtml(d.id)}">Schedule Repay</button>` : ''}
+                  ${!d.settled && remaining > 0 ? `<button type="button" class="btn btn-primary btn-sm" data-debt-act="pay" data-debt-id="${escHtml(d.id)}">Record payment</button>` : ''}
+                  ${!d.settled && remaining > 0 ? `<button type="button" class="btn btn-sm" data-debt-act="schedule" data-debt-id="${escHtml(d.id)}">Set reminder</button>` : ''}
                   <button type="button" class="btn btn-sm" data-debt-act="edit" data-debt-id="${escHtml(d.id)}">Edit</button>
                   <button type="button" class="btn btn-sm btn-danger-outline" data-debt-act="delete" data-debt-id="${escHtml(d.id)}">Delete</button>
                 </div>
@@ -10841,9 +11179,9 @@ svg[stroke="currentColor"] {
 
     container.innerHTML = `
       <div class="stack-md">
-        <div class="segmented" id="goals-tabs">
-          <button type="button" class="seg-btn ${activeTab === 'goals' ? 'active' : ''}" data-goals-tab="goals">Savings Goals (${goalsCount})</button>
-          <button type="button" class="seg-btn ${activeTab === 'ious' ? 'active' : ''}" data-goals-tab="ious">Borrowed &amp; Lent (${activeIouCount} active)</button>
+        <div class="segmented full" id="goals-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected="${activeTab === 'goals'}" class="seg-btn ${activeTab === 'goals' ? 'active' : ''}" data-goals-tab="goals">Goals <span class="seg-count num">${goalsCount}</span></button>
+          <button type="button" role="tab" aria-selected="${activeTab === 'ious'}" class="seg-btn ${activeTab === 'ious' ? 'active' : ''}" data-goals-tab="ious">Borrow &amp; give <span class="seg-count num">${activeIouCount}</span></button>
         </div>
 
         ${activeTab === 'goals' ? renderGoalsTab(data, accMap, today) : renderDebtsTab(data, today)}
@@ -11273,46 +11611,51 @@ svg[stroke="currentColor"] {
           </div>
         </div>
 
-        <div class="toolbar no-print">
-          <label class="small bold secondary" for="rep-preset">Period</label>
+        <div class="report-head no-print">
+          <div class="report-period">
+            <label class="field-label" for="rep-preset">Period</label>
+            <div class="report-period-row">
           <select class="select" id="rep-preset">
-            <option value="this_month" ${selectedPreset === 'this_month' ? 'selected' : ''}>This Month</option>
-            <option value="last_month" ${selectedPreset === 'last_month' ? 'selected' : ''}>Last Month</option>
-            <option value="last_3" ${selectedPreset === 'last_3' ? 'selected' : ''}>Last 3 Months</option>
-            <option value="last_6" ${selectedPreset === 'last_6' ? 'selected' : ''}>Last 6 Months</option>
-            <option value="this_year" ${selectedPreset === 'this_year' ? 'selected' : ''}>This Year</option>
-            <option value="custom_month" ${selectedPreset === 'custom_month' ? 'selected' : ''}>Custom Month</option>
+            <option value="this_month" ${selectedPreset === 'this_month' ? 'selected' : ''}>This month</option>
+            <option value="last_month" ${selectedPreset === 'last_month' ? 'selected' : ''}>Last month</option>
+            <option value="last_3" ${selectedPreset === 'last_3' ? 'selected' : ''}>Last 3 months</option>
+            <option value="last_6" ${selectedPreset === 'last_6' ? 'selected' : ''}>Last 6 months</option>
+            <option value="this_year" ${selectedPreset === 'this_year' ? 'selected' : ''}>This year</option>
+            <option value="custom_month" ${selectedPreset === 'custom_month' ? 'selected' : ''}>Pick a month</option>
           </select>
           <input type="month" class="input ${selectedPreset === 'custom_month' ? '' : 'hidden'}" id="rep-custom-month" value="${escHtml(customYm)}" aria-label="Custom report month">
-          <span class="xs muted num">${escHtml(formatDate(spec.dateFrom))} – ${escHtml(formatDate(spec.dateTo))}</span>
-          <div class="flex-1"></div>
-          <button type="button" class="btn btn-sm" id="rep-export-csv">Export CSV</button>
-          <button type="button" class="btn btn-primary btn-sm" id="rep-print">Print / Export A4 PDF</button>
+            </div>
+            <span class="xs muted num">${escHtml(formatDate(spec.dateFrom))} – ${escHtml(formatDate(spec.dateTo))}</span>
+          </div>
+          <div class="report-actions">
+            <button type="button" class="btn btn-sm" id="rep-export-csv">Export CSV</button>
+            <button type="button" class="btn btn-primary btn-sm" id="rep-print">Save as PDF</button>
+          </div>
         </div>
 
         <div class="kpi-strip">
           <div class="kpi-card">
-            <span class="kpi-label">Total Income</span>
+            <span class="kpi-label">Income</span>
             <span class="kpi-value income num">${escHtml(formatMoney(summary.income, s))}</span>
             <span class="kpi-meta num">${escHtml(spec.label)}</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Total Expense</span>
+            <span class="kpi-label">Spending</span>
             <span class="kpi-value expense num">${escHtml(formatMoney(summary.expense, s))}</span>
-            <span class="kpi-meta num">${summary.count} transactions</span>
+            <span class="kpi-meta num">${summary.count} ${summary.count === 1 ? 'entry' : 'entries'}</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Net Savings</span>
+            <span class="kpi-label">Saved</span>
             <span class="kpi-value ${netClass} num">${summary.net > 0 ? '+' : ''}${escHtml(formatMoney(summary.net, s))}</span>
             <span class="kpi-meta">Income minus expense</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Savings Rate</span>
+            <span class="kpi-label">Savings rate</span>
             <span class="kpi-value ${rateClass} num">${savingsRate !== null ? savingsRate + '%' : '—'}</span>
-            <span class="kpi-meta">${savingsRate !== null ? 'Of total income' : 'No income in period'}</span>
+            <span class="kpi-meta">${savingsRate !== null ? 'Of your income' : 'No income in this period'}</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Avg Daily Spend</span>
+            <span class="kpi-label">Average per day</span>
             <span class="kpi-value num">${escHtml(formatMoney(avgDailySpend, s))}</span>
             <span class="kpi-meta num">Across ${spec.daysCount} ${spec.daysCount === 1 ? 'day' : 'days'}</span>
           </div>
@@ -11322,7 +11665,7 @@ svg[stroke="currentColor"] {
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">Monthly Cashflow Trend</h2>
+                <h2 class="card-title">Income vs spending</h2>
                 <div class="card-subtitle">Last ${spec.trendMonths} months ending ${escHtml(formatMonthLabel(spec.focusYm))}</div>
               </div>
               <div class="row gap-2 xs">
@@ -11338,10 +11681,10 @@ svg[stroke="currentColor"] {
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">Daily Spend &amp; Pace</h2>
+                <h2 class="card-title">Daily spending</h2>
                 <div class="card-subtitle">${escHtml(formatMonthLabel(spec.focusYm))}${overallLimit > 0 ? ' · Budget ' + escHtml(formatMoney(overallLimit, s)) : ''}</div>
               </div>
-              <span class="xs muted">Cumulative line vs daily bars</span>
+              <span class="xs muted">Line shows the running total, bars show each day</span>
             </div>
             <div class="chart-box">
               <canvas class="chart-canvas" id="rep-daily-canvas"></canvas>
@@ -11352,8 +11695,8 @@ svg[stroke="currentColor"] {
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Category Breakdown</h2>
-              <div class="card-subtitle">Click any category row to inspect matching transactions in the ledger</div>
+              <h2 class="card-title">By category</h2>
+              <div class="card-subtitle">Tap a category to see its entries</div>
             </div>
             <span class="small bold num">${escHtml(formatMoney(summary.expense, s))} total</span>
           </div>
@@ -11366,8 +11709,8 @@ svg[stroke="currentColor"] {
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">Top Payees / Merchants</h2>
-                <div class="card-subtitle">Top 10 expense payees in period</div>
+                <h2 class="card-title">Where you spend most</h2>
+                <div class="card-subtitle">Top 10 payees in this period</div>
               </div>
             </div>
             ${topPayees.length === 0 ? `
@@ -11377,8 +11720,8 @@ svg[stroke="currentColor"] {
                 <table class="table">
                   <thead>
                     <tr>
-                      <th>Payee / Merchant</th>
-                      <th class="right">Txns</th>
+                      <th>Payee</th>
+                      <th class="right">Entries</th>
                       <th class="right">Total</th>
                       <th class="right">Share</th>
                     </tr>
@@ -11402,8 +11745,8 @@ svg[stroke="currentColor"] {
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">Account Activity Summary</h2>
-                  <div class="card-subtitle">Inflow, outflow, and net change in period</div>
+                  <h2 class="card-title">Accounts</h2>
+                  <div class="card-subtitle">Money in, money out and the change in this period</div>
                 </div>
               </div>
               ${accountActivity.length === 0 ? `
@@ -11414,8 +11757,8 @@ svg[stroke="currentColor"] {
                     <thead>
                       <tr>
                         <th>Account</th>
-                        <th class="right">Inflow</th>
-                        <th class="right">Outflow</th>
+                        <th class="right">In</th>
+                        <th class="right">Out</th>
                         <th class="right">Net</th>
                       </tr>
                     </thead>
@@ -11442,8 +11785,8 @@ svg[stroke="currentColor"] {
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">Top Tags</h2>
-                  <div class="card-subtitle">Click a tag to filter transactions</div>
+                  <h2 class="card-title">Tags</h2>
+                  <div class="card-subtitle">Tap a tag to see its entries</div>
                 </div>
               </div>
               ${topTags.length === 0 ? `
@@ -11454,7 +11797,7 @@ svg[stroke="currentColor"] {
                     <thead>
                       <tr>
                         <th>Tag</th>
-                        <th class="right">Txns</th>
+                        <th class="right">Entries</th>
                         <th class="right">Expense</th>
                         <th class="right">Income</th>
                       </tr>
@@ -11924,76 +12267,34 @@ svg[stroke="currentColor"] {
 
     container.innerHTML = `
       <div class="stack-md">
-        <!-- Storage Longevity & Diagnostics -->
-        <section class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">On-Device Storage &amp; Durability</h2>
-              <div class="card-subtitle">Multi-layer local persistence keeps your ledger intact across sessions</div>
-            </div>
-            <span class="tag ${diag.persisted ? 'tag-ok' : 'tag-warning'}">${diag.persisted ? 'Protected (Persistent)' : 'Standard Browser Storage'}</span>
-          </div>
-
-          <div class="stack-sm">
-            <div class="diag-row">
-              <span>Primary Database (IndexedDB)</span>
-              <span class="bold ${diag.indexedDBAvailable ? 'income-text' : 'expense-text'}">${diag.indexedDBAvailable ? 'Active (' + activeTxCount + ' entries)' : 'Unavailable (using Mirror)'}</span>
-            </div>
-            <div class="diag-row">
-              <span>Emergency Recovery Mirror (localStorage)</span>
-              <span class="num">${formatBytes(diag.localMirrorSizeBytes)}</span>
-            </div>
-            <div class="diag-row">
-              <span>OPFS Auto-Snapshot Layer</span>
-              <span>${diag.opfsSupported ? 'Active' : 'Not supported on this browser'}</span>
-            </div>
-            <div class="diag-row">
-              <span>Device Storage Usage / Quota</span>
-              <span class="num">${formatBytes(diag.usageBytes)} / ${formatBytes(diag.quotaBytes)}</span>
-            </div>
-            <div class="diag-row">
-              <span>Boot Load Source</span>
-              <span>${escHtml(App.state.getBootSource())}</span>
-            </div>
-            <div class="diag-row">
-              <span>Last Full JSON Backup</span>
-              <span>${s.lastBackupAt ? escHtml(s.lastBackupAt.slice(0, 10)) : 'Never exported'}</span>
-            </div>
-          </div>
-
-          <div class="row wrap gap-2 mt-2">
-            ${!diag.persisted && diag.persistSupported ? '<button type="button" class="btn btn-primary btn-sm" id="btn-req-persist">Enable Storage Protection</button>' : ''}
-            ${diag.fileSystemAccessSupported ? '<button type="button" class="btn btn-sm" id="btn-link-disk-file">Link Disk Auto-Backup File</button>' : ''}
-            ${s.linkedBackupName && diag.fileSystemAccessSupported ? `<button type="button" class="btn btn-sm" id="btn-sync-disk-now">Sync to ${escHtml(s.linkedBackupName)}</button>` : ''}
-          </div>
-          ${!diag.persisted ? '<div class="xs muted mt-2">Tip: Installing this app (or bookmarking and exporting periodic JSON backups) prevents your device from ever clearing local site storage.</div>' : ''}
-        </section>
-
         <!-- Backup, Export & Restore -->
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">Backup, Export &amp; Import</h2>
+            <div>
+              <h2 class="card-title">Backup &amp; restore</h2>
+              <div class="card-subtitle">Last backup: ${s.lastBackupAt ? escHtml(s.lastBackupAt.slice(0, 10)) : 'never'}. Your data lives only on this device, so keep a copy somewhere safe.</div>
+            </div>
           </div>
           <div class="grid-2">
             <div class="stack-sm">
-              <div class="small bold">Export Data</div>
-              <div class="row wrap gap-1">
-                <button type="button" class="btn btn-primary" id="btn-export-json">Export Full JSON Vault</button>
-                <button type="button" class="btn" id="btn-export-csv">Export Ledger CSV</button>
-                <button type="button" class="btn" id="btn-export-a4">Print / Export A4 PDF Report</button>
+              <div class="small bold">Save a copy</div>
+              <div class="row wrap gap-1 settings-actions">
+                <button type="button" class="btn btn-primary" id="btn-export-json">Download full backup</button>
+                <button type="button" class="btn" id="btn-export-csv">Export entries (CSV)</button>
+                <button type="button" class="btn" id="btn-export-a4">Save statement as PDF</button>
               </div>
-              <div class="xs muted">JSON Vault saves every transaction, account, budget, recurring rule, goal, IOU, and receipt photo.</div>
+              <div class="xs muted">The full backup includes every entry, account, budget, bill, goal, IOU and receipt photo.</div>
             </div>
 
             <div class="stack-sm">
-              <div class="small bold">Restore or Import</div>
-              <div class="row wrap gap-1">
-                <label class="btn" for="input-restore-json">Restore JSON Vault</label>
+              <div class="small bold">Bring data in</div>
+              <div class="row wrap gap-1 settings-actions">
+                <label class="btn" for="input-restore-json">Restore from backup</label>
                 <input type="file" accept=".json,application/json" id="input-restore-json" class="hidden">
-                <button type="button" class="btn" id="btn-open-csv-import">Import CSV Statement</button>
-                ${preSnap ? '<button type="button" class="btn btn-sm" id="btn-undo-snapshot">Undo Last Import/Reset</button>' : ''}
+                <button type="button" class="btn" id="btn-open-csv-import">Import bank statement (CSV)</button>
+                ${preSnap ? '<button type="button" class="btn btn-sm" id="btn-undo-snapshot">Undo last import or reset</button>' : ''}
               </div>
-              <div class="xs muted">Restoring a JSON backup automatically creates an internal rollback snapshot first.</div>
+              <div class="xs muted">Before restoring, the app keeps a copy of your current data so you can undo.</div>
             </div>
           </div>
         </section>
@@ -12001,7 +12302,7 @@ svg[stroke="currentColor"] {
         <!-- Preferences, Currency, Security & Mobile Install -->
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">Preferences &amp; Security</h2>
+            <h2 class="card-title">Preferences &amp; security</h2>
           </div>
           <div class="form-grid">
             <div class="field">
@@ -12011,7 +12312,7 @@ svg[stroke="currentColor"] {
               </select>
             </div>
             <div class="field">
-              <label class="field-label" for="pref-locale">Number Grouping Format</label>
+              <label class="field-label" for="pref-locale">Number format</label>
               <select class="select" id="pref-locale">
                 <option value="en-IN" ${s.numberLocale === 'en-IN' ? 'selected' : ''}>1,00,000.00 (South Asian)</option>
                 <option value="en-US" ${s.numberLocale === 'en-US' ? 'selected' : ''}>100,000.00 (International)</option>
@@ -12027,7 +12328,7 @@ svg[stroke="currentColor"] {
               </select>
             </div>
             <div class="field">
-              <label class="field-label" for="pref-backup-days">Backup Reminder Interval</label>
+              <label class="field-label" for="pref-backup-days">Remind me to back up</label>
               <select class="select" id="pref-backup-days">
                 <option value="7" ${Number(s.backupReminderDays) === 7 ? 'selected' : ''}>Every 7 days</option>
                 <option value="14" ${Number(s.backupReminderDays || 14) === 14 ? 'selected' : ''}>Every 14 days</option>
@@ -12041,11 +12342,11 @@ svg[stroke="currentColor"] {
 
           <div class="row-between wrap gap-2">
             <div>
-              <div class="small bold">Local 4-Digit App PIN Lock</div>
-              <div class="xs muted">${s.pinEnabled ? 'Enabled — 4-digit PIN required when opening the app.' : 'Disabled — anyone using this browser can view your ledger.'}</div>
+              <div class="small bold">PIN lock</div>
+              <div class="xs muted">${s.pinEnabled ? 'On. The app asks for your 4-digit PIN when it opens.' : 'Off. Anyone using this browser can see your ledger.'}</div>
             </div>
             <div class="row gap-1">
-              <button type="button" class="btn btn-sm" id="btn-setup-pin">${s.pinEnabled ? 'Change PIN' : 'Enable PIN Lock'}</button>
+              <button type="button" class="btn btn-sm" id="btn-setup-pin">${s.pinEnabled ? 'Change PIN' : 'Turn on PIN lock'}</button>
               ${s.pinEnabled ? '<button type="button" class="btn btn-sm btn-danger-outline" id="btn-disable-pin">Remove PIN</button>' : ''}
             </div>
           </div>
@@ -12054,25 +12355,29 @@ svg[stroke="currentColor"] {
 
           <div class="row-between wrap gap-2">
             <div>
-              <div class="small bold">Mobile &amp; Desktop Offline App</div>
+              <div class="small bold">Use it as an app</div>
               <div class="xs muted">
                 ${isStandalone
-                  ? 'Running in installed standalone offline mode.'
-                  : 'To use offline on mobile: host via GitHub Pages (HTTPS) or local server, open in Chrome/Safari, and tap "Install App" or "Add to Home Screen".'}
+                  ? 'Installed. Works fully offline.'
+                  : 'Open this page in Chrome or Safari over HTTPS and choose "Install app" or "Add to Home Screen" to use it offline like a normal app.'}
               </div>
             </div>
-            <span class="tag ${isStandalone ? 'tag-ok' : ''}">${isStandalone ? 'Installed App' : (global.location.protocol === 'file:' ? 'Local File Mode' : 'Browser Mode')}</span>
+            <span class="tag ${isStandalone ? 'tag-ok' : ''}">${isStandalone ? 'Installed' : (global.location.protocol === 'file:' ? 'Opened as a file' : 'In browser')}</span>
           </div>
         </section>
 
         <!-- Categories Manager -->
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">Categories (${data.categories.length})</h2>
-            <button type="button" class="btn btn-sm btn-primary" id="btn-add-category">+ Add Category</button>
+            <div>
+              <h2 class="card-title">Categories</h2>
+              <div class="card-subtitle">Rename, recolour or hide the categories you pick from</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-add-category">+ New category</button>
           </div>
-          <div class="small bold mb-1">Expense Categories</div>
-          <div class="cat-chip-grid mb-2">
+          <details class="settings-details">
+            <summary>Spending categories <span class="tag num">${expenseCats.length}</span></summary>
+          <div class="cat-chip-grid">
             ${expenseCats.map((c) => `
               <div class="cat-chip-card">
                 <span class="row gap-1">
@@ -12086,7 +12391,9 @@ svg[stroke="currentColor"] {
               </div>
             `).join('')}
           </div>
-          <div class="small bold mb-1">Income Categories</div>
+          </details>
+          <details class="settings-details">
+            <summary>Income categories <span class="tag num">${incomeCats.length}</span></summary>
           <div class="cat-chip-grid">
             ${incomeCats.map((c) => `
               <div class="cat-chip-card">
@@ -12101,13 +12408,63 @@ svg[stroke="currentColor"] {
               </div>
             `).join('')}
           </div>
+          </details>
+        </section>
+
+        <!-- Storage Longevity & Diagnostics -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Storage on this device</h2>
+              <div class="card-subtitle">Your ledger is saved in several places on this device so it survives restarts</div>
+            </div>
+            <span class="tag ${diag.persisted ? 'tag-ok' : 'tag-warning'}">${diag.persisted ? 'Protected' : 'Not protected yet'}</span>
+          </div>
+
+          <div class="row wrap gap-2 mt-2 settings-actions">
+            ${!diag.persisted && diag.persistSupported ? '<button type="button" class="btn btn-primary btn-sm" id="btn-req-persist">Protect my data</button>' : ''}
+            ${diag.fileSystemAccessSupported ? '<button type="button" class="btn btn-sm" id="btn-link-disk-file">Auto-save to a file</button>' : ''}
+            ${s.linkedBackupName && diag.fileSystemAccessSupported ? `<button type="button" class="btn btn-sm" id="btn-sync-disk-now">Sync to ${escHtml(s.linkedBackupName)}</button>` : ''}
+          </div>
+          ${!diag.persisted ? '<div class="xs muted mt-2">Browsers can clear website data when space runs low. Installing the app and keeping regular backups prevents losing your entries.</div>' : ''}
+
+          <details class="settings-details">
+            <summary>Technical details</summary>
+          <div class="stack-sm">
+            <div class="diag-row">
+              <span>Main database (IndexedDB)</span>
+              <span class="bold ${diag.indexedDBAvailable ? 'income-text' : 'expense-text'}">${diag.indexedDBAvailable ? 'Working (' + activeTxCount + ' entries)' : 'Unavailable, using backup copy'}</span>
+            </div>
+            <div class="diag-row">
+              <span>Backup copy (localStorage)</span>
+              <span class="num">${formatBytes(diag.localMirrorSizeBytes)}</span>
+            </div>
+            <div class="diag-row">
+              <span>Snapshot file (OPFS)</span>
+              <span>${diag.opfsSupported ? 'Working' : 'Not supported in this browser'}</span>
+            </div>
+            <div class="diag-row">
+              <span>Space used / available</span>
+              <span class="num">${formatBytes(diag.usageBytes)} / ${formatBytes(diag.quotaBytes)}</span>
+            </div>
+            <div class="diag-row">
+              <span>Loaded from</span>
+              <span>${escHtml(App.state.getBootSource())}</span>
+            </div>
+            <div class="diag-row">
+              <span>Last full backup</span>
+              <span>${s.lastBackupAt ? escHtml(s.lastBackupAt.slice(0, 10)) : 'Never'}</span>
+            </div>
+          </div>
+          </details>
+
         </section>
 
         <!-- Trash Bin (30-Day Soft Delete Recovery) -->
         <section class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Trash Bin (${data.trash.length})</h2>
+              <h2 class="card-title">Trash (${data.trash.length})</h2>
               <div class="card-subtitle">Deleted transactions stay recoverable here for 30 days</div>
             </div>
             ${data.trash.length ? '<button type="button" class="btn btn-sm btn-danger-outline" id="btn-empty-trash">Empty Trash</button>' : ''}
@@ -12137,7 +12494,7 @@ svg[stroke="currentColor"] {
         <section class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">User Guide &amp; Feature Reference</h2>
+              <h2 class="card-title">Help &amp; guide</h2>
               <div class="card-subtitle">Complete offline help for daily tracking, backups, budgets, and mobile install</div>
             </div>
             <a href="./guide.html" target="_blank" class="btn btn-sm btn-primary">Open Full Feature Guide</a>
@@ -12228,7 +12585,7 @@ svg[stroke="currentColor"] {
         <!-- Demo & Reset Controls -->
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">Sample Data &amp; Reset</h2>
+            <h2 class="card-title">Sample data &amp; reset</h2>
           </div>
           <div class="row wrap gap-2">
             <button type="button" class="btn btn-sm" id="btn-load-sample">Load 45-Day Sample Ledger</button>
@@ -12697,7 +13054,7 @@ svg[stroke="currentColor"] {
     ious: 'Borrow & Give',
     goals: 'Savings Goals',
     reports: 'Reports',
-    settings: 'Backup & Settings'
+    settings: 'Settings'
   };
 
   let activeRoute = 'overview';
