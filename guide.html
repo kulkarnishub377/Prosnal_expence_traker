@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#14533B">
+  <title>Personal Ledger — Feature Presentation &amp; User Guide</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-left">
+      <img src="./assets/icon.svg" alt="" class="brand-logo">
+      <h1 class="page-title">Personal Ledger — User Guide &amp; Feature Overview</h1>
+    </div>
+    <div class="topbar-right">
+      <button type="button" class="btn btn-sm" id="guide-theme-btn">Theme</button>
+      <button type="button" class="btn btn-sm" id="guide-print-btn">Print / Save PDF</button>
+      <a href="./index.html" class="btn btn-primary btn-sm">Open App</a>
+    </div>
+  </header>
+
+  <main class="guide-container stack-md">
+    <div class="print-only-header">
+      <div class="bold">Personal Ledger — Feature Presentation &amp; User Guide</div>
+      <div class="small">Offline-First Personal Expense Tracker</div>
+    </div>
+
+    <!-- Hero / Product Summary -->
+    <section class="card stack-sm">
+      <div class="row-between wrap gap-2">
+        <div>
+          <h2 class="card-title">Practical, Offline-First Personal Accounting</h2>
+          <div class="small secondary mt-1">
+            Built in pure HTML, CSS, and JavaScript with zero external trackers or servers. Runs in any desktop browser, hosts cleanly on GitHub Pages, and installs on mobile as a 100% offline Progressive Web App (PWA).
+          </div>
+        </div>
+        <span class="tag tag-ok">100% On-Device</span>
+      </div>
+
+      <div class="kpi-strip mt-1">
+        <div class="kpi-card">
+          <span class="kpi-label">Storage Engine</span>
+          <span class="kpi-value">Multi-Layer</span>
+          <span class="kpi-meta">IndexedDB + Mirror + OPFS + JSON</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Offline App</span>
+          <span class="kpi-value">PWA Ready</span>
+          <span class="kpi-meta">Android, iOS &amp; Desktop install</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Daily Logging</span>
+          <span class="kpi-value">&lt; 5 Seconds</span>
+          <span class="kpi-meta">Inline math, splits, receipts</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Privacy &amp; Security</span>
+          <span class="kpi-value">Local PIN</span>
+          <span class="kpi-meta">SHA-256 lock &amp; mask toggle</span>
+        </div>
+      </div>
+
+      <div class="guide-toc no-print mt-1">
+        <a href="#sec-features" class="btn btn-xs">Feature Matrix</a>
+        <a href="#sec-daily" class="btn btn-xs">Daily Logging</a>
+        <a href="#sec-accounts" class="btn btn-xs">Accounts &amp; Credit</a>
+        <a href="#sec-budgets" class="btn btn-xs">Budgets &amp; Pace</a>
+        <a href="#sec-recurring" class="btn btn-xs">Recurring, Goals &amp; IOUs</a>
+        <a href="#sec-reports" class="btn btn-xs">Reports &amp; PDF</a>
+        <a href="#sec-storage" class="btn btn-xs">Data Protection</a>
+        <a href="#sec-mobile" class="btn btn-xs">Mobile &amp; GitHub Pages</a>
+      </div>
+    </section>
+
+    <!-- Feature Showcase Matrix -->
+    <section class="card" id="sec-features">
+      <div class="card-header">
+        <h2 class="card-title">Complete Feature Overview</h2>
+        <span class="xs muted">All 8 modules included offline</span>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Section</th>
+              <th>What It Does</th>
+              <th>Key Practical Capabilities</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="bold">1. Overview</td>
+              <td>Daily financial command center</td>
+              <td>Net Worth, monthly Income/Expense, Daily Safe-to-Spend pace, due bills confirm bar, backup health reminder, 6-month cashflow chart, recent entries.</td>
+            </tr>
+            <tr>
+              <td class="bold">2. Transactions</td>
+              <td>Full searchable &amp; filterable ledger</td>
+              <td>Search payee/notes/category/amount; filter by month, custom dates, type, account, category, tag, min/max; daily net headers; bulk recategorize/tag/delete; CSV export.</td>
+            </tr>
+            <tr>
+              <td class="bold">3. Budgets</td>
+              <td>Monthly spending control</td>
+              <td>Overall monthly cap + per-category limits, 80%/100% status bars, optional unused-budget rollover, daily safe pace, unbudgeted spend alerts.</td>
+            </tr>
+            <tr>
+              <td class="bold">4. Accounts</td>
+              <td>Wallets, banks &amp; credit cards</td>
+              <td>Cash, Bank, Savings, UPI/Wallet, Credit Cards with limit &amp; utilization bar, account transfers, statement reconciliation adjustment, archive/unarchive.</td>
+            </tr>
+            <tr>
+              <td class="bold">5. Recurring &amp; Bills</td>
+              <td>Scheduled bills &amp; income</td>
+              <td>Daily/weekly/biweekly/monthly/quarterly/yearly rules; auto-post on due date or manual confirm with editable bill amount; pause/skip.</td>
+            </tr>
+            <tr>
+              <td class="bold">6. Goals &amp; IOUs</td>
+              <td>Savings targets &amp; informal debts</td>
+              <td>Savings goals with monthly saving estimates and linked transfers; Lent/Borrowed IOU tracker with partial repayments and optional ledger posting.</td>
+            </tr>
+            <tr>
+              <td class="bold">7. Reports</td>
+              <td>Visual cashflow &amp; statements</td>
+              <td>Period presets, Canvas cashflow &amp; cumulative daily spend charts, category month-over-month deltas, top payees &amp; tags, Print/Save PDF statement.</td>
+            </tr>
+            <tr>
+              <td class="bold">8. Backup &amp; Settings</td>
+              <td>Durability, import &amp; security</td>
+              <td>Storage diagnostics, Persistent Storage lock, JSON Vault export/merge/replace, CSV column mapper, disk file sync, 30-day Trash bin, PIN lock, custom categories.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Daily Entry & Ledger -->
+    <section class="grid-2">
+      <div class="card stack-sm" id="sec-daily">
+        <div class="card-header">
+          <h2 class="card-title">Fast Daily Logging &amp; Splits</h2>
+        </div>
+        <ul class="guide-list">
+          <li><strong>Four Entry Types</strong>: <em>Expense</em> subtracts from the account; <em>Income</em> adds to it; <em>Transfer</em> moves money between two accounts; <strong>Borrow / Give</strong> records money lent to or borrowed from someone while tracking the IOU and account balance cleanly.</li>
+          <li><strong>Inline Math Parser</strong>: Enter expressions like <code>450 + 120 - 30</code> directly in the Amount box to calculate on the fly.</li>
+          <li><strong>Split Transactions</strong>: Click <strong>Split</strong> inside the entry modal to divide a single bill across multiple categories (must sum to total).</li>
+          <li><strong>Payee Memory</strong>: Selecting a previously used Payee automatically suggests its last category on new entries.</li>
+          <li><strong>Receipt Photos</strong>: Attached photos are resized and compressed locally before saving into IndexedDB.</li>
+          <li><strong>Mobile Edit, Copy &amp; Delete</strong>: Tap any row to edit, duplicate (Copy), view/download receipt, or move to Trash with immediate Undo.</li>
+        </ul>
+      </div>
+
+      <div class="card stack-sm" id="sec-accounts">
+        <div class="card-header">
+          <h2 class="card-title">Accounts, Credit Cards &amp; Reconcile</h2>
+        </div>
+        <ul class="guide-list">
+          <li><strong>Opening Balances</strong>: Set your starting cash and bank balances once; credit cards with unpaid balances start negative (e.g. <code>-5000</code>).</li>
+          <li><strong>Credit Card Tracking</strong>: Enter a Credit Limit to track available credit and utilization percentage. Paying your card bill via <em>Transfer</em> (Bank -&gt; Card) reduces card debt cleanly.</li>
+          <li><strong>Statement Reconciliation</strong>: If your actual bank/cash balance differs slightly from the app, click <strong>Reconcile</strong>, type your real balance, and the app logs a neat adjustment transaction for the exact difference.</li>
+          <li><strong>Archiving</strong>: Retire old accounts without losing historical transaction records.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Budgets & Recurring/Goals -->
+    <section class="grid-2">
+      <div class="card stack-sm" id="sec-budgets">
+        <div class="card-header">
+          <h2 class="card-title">Budgets, Rollover &amp; Safe Pace</h2>
+        </div>
+        <ul class="guide-list">
+          <li><strong>Overall &amp; Category Limits</strong>: Track a total monthly ceiling alongside limits for Groceries, Dining, Fuel, Utilities, etc.</li>
+          <li><strong>Daily Safe-to-Spend</strong>: Remaining limit divided by days remaining in the month — updates in real time with every logged expense.</li>
+          <li><strong>Optional Rollover</strong>: Enable Rollover to automatically carry unspent funds from the prior month into the current month's effective limit.</li>
+          <li><strong>One-Click Drill-Down</strong>: Click any budget row or unbudgeted spending category to open the Ledger pre-filtered to those exact transactions.</li>
+        </ul>
+      </div>
+
+      <div class="card stack-sm" id="sec-recurring">
+        <div class="card-header">
+          <h2 class="card-title">Recurring Bills, Goals &amp; IOUs</h2>
+        </div>
+        <ul class="guide-list">
+          <li><strong>Auto-Post vs Manual Confirm</strong>: Use <em>Auto-post</em> for fixed rent/salary/subscriptions, and <em>Manual Confirm</em> for variable bills (e.g. electricity) so you can adjust the exact amount when paying.</li>
+          <li><strong>Savings Goals</strong>: Set a target amount and optional target date to see the required monthly saving pace. Contributions can optionally record an account transfer.</li>
+          <li><strong>Borrowed &amp; Lent (IOUs)</strong>: Track money owed to or by friends with due dates, partial repayment logs, and optional ledger income/expense posting.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Data Safety & Reports -->
+    <section class="grid-2">
+      <div class="card stack-sm" id="sec-storage">
+        <div class="card-header">
+          <h2 class="card-title">Long-Term Local Data Protection</h2>
+        </div>
+        <ul class="guide-list">
+          <li><strong>Layer 1 — IndexedDB</strong>: Stores transactions, accounts, budgets, rules, goals, IOUs, and compressed receipts separately for high capacity.</li>
+          <li><strong>Layer 2 — Persistent Storage Lock</strong>: Requests <code>navigator.storage.persist()</code> so the browser marks your ledger protected from automatic eviction.</li>
+          <li><strong>Layer 3 — Recovery Mirror &amp; OPFS</strong>: Maintains a <code>localStorage</code> mirror and OPFS autosave snapshot for automatic recovery if a store is disrupted.</li>
+          <li><strong>Layer 4 — Soft-Delete Trash</strong>: Deleted entries stay recoverable in Trash for 30 days.</li>
+          <li><strong>Layer 5 — JSON Vault &amp; Linked Disk Sync</strong>: Export a portable <code>.json</code> vault anytime, or link a real disk file on Chrome/Edge desktop. Importing always saves a pre-restore rollback snapshot first.</li>
+        </ul>
+      </div>
+
+      <div class="card stack-sm" id="sec-reports">
+        <div class="card-header">
+          <h2 class="card-title">Reports, PDF Statements &amp; Shortcuts</h2>
+        </div>
+        <ul class="guide-list">
+          <li><strong>Charts &amp; Trends</strong>: View 6- or 12-month Income vs Expense bars alongside cumulative daily spend vs monthly budget pace.</li>
+          <li><strong>Top Payees &amp; Tags</strong>: Identify highest merchants and tagged categories; click any category or tag to inspect its entries.</li>
+          <li><strong>Save Monthly PDF</strong>: Click <strong>Print / Save PDF</strong> in Reports to generate an ink-friendly financial statement.</li>
+          <li><strong>CSV Bank Import</strong>: Map Date, Amount, Payee, Type, and Category columns from spreadsheets or bank CSV downloads.</li>
+          <li><strong>Keyboard Shortcuts</strong>: <span class="kbd">N</span> New Entry · <span class="kbd">/</span> Search Ledger · <span class="kbd">Esc</span> Close Modal · Eye icon hides balances (<span class="mono">••••</span>).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Mobile Offline & Hosting Guide -->
+    <section class="card stack-sm" id="sec-mobile">
+      <div class="card-header">
+        <h2 class="card-title">Running on Desktop, Mobile Offline &amp; GitHub Pages</h2>
+      </div>
+      <div class="grid-3">
+        <div class="kpi-card">
+          <div class="kpi-label">Option A — GitHub Pages (Mobile App)</div>
+          <div class="small secondary mt-1">
+            Push this folder to GitHub (<code>.nojekyll</code> included). Enable <strong>Settings -&gt; Pages</strong>. Open the HTTPS URL on your phone and tap <strong>Install App</strong> (Android Chrome) or <strong>Share -&gt; Add to Home Screen</strong> (iOS Safari). Runs 100% offline afterward.
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Option B — Direct Desktop Open</div>
+          <div class="small secondary mt-1">
+            Double-click <code>index.html</code> directly in any desktop browser. Uses standard ordered scripts with zero build step and zero internet required.
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Option C — Python Local / Portable</div>
+          <div class="small secondary mt-1">
+            Run <code>python tools/serve.py</code> for local PWA testing, or run <code>python tools/build_portable.py</code> to generate a single self-contained <code>dist/personal-ledger-portable.html</code> file for any device.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script defer>
+    (function () {
+      const MIRROR_KEY = 'sk_personal_ledger_mirror_v1';
+      try {
+        const raw = localStorage.getItem(MIRROR_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.settings && parsed.settings.theme) {
+            document.documentElement.setAttribute('data-theme', parsed.settings.theme);
+          }
+        }
+      } catch (_) {}
+
+      document.getElementById('guide-theme-btn').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme') || 'light';
+        document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+      });
+      document.getElementById('guide-print-btn').addEventListener('click', () => window.print());
+    })();
+  </script>
+</body>
+</html>

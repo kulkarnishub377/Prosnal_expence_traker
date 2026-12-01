@@ -1,0 +1,40 @@
+{
+  "name": "Personal Ledger — Expense Tracker",
+  "short_name": "Ledger",
+  "description": "Offline-first personal expense tracker with durable local storage, budgets, accounts, recurring bills, and reports.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#14533B",
+  "background_color": "#F3F3F0",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Add Expense",
+      "short_name": "Add",
+      "description": "Quickly log a new expense or income",
+      "url": "./index.html#add"
+    },
+    {
+      "name": "Transactions Ledger",
+      "short_name": "Ledger",
+      "description": "Search and filter all transactions",
+      "url": "./index.html#ledger"
+    },
+    {
+      "name": "Monthly Budgets",
+      "short_name": "Budgets",
+      "description": "Check category budget limits",
+      "url": "./index.html#budgets"
+    }
+  ]
+}

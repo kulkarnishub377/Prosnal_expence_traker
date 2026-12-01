@@ -1,0 +1,769 @@
+(function (global) {
+  'use strict';
+
+  const App = (global.LedgerApp = global.LedgerApp || {});
+  const { uid, todayISO, round2, deepClone } = App.utils;
+
+  let ledger = App.seed.createEmptyLedger('INR');
+  let bootSource = 'Fresh Setup';
+  const listeners = [];
+
+  function subscribe(fn) {
+    listeners.push(fn);
+  }
+
+  function notify() {
+    listeners.forEach((fn) => {
+      try {
+        fn(ledger);
+      } catch (err) {
+        console.error('State listener error:', err);
+      }
+    });
+  }
+
+  async function persist() {
+    await App.storage.saveLedger(ledger);
+    notify();
+  }
+
+  function getData() {
+    return ledger;
+  }
+
+  function getBootSource() {
+    return bootSource;
+  }
+
+  function getCategoryMap() {
+    const map = {};
+    (ledger.categories || []).forEach((c) => { map[c.id] = c; });
+    return map;
+  }
+
+  function getAccountMap() {
+    const map = {};
+    (ledger.accounts || []).forEach((a) => { map[a.id] = a; });
+    return map;
+  }
+
+  function getComputedAccounts() {
+    return App.calc.computeAccountBalances(ledger.accounts, ledger.transactions);
+  }
+
+  function getDistinctTags() {
+    const set = new Set();
+    (ledger.transactions || []).forEach((tx) => {
+      if (tx && !tx.deletedAt && Array.isArray(tx.tags)) {
+        tx.tags.forEach((t) => { if (t) set.add(t); });
+      }
+    });
+    return Array.from(set).sort();
+  }
+
+  function getDistinctIouPersons() {
+    const set = new Set();
+    (ledger.debts || []).forEach((d) => {
+      if (d && d.person) set.add(d.person);
+    });
+    return Array.from(set).sort();
+  }
+
+  function getDistinctMerchants() {
+    const map = {};
+    (ledger.transactions || []).forEach((tx) => {
+      if (tx && !tx.deletedAt && tx.merchant) {
+        map[tx.merchant] = tx.categoryId || map[tx.merchant];
+      }
+    });
+    return map;
+  }
+
+  function applyTheme() {
+    const theme = (ledger.settings && ledger.settings.theme) || 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+  }
+
+  function purgeExpiredTrash() {
+    const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const removedReceiptIds = [];
+    ledger.trash = (ledger.trash || []).filter((item) => {
+      const ts = Date.parse(item.deletedAt || '') || Date.now();
+      if (ts < cutoff) {
+        if (item.receiptId) removedReceiptIds.push(item.receiptId);
+        return false;
+      }
+      return true;
+    });
+    removedReceiptIds.forEach((id) => App.storage.deleteReceipt(id));
+  }
+
+  function normalizeLedgerData(raw) {
+    const base = App.seed.createEmptyLedger();
+    if (!raw || typeof raw !== 'object') return base;
+    return {
+      ...base,
+      ...raw,
+      settings: { ...base.settings, ...(raw.settings || {}) },
+      accounts: Array.isArray(raw.accounts) ? raw.accounts : base.accounts,
+      categories: Array.isArray(raw.categories) ? raw.categories : base.categories,
+      transactions: Array.isArray(raw.transactions) ? raw.transactions : [],
+      budgets: {
+        overall: { ...base.budgets.overall, ...((raw.budgets && raw.budgets.overall) || {}) },
+        categories: (raw.budgets && raw.budgets.categories && typeof raw.budgets.categories === 'object') ? raw.budgets.categories : {}
+      },
+      recurring: Array.isArray(raw.recurring) ? raw.recurring : [],
+      goals: Array.isArray(raw.goals) ? raw.goals : [],
+      debts: Array.isArray(raw.debts) ? raw.debts : [],
+      trash: Array.isArray(raw.trash) ? raw.trash : []
+    };
+  }
+
+  async function init() {
+    const loaded = await App.storage.loadLedger();
+    bootSource = loaded.source;
+    if (loaded.data) {
+      ledger = normalizeLedgerData(loaded.data);
+    } else {
+      ledger = App.seed.createEmptyLedger('INR');
+      await App.storage.saveLedger(ledger);
+    }
+
+    purgeExpiredTrash();
+    applyTheme();
+    await processAutoRecurring();
+    notify();
+
+    // Ask browser for durable persistent storage silently on launch
+    App.storage.requestPersistence().then(() => notify());
+    return ledger;
+  }
+
+  async function saveTransaction(txInput, receiptDataUrl) {
+    const now = new Date().toISOString();
+    const isEdit = Boolean(txInput.id);
+    const existing = isEdit ? ledger.transactions.find((t) => t.id === txInput.id) : null;
+
+    let receiptId = existing ? existing.receiptId : null;
+    if (receiptDataUrl === '__REMOVE__') {
+      if (receiptId) await App.storage.deleteReceipt(receiptId);
+      receiptId = null;
+    } else if (receiptDataUrl && App.utils.isSafeImageDataUrl(receiptDataUrl)) {
+      if (!receiptId) receiptId = uid('rcpt');
+      await App.storage.saveReceipt(receiptId, receiptDataUrl);
+    }
+
+    const isNonCatType = txInput.type === 'transfer' || txInput.type === 'lend' || txInput.type === 'borrow';
+    const record = {
+      id: existing ? existing.id : uid('tx'),
+      date: txInput.date || todayISO(),
+      time: txInput.time || '12:00',
+      type: txInput.type || 'expense',
+      amount: round2(Number(txInput.amount) || 0),
+      categoryId: isNonCatType ? '' : (txInput.categoryId || ''),
+      accountId: txInput.accountId,
+      toAccountId: txInput.type === 'transfer' ? (txInput.toAccountId || '') : '',
+      fee: txInput.type === 'transfer' ? round2(Number(txInput.fee) || 0) : 0,
+      debtId: txInput.debtId !== undefined ? txInput.debtId : (existing ? existing.debtId || '' : ''),
+      iouRole: txInput.iouRole !== undefined ? txInput.iouRole : (existing ? existing.iouRole || '' : ''),
+      person: txInput.person !== undefined ? txInput.person : (existing ? existing.person || '' : ''),
+      merchant: (txInput.merchant || '').trim(),
+      tags: Array.isArray(txInput.tags) ? txInput.tags : [],
+      splits: isNonCatType ? null : (Array.isArray(txInput.splits) && txInput.splits.length > 0 ? txInput.splits : null),
+      notes: (txInput.notes || '').trim(),
+      receiptId,
+      createdAt: existing ? existing.createdAt : now,
+      updatedAt: now
+    };
+
+    if (existing) {
+      ledger.transactions = ledger.transactions.map((t) => (t.id === record.id ? record : t));
+    } else {
+      ledger.transactions.unshift(record);
+    }
+    ledger.initialized = true;
+    await persist();
+    return record;
+  }
+
+  async function deleteTransaction(id) {
+    const idx = ledger.transactions.findIndex((t) => t.id === id);
+    if (idx === -1) return null;
+    const item = ledger.transactions[idx];
+    ledger.transactions.splice(idx, 1);
+    const trashed = { ...item, deletedAt: new Date().toISOString() };
+    ledger.trash.unshift(trashed);
+    await persist();
+    return trashed;
+  }
+
+  async function restoreTrashItem(id) {
+    const idx = ledger.trash.findIndex((t) => t.id === id);
+    if (idx === -1) return false;
+    const item = { ...ledger.trash[idx] };
+    delete item.deletedAt;
+    ledger.trash.splice(idx, 1);
+    ledger.transactions.unshift(item);
+    await persist();
+    return true;
+  }
+
+  async function purgeTrashItem(id) {
+    const idx = ledger.trash.findIndex((t) => t.id === id);
+    if (idx === -1) return;
+    const [removed] = ledger.trash.splice(idx, 1);
+    if (removed && removed.receiptId) {
+      await App.storage.deleteReceipt(removed.receiptId);
+    }
+    await persist();
+  }
+
+  async function emptyTrash() {
+    const ids = ledger.trash.map((t) => t.receiptId).filter(Boolean);
+    ledger.trash = [];
+    for (const rid of ids) await App.storage.deleteReceipt(rid);
+    await persist();
+  }
+
+  async function bulkUpdateTransactions(ids, action) {
+    const idSet = new Set(ids);
+    if (action.type === 'delete') {
+      const now = new Date().toISOString();
+      const kept = [];
+      ledger.transactions.forEach((t) => {
+        if (idSet.has(t.id)) {
+          ledger.trash.unshift({ ...t, deletedAt: now });
+        } else {
+          kept.push(t);
+        }
+      });
+      ledger.transactions = kept;
+    } else if (action.type === 'category' && action.categoryId) {
+      ledger.transactions = ledger.transactions.map((t) => {
+        if (idSet.has(t.id) && (t.type === 'expense' || t.type === 'income')) {
+          return { ...t, categoryId: action.categoryId, splits: null, updatedAt: new Date().toISOString() };
+        }
+        return t;
+      });
+    } else if (action.type === 'tag' && action.tag) {
+      ledger.transactions = ledger.transactions.map((t) => {
+        if (idSet.has(t.id)) {
+          const tags = new Set(t.tags || []);
+          tags.add(action.tag);
+          return { ...t, tags: Array.from(tags), updatedAt: new Date().toISOString() };
+        }
+        return t;
+      });
+    }
+    await persist();
+  }
+
+  async function saveAccount(accInput) {
+    const existing = accInput.id ? ledger.accounts.find((a) => a.id === accInput.id) : null;
+    const record = {
+      id: existing ? existing.id : uid('acc'),
+      name: (accInput.name || 'Account').trim(),
+      type: accInput.type || 'bank',
+      openingBalance: round2(Number(accInput.openingBalance) || 0),
+      creditLimit: round2(Number(accInput.creditLimit) || 0),
+      note: (accInput.note || '').trim(),
+      archived: Boolean(accInput.archived)
+    };
+    if (existing) {
+      ledger.accounts = ledger.accounts.map((a) => (a.id === record.id ? record : a));
+    } else {
+      ledger.accounts.push(record);
+    }
+    ledger.initialized = true;
+    await persist();
+    return record;
+  }
+
+  async function reconcileAccount(accountId, actualBalance, note) {
+    const accounts = getComputedAccounts();
+    const acc = accounts.find((a) => a.id === accountId);
+    if (!acc) return null;
+    const diff = round2(Number(actualBalance) - acc.balance);
+    if (Math.abs(diff) < 0.01) return null;
+
+    const isPositive = diff > 0;
+    const fallbackCat = isPositive ? 'cat_misc_inc' : 'cat_misc_exp';
+    return saveTransaction({
+      date: todayISO(),
+      time: App.utils.nowTime(),
+      type: isPositive ? 'income' : 'expense',
+      amount: Math.abs(diff),
+      categoryId: fallbackCat,
+      accountId,
+      merchant: 'Balance Adjustment',
+      tags: ['reconcile'],
+      notes: note || ('Reconciled balance to ' + App.utils.formatMoney(actualBalance, ledger.settings, false))
+    });
+  }
+
+  async function saveCategory(catInput) {
+    const existing = catInput.id ? ledger.categories.find((c) => c.id === catInput.id) : null;
+    const name = (catInput.name || 'Category').trim();
+    const record = {
+      id: existing ? existing.id : uid('cat'),
+      name,
+      type: catInput.type || 'expense',
+      color: catInput.color || '#14533B',
+      short: (catInput.short || name.slice(0, 2)).toUpperCase(),
+      archived: Boolean(catInput.archived)
+    };
+    if (existing) {
+      ledger.categories = ledger.categories.map((c) => (c.id === record.id ? record : c));
+    } else {
+      ledger.categories.push(record);
+    }
+    await persist();
+    return record;
+  }
+
+  async function saveOverallBudget(limit, rollover) {
+    ledger.budgets.overall = {
+      limit: Math.max(0, round2(Number(limit) || 0)),
+      rollover: Boolean(rollover)
+    };
+    await persist();
+  }
+
+  async function saveCategoryBudget(categoryId, limit, rollover) {
+    const cleanLimit = Math.max(0, round2(Number(limit) || 0));
+    if (cleanLimit <= 0) {
+      delete ledger.budgets.categories[categoryId];
+    } else {
+      ledger.budgets.categories[categoryId] = { limit: cleanLimit, rollover: Boolean(rollover) };
+    }
+    await persist();
+  }
+
+  async function saveRecurring(ruleInput) {
+    const existing = ruleInput.id ? ledger.recurring.find((r) => r.id === ruleInput.id) : null;
+    const record = {
+      id: existing ? existing.id : uid('rec'),
+      title: (ruleInput.title || 'Recurring Bill').trim(),
+      type: ruleInput.type || 'expense',
+      amount: round2(Number(ruleInput.amount) || 0),
+      categoryId: ruleInput.categoryId || 'cat_utilities',
+      accountId: ruleInput.accountId,
+      frequency: ruleInput.frequency || 'monthly',
+      nextDueDate: ruleInput.nextDueDate || todayISO(),
+      endDate: ruleInput.endDate || '',
+      autoPost: Boolean(ruleInput.autoPost),
+      paused: Boolean(ruleInput.paused),
+      notes: (ruleInput.notes || '').trim()
+    };
+    if (existing) {
+      ledger.recurring = ledger.recurring.map((r) => (r.id === record.id ? record : r));
+    } else {
+      ledger.recurring.push(record);
+    }
+    await persist();
+    return record;
+  }
+
+  async function deleteRecurring(id) {
+    ledger.recurring = ledger.recurring.filter((r) => r.id !== id);
+    await persist();
+  }
+
+  async function processAutoRecurring() {
+    const today = todayISO();
+    let postedCount = 0;
+    const now = new Date().toISOString();
+
+    ledger.recurring.forEach((rule) => {
+      if (!rule.autoPost || rule.paused) return;
+      const dueDates = App.calc.getDueOccurrences(rule, today);
+      if (dueDates.length === 0) return;
+
+      dueDates.forEach((dueDate) => {
+        ledger.transactions.unshift({
+          id: uid('tx'),
+          date: dueDate,
+          time: '09:00',
+          type: rule.type || 'expense',
+          amount: round2(Number(rule.amount) || 0),
+          categoryId: rule.categoryId,
+          accountId: rule.accountId,
+          toAccountId: '',
+          fee: 0,
+          merchant: rule.title,
+          tags: ['recurring'],
+          splits: null,
+          notes: rule.notes || 'Auto-posted recurring entry',
+          receiptId: null,
+          createdAt: now,
+          updatedAt: now
+        });
+        postedCount++;
+      });
+
+      const lastDate = dueDates[dueDates.length - 1];
+      rule.nextDueDate = App.calc.advanceDate(lastDate, rule.frequency || 'monthly');
+    });
+
+    if (postedCount > 0) {
+      await App.storage.saveLedger(ledger);
+    }
+    return postedCount;
+  }
+
+  async function confirmRecurringPayment(ruleId, customAmount, customDate) {
+    const rule = ledger.recurring.find((r) => r.id === ruleId);
+    if (!rule) return null;
+    const amt = customAmount !== undefined ? round2(Number(customAmount) || rule.amount) : rule.amount;
+    const payDate = customDate || rule.nextDueDate || todayISO();
+
+    await saveTransaction({
+      date: payDate,
+      time: App.utils.nowTime(),
+      type: rule.type || 'expense',
+      amount: amt,
+      categoryId: rule.categoryId,
+      accountId: rule.accountId,
+      merchant: rule.title,
+      tags: ['recurring'],
+      notes: rule.notes || 'Confirmed recurring bill'
+    });
+
+    rule.nextDueDate = App.calc.advanceDate(rule.nextDueDate || payDate, rule.frequency || 'monthly');
+    await persist();
+    return rule;
+  }
+
+  async function skipRecurringOccurrence(ruleId) {
+    const rule = ledger.recurring.find((r) => r.id === ruleId);
+    if (!rule) return;
+    rule.nextDueDate = App.calc.advanceDate(rule.nextDueDate || todayISO(), rule.frequency || 'monthly');
+    await persist();
+  }
+
+  async function saveGoal(goalInput) {
+    const existing = goalInput.id ? ledger.goals.find((g) => g.id === goalInput.id) : null;
+    const record = {
+      id: existing ? existing.id : uid('goal'),
+      name: (goalInput.name || 'Savings Goal').trim(),
+      targetAmount: round2(Number(goalInput.targetAmount) || 0),
+      savedAmount: round2(Number(goalInput.savedAmount) || 0),
+      targetDate: goalInput.targetDate || '',
+      accountId: goalInput.accountId || '',
+      notes: (goalInput.notes || '').trim()
+    };
+    if (existing) {
+      ledger.goals = ledger.goals.map((g) => (g.id === record.id ? record : g));
+    } else {
+      ledger.goals.push(record);
+    }
+    await persist();
+    return record;
+  }
+
+  async function contributeGoal(goalId, amount, fromAccountId, toGoalAccountId) {
+    const goal = ledger.goals.find((g) => g.id === goalId);
+    if (!goal) return;
+    const amt = round2(Number(amount) || 0);
+    if (amt <= 0) return;
+    goal.savedAmount = round2(goal.savedAmount + amt);
+    if (fromAccountId && toGoalAccountId && fromAccountId !== toGoalAccountId) {
+      await saveTransaction({
+        date: todayISO(),
+        time: App.utils.nowTime(),
+        type: 'transfer',
+        amount: amt,
+        accountId: fromAccountId,
+        toAccountId: toGoalAccountId,
+        merchant: 'Goal: ' + goal.name,
+        tags: ['goal'],
+        notes: 'Contribution toward savings goal'
+      });
+    } else {
+      await persist();
+    }
+  }
+
+  async function deleteGoal(goalId) {
+    ledger.goals = ledger.goals.filter((g) => g.id !== goalId);
+    await persist();
+  }
+
+  async function saveDebt(debtInput) {
+    const existing = debtInput.id ? ledger.debts.find((d) => d.id === debtInput.id) : null;
+    const record = {
+      id: existing ? existing.id : uid('debt'),
+      direction: debtInput.direction || 'lent',
+      person: (debtInput.person || '').trim(),
+      amount: round2(Number(debtInput.amount) || 0),
+      paidAmount: existing ? existing.paidAmount : round2(Number(debtInput.paidAmount) || 0),
+      date: debtInput.date || todayISO(),
+      dueDate: debtInput.dueDate || '',
+      note: (debtInput.note || '').trim(),
+      settled: false,
+      payments: existing ? (existing.payments || []) : []
+    };
+    record.settled = record.paidAmount >= record.amount;
+    if (existing) {
+      ledger.debts = ledger.debts.map((d) => (d.id === record.id ? record : d));
+    } else {
+      ledger.debts.unshift(record);
+    }
+    await persist();
+    return record;
+  }
+
+  async function addDebtPayment(debtId, amount, note, accountId) {
+    const debt = ledger.debts.find((d) => d.id === debtId);
+    if (!debt) return;
+    const amt = round2(Number(amount) || 0);
+    if (amt <= 0) return;
+    debt.payments = debt.payments || [];
+    debt.payments.push({ id: uid('pay'), date: todayISO(), amount: amt, note: (note || '').trim() });
+    debt.paidAmount = round2((Number(debt.paidAmount) || 0) + amt);
+    if (debt.paidAmount >= debt.amount) debt.settled = true;
+
+    if (accountId) {
+      const isLent = debt.direction === 'lent';
+      await saveTransaction({
+        date: todayISO(),
+        time: App.utils.nowTime(),
+        type: isLent ? 'borrow' : 'lend',
+        amount: amt,
+        accountId,
+        debtId: debt.id,
+        iouRole: isLent ? 'repay_received' : 'repay_paid',
+        person: debt.person,
+        merchant: (isLent ? 'Repayment from ' : 'Repayment to ') + debt.person,
+        tags: ['iou'],
+        notes: note || debt.note
+      });
+    } else {
+      await persist();
+    }
+  }
+
+  async function saveIouEntry(input, receiptDataUrl) {
+    const isLent = input.direction !== 'borrowed';
+    const person = (input.person || '').trim();
+    const debtRecord = {
+      id: uid('debt'),
+      direction: isLent ? 'lent' : 'borrowed',
+      person,
+      amount: round2(Number(input.amount) || 0),
+      paidAmount: 0,
+      date: input.date || todayISO(),
+      dueDate: input.dueDate || '',
+      note: (input.notes || '').trim(),
+      settled: false,
+      payments: []
+    };
+    ledger.debts.unshift(debtRecord);
+    ledger.initialized = true;
+
+    if (input.affectAccount && input.accountId) {
+      await saveTransaction({
+        date: input.date || todayISO(),
+        time: input.time || App.utils.nowTime(),
+        type: isLent ? 'lend' : 'borrow',
+        amount: debtRecord.amount,
+        accountId: input.accountId,
+        debtId: debtRecord.id,
+        iouRole: isLent ? 'lent' : 'borrowed',
+        person,
+        merchant: (isLent ? 'Gave to ' : 'Borrowed from ') + person,
+        tags: input.tags && input.tags.length ? input.tags : ['iou'],
+        notes: input.notes || ''
+      }, receiptDataUrl);
+    } else {
+      await persist();
+    }
+    return debtRecord;
+  }
+
+  async function deleteDebt(debtId) {
+    ledger.debts = ledger.debts.filter((d) => d.id !== debtId);
+    await persist();
+  }
+
+  async function updateSettings(patch) {
+    ledger.settings = { ...ledger.settings, ...patch };
+    applyTheme();
+    await persist();
+  }
+
+  async function setPin(pin) {
+    const salt = uid('salt');
+    const hash = await App.storage.hashPin(pin, salt);
+    await updateSettings({ pinEnabled: true, pinSalt: salt, pinHash: hash });
+  }
+
+  async function removePin() {
+    await updateSettings({ pinEnabled: false, pinSalt: '', pinHash: '' });
+  }
+
+  async function verifyPin(pin) {
+    if (!ledger.settings.pinEnabled) return true;
+    const hash = await App.storage.hashPin(pin, ledger.settings.pinSalt);
+    return hash === ledger.settings.pinHash;
+  }
+
+  async function applyInitialSetup(currencyCode, cashBal, bankBal) {
+    const meta = App.utils.getCurrencyMeta(currencyCode);
+    ledger.settings.currency = meta.code;
+    ledger.settings.numberLocale = meta.locale;
+    ledger.initialized = true;
+    ledger.setupDismissed = true;
+    const cash = ledger.accounts.find((a) => a.id === 'acc_cash');
+    const bank = ledger.accounts.find((a) => a.id === 'acc_bank');
+    if (cash && cashBal !== '' && cashBal !== null && cashBal !== undefined) {
+      cash.openingBalance = round2(Number(cashBal) || 0);
+    }
+    if (bank && bankBal !== '' && bankBal !== null && bankBal !== undefined) {
+      bank.openingBalance = round2(Number(bankBal) || 0);
+    }
+    await persist();
+  }
+
+  async function loadSampleData() {
+    await App.storage.savePreRestoreSnapshot(deepClone(ledger));
+    const currentTheme = ledger.settings.theme;
+    ledger = App.seed.createSampleLedger();
+    ledger.settings.theme = currentTheme;
+    applyTheme();
+    await persist();
+  }
+
+  async function importVault(parsedPayload, mode) {
+    const { data, receipts } = App.backup.validateVaultPayload(parsedPayload);
+    await App.storage.savePreRestoreSnapshot(deepClone(ledger));
+
+    if (mode === 'replace') {
+      ledger = normalizeLedgerData(data);
+      for (const [rid, val] of Object.entries(receipts || {})) {
+        if (App.utils.isSafeImageDataUrl(val)) {
+          await App.storage.saveReceipt(rid, val);
+        }
+      }
+    } else {
+      const accRes = App.backup.mergeById(ledger.accounts, data.accounts);
+      const catRes = App.backup.mergeById(ledger.categories, data.categories);
+      const txRes = App.backup.mergeById(ledger.transactions, data.transactions);
+      const recRes = App.backup.mergeById(ledger.recurring, data.recurring);
+      const goalRes = App.backup.mergeById(ledger.goals, data.goals);
+      const debtRes = App.backup.mergeById(ledger.debts, data.debts);
+      ledger.accounts = accRes.items;
+      ledger.categories = catRes.items;
+      ledger.transactions = txRes.items;
+      ledger.recurring = recRes.items;
+      ledger.goals = goalRes.items;
+      ledger.debts = debtRes.items;
+      for (const [rid, val] of Object.entries(receipts || {})) {
+        if (App.utils.isSafeImageDataUrl(val)) {
+          await App.storage.saveReceipt(rid, val);
+        }
+      }
+    }
+
+    ledger.initialized = true;
+    applyTheme();
+    await persist();
+    return true;
+  }
+
+  async function importCsvTransactions(rowsInput) {
+    const now = new Date().toISOString();
+    let count = 0;
+    rowsInput.forEach((item) => {
+      ledger.transactions.unshift({
+        id: uid('tx'),
+        date: item.date || todayISO(),
+        time: '12:00',
+        type: item.type || 'expense',
+        amount: round2(Number(item.amount) || 0),
+        categoryId: item.categoryId || 'cat_misc_exp',
+        accountId: item.accountId || (ledger.accounts[0] && ledger.accounts[0].id),
+        toAccountId: '',
+        fee: 0,
+        merchant: (item.merchant || '').trim(),
+        tags: item.tags || ['csv-import'],
+        splits: null,
+        notes: (item.notes || '').trim(),
+        receiptId: null,
+        createdAt: now,
+        updatedAt: now
+      });
+      count++;
+    });
+    if (count > 0) {
+      ledger.initialized = true;
+      await persist();
+    }
+    return count;
+  }
+
+  async function restoreLastSafetySnapshot() {
+    const snap = await App.storage.getPreRestoreSnapshot();
+    if (!snap || !snap.data) return false;
+    ledger = normalizeLedgerData(snap.data);
+    applyTheme();
+    await persist();
+    return true;
+  }
+
+  async function resetAllData() {
+    await App.storage.savePreRestoreSnapshot(deepClone(ledger));
+    const currentTheme = ledger.settings.theme;
+    const currentCurrency = ledger.settings.currency;
+    ledger = App.seed.createEmptyLedger(currentCurrency);
+    ledger.settings.theme = currentTheme;
+    applyTheme();
+    await persist();
+  }
+
+  App.state = {
+    init,
+    subscribe,
+    getData,
+    getBootSource,
+    getCategoryMap,
+    getAccountMap,
+    getComputedAccounts,
+    getDistinctTags,
+    getDistinctMerchants,
+    getDistinctIouPersons,
+    saveTransaction,
+    deleteTransaction,
+    restoreTrashItem,
+    purgeTrashItem,
+    emptyTrash,
+    bulkUpdateTransactions,
+    saveAccount,
+    reconcileAccount,
+    saveCategory,
+    saveOverallBudget,
+    saveCategoryBudget,
+    saveRecurring,
+    deleteRecurring,
+    processAutoRecurring,
+    confirmRecurringPayment,
+    skipRecurringOccurrence,
+    saveGoal,
+    contributeGoal,
+    deleteGoal,
+    saveDebt,
+    saveIouEntry,
+    addDebtPayment,
+    deleteDebt,
+    updateSettings,
+    setPin,
+    removePin,
+    verifyPin,
+    applyInitialSetup,
+    loadSampleData,
+    importVault,
+    importCsvTransactions,
+    restoreLastSafetySnapshot,
+    resetAllData
+  };
+})(window);

@@ -1,0 +1,106 @@
+/* ==========================================================================
+   Ledger Design Tokens — Practical Neutral Paper & Forest Accent
+   Strictly avoids purple/blue tones, oversized padding, and pill shapes.
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --bg-canvas: #F3F3F0;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F7F7F4;
+  --bg-muted: #EBEBE6;
+  --bg-hover: #F0F0EB;
+  --bg-active: #E7F2EC;
+
+  /* Borders */
+  --border-hairline: #DCDCD5;
+  --border-strong: #BEBEB5;
+  --border-focus: #14533B;
+
+  /* Typography Ink */
+  --text-primary: #161716;
+  --text-secondary: #50524E;
+  --text-muted: #72756F;
+  --text-inverse: #FFFFFF;
+
+  /* Brand & Semantic Accents (Forest Green / Charcoal / Brick Red / Ochre) */
+  --accent-primary: #14533B;
+  --accent-primary-hover: #0E3F2C;
+  --accent-primary-soft: #E7F2EC;
+  --accent-primary-text: #0F4530;
+
+  --accent-neutral: #1F211F;
+  --accent-neutral-hover: #323532;
+
+  --income-color: #146C43;
+  --income-soft: #E6F4EC;
+  --expense-color: #B42318;
+  --expense-soft: #FCECEB;
+  --warning-color: #A15C07;
+  --warning-soft: #FAF0DF;
+  --transfer-color: #4A524D;
+  --transfer-soft: #ECEEEB;
+
+  /* Radii — Standard crisp software corners (no pill capsules) */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  /* Compact spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+
+  /* Layout metrics */
+  --sidebar-w: 216px;
+  --topbar-h: 48px;
+  --mobile-nav-h: 54px;
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+  /* Subtle elevation only for floating dialogs */
+  --shadow-modal: 0 10px 28px rgba(20, 22, 20, 0.16);
+  --shadow-popover: 0 4px 14px rgba(20, 22, 20, 0.12);
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #121312;
+  --bg-surface: #1A1B1A;
+  --bg-subtle: #202220;
+  --bg-muted: #272927;
+  --bg-hover: #252725;
+  --bg-active: #193126;
+
+  --border-hairline: #2E312E;
+  --border-strong: #434743;
+  --border-focus: #34A473;
+
+  --text-primary: #EFEFEA;
+  --text-secondary: #B2B5AE;
+  --text-muted: #82867F;
+  --text-inverse: #111311;
+
+  --accent-primary: #2D9366;
+  --accent-primary-hover: #38AC79;
+  --accent-primary-soft: #193126;
+  --accent-primary-text: #6AD2A1;
+
+  --accent-neutral: #E6E6E0;
+  --accent-neutral-hover: #FFFFFF;
+
+  --income-color: #4CC38A;
+  --income-soft: #162E23;
+  --expense-color: #EC6A5E;
+  --expense-soft: #311B19;
+  --warning-color: #E3A043;
+  --warning-soft: #2E2314;
+  --transfer-color: #A4ABA6;
+  --transfer-soft: #262927;
+
+  --shadow-modal: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --shadow-popover: 0 6px 18px rgba(0, 0, 0, 0.35);
+}

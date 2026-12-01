@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Ledger — Self-Test Suite</title>
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <div class="content-wrap">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h1 class="card-title">Personal Ledger — Automated Self-Test Suite</h1>
+          <div class="card-subtitle">Verifies calculation math, balance integrity, recurring dates, CSV/JSON backup, and local storage</div>
+        </div>
+        <div class="row gap-1">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-rerun">Run Tests</button>
+          <a href="../index.html" class="btn btn-sm">Open App</a>
+        </div>
+      </div>
+      <div id="test-summary" class="banner mb-2">Running tests...</div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Test Case</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="test-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="../js/namespace.js"></script>
+  <script defer src="../js/calc.js"></script>
+  <script defer src="../js/storage.js"></script>
+  <script defer src="../js/backup.js"></script>
+  <script defer src="../js/seed.js"></script>
+  <script defer>
+    (function () {
+      function assert(cond, msg) {
+        if (!cond) throw new Error(msg || 'Assertion failed');
+      }
+      function assertClose(a, b, msg) {
+        if (Math.abs(a - b) > 0.01) {
+          throw new Error((msg || 'Mismatch') + ': expected ' + b + ', got ' + a);
+        }
+      }
+
+      async function runSuite() {
+        const App = window.LedgerApp;
+        const { calc, backup, storage, utils } = App;
+        const results = [];
+
+        async function test(name, fn) {
+          try {
+            const detail = await fn();
+            results.push({ name, pass: true, detail: detail || 'OK' });
+          } catch (err) {
+            results.push({ name, pass: false, detail: err && err.message ? err.message : String(err) });
+          }
+        }
+
+        await test('Amount expression parser handles arithmetic & rejects invalid inputs', () => {
+          assertClose(calc.evaluateAmountExpr('240 + 65').value, 305);
+          assertClose(calc.evaluateAmountExpr('(1,200 - 200) * 1.5 / 3').value, 500);
+          assert(!calc.evaluateAmountExpr('100 / 0').ok, 'Division by zero should fail');
+          assert(!calc.evaluateAmountExpr('alert(1)').ok, 'Non-math text should fail');
+          assert(!calc.evaluateAmountExpr('-50').ok, 'Negative total should fail');
+          return 'Parsed +, -, *, /, commas, parens safely';
+        });
+
+        await test('Account balances & transfers update accurately without skewing expenses', () => {
+          const accounts = [
+            { id: 'a1', openingBalance: 1000 },
+            { id: 'a2', openingBalance: 200 }
+          ];
+          const txs = [
+            { id: '1', type: 'income', amount: 500, accountId: 'a1' },
+            { id: '2', type: 'expense', amount: 150, accountId: 'a1' },
+            { id: '3', type: 'transfer', amount: 300, fee: 10, accountId: 'a1', toAccountId: 'a2' },
+            { id: '4', type: 'expense', amount: 999, accountId: 'a1', deletedAt: '2026-12-01T00:00:00Z' },
+            { id: '5', type: 'lend', amount: 100, accountId: 'a1' },
+            { id: '6', type: 'borrow', amount: 60, accountId: 'a2' }
+          ];
+          const bal = calc.computeAccountBalances(accounts, txs);
+          assertClose(bal[0].balance, 940, 'Account 1 balance includes lend deduction');
+          assertClose(bal[1].balance, 560, 'Account 2 balance includes borrow addition');
+          const sum = calc.summarizeTransactions(txs);
+          assertClose(sum.income, 500, 'Income excludes transfers and borrow');
+          assertClose(sum.expense, 160, 'Expense includes transfer fee only, excludes deleted, transfer principal, and lend');
+          assertClose(sum.lend, 100, 'Lend total tracked separately');
+          assertClose(sum.borrow, 60, 'Borrow total tracked separately');
+          assert(sum.count === 5, 'Count excludes deleted entries');
+          return 'Opening + Income - Expense +/- Transfer + Lend/Borrow verified';
+        });
+
+        await test('Split transaction category breakdown & budget rollover math', () => {
+          const ym = utils.todayISO().slice(0, 7);
+          const prevYm = utils.shiftMonth(ym, -1);
+          const budgets = {
+            overall: { limit: 1000, rollover: false },
+            categories: { c1: { limit: 500, rollover: true } }
+          };
+          const txs = [
+            { id: 'p1', date: prevYm + '-10', type: 'expense', amount: 300, categoryId: 'c1' },
+            {
+              id: 'c_tx',
+              date: ym + '-05',
+              type: 'expense',
+              amount: 400,
+              categoryId: 'c1',
+              splits: [{ categoryId: 'c1', amount: 250 }, { categoryId: 'c2', amount: 150 }]
+            }
+          ];
+          const status = calc.computeBudgetsStatus(budgets, txs, ym);
+          const c1 = status.items.find((i) => i.categoryId === 'c1');
+          assertClose(c1.rolloverAdd, 200, 'Rollover from prev month');
+          assertClose(c1.effectiveLimit, 700, 'Effective limit');
+          assertClose(c1.spent, 250, 'Split portion only counted for c1');
+          assertClose(c1.remaining, 450, 'Remaining budget');
+          return 'Split allocations & rollover math verified';
+        });
+
+        await test('Recurring date advancement handles month-end & multi-due catchup', () => {
+          assert(calc.advanceDate('2026-01-31', 'monthly') === '2026-02-28', 'Jan 31 -> Feb 28');
+          assert(calc.advanceDate('2026-01-15', 'quarterly') === '2026-04-15', 'Quarterly');
+          assert(calc.advanceDate('2024-02-29', 'yearly') === '2025-02-28', 'Leap year -> non-leap');
+          const due = calc.getDueOccurrences({ nextDueDate: '2026-10-01', frequency: 'monthly', paused: false }, '2026-12-01');
+          assert(due.length === 3 && due[0] === '2026-10-01' && due[2] === '2026-12-01', 'Due catch-up count');
+          assert(!calc.isRuleDue({ nextDueDate: '2026-12-01', endDate: '2026-11-30', paused: false }, '2026-12-01'), 'Expired rule excluded');
+          assert(utils.isSafeImageDataUrl('data:image/jpeg;base64,/9j/4AAQ'), 'Safe image URI allowed');
+          assert(!utils.isSafeImageDataUrl('javascript:alert(1)'), 'Unsafe URI rejected');
+          return 'Month-end clamping, endDate & image URI checks verified';
+        });
+
+        await test('CSV parser handles commas, escaped quotes, and multiline notes', () => {
+          const sample = '\uFEFFDate,Payee,Notes,Amount\r\n2026-12-01,"Fresh, Mart","Line 1\n""Quoted""",450.50\r\n';
+          const parsed = backup.parseCSV(sample);
+          assert(parsed.length === 2, 'Parsed 2 rows');
+          assert(parsed[1][1] === 'Fresh, Mart', 'Preserved comma inside quotes');
+          assert(parsed[1][2] === 'Line 1\n"Quoted"', 'Preserved newline & escaped quotes');
+          assert(parsed[1][3] === '450.50', 'Amount field intact');
+          return 'RFC-4180 CSV parsing verified';
+        });
+
+        await test('JSON vault validation & merge deduplication by ID', () => {
+          const valid = backup.validateVaultPayload({
+            format: 'personal-ledger-vault',
+            data: { accounts: [{ id: 'a1' }], transactions: [{ id: 't1', amount: 100 }] }
+          });
+          assert(valid.data.transactions.length === 1, 'Validated backup');
+          const merged = backup.mergeById(
+            [{ id: 't1', amount: 100, updatedAt: '2026-12-01T10:00:00Z' }],
+            [
+              { id: 't1', amount: 120, updatedAt: '2026-12-01T12:00:00Z' },
+              { id: 't2', amount: 50, updatedAt: '2026-12-01T09:00:00Z' }
+            ]
+          );
+          assert(merged.items.length === 2 && merged.added === 1 && merged.updated === 1, 'Merge added & updated cleanly');
+          return 'Backup validation & timestamp-aware merge verified';
+        });
+
+        await test('PIN SHA-256 hashing & storage diagnostics run cleanly', async () => {
+          const h1 = await storage.hashPin('4829', 'salt1');
+          const h2 = await storage.hashPin('4829', 'salt1');
+          const h3 = await storage.hashPin('0000', 'salt1');
+          assert(h1.length === 64 && h1 === h2 && h1 !== h3, 'Deterministic 64-char hex SHA-256');
+          const diag = await storage.getStorageDiagnostics();
+          assert(typeof diag.indexedDBAvailable === 'boolean', 'Diagnostics returned');
+          return 'SHA-256 (' + h1.slice(0, 10) + '...) & IndexedDB diagnostics OK';
+        });
+
+        const passed = results.filter((r) => r.pass).length;
+        const summary = document.getElementById('test-summary');
+        summary.className = 'banner mb-2 ' + (passed === results.length ? 'banner-ok' : 'banner-danger');
+        summary.textContent = passed + ' / ' + results.length + ' tests passed';
+
+        document.getElementById('test-rows').innerHTML = results.map((r) => `
+          <tr>
+            <td><span class="tag ${r.pass ? 'tag-ok' : 'tag-expense'}">${r.pass ? 'PASS' : 'FAIL'}</span></td>
+            <td class="bold">${utils.escHtml(r.name)}</td>
+            <td class="small muted">${utils.escHtml(r.detail)}</td>
+          </tr>
+        `).join('');
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('btn-rerun').addEventListener('click', runSuite);
+        runSuite();
+      });
+    })();
+  </script>
+</body>
+</html>
