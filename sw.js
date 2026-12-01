@@ -2,7 +2,7 @@
    Offline Service Worker — Cache-First App Shell for Reliable Offline Usage
    ========================================================================== */
 
-const CACHE_NAME = 'personal-ledger-v1.0.4';
+const CACHE_NAME = 'personal-ledger-v1.0.5';
 
 const CORE_ASSETS = [
   './',
@@ -36,10 +36,16 @@ const OPTIONAL_ASSETS = [];
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(CORE_ASSETS);
+      await Promise.all(
+        CORE_ASSETS.map(async (url) => {
+          const req = new Request(url, { cache: 'reload' });
+          const res = await fetch(req);
+          if (res.ok) await cache.put(url, res);
+        })
+      );
       for (const optUrl of OPTIONAL_ASSETS) {
         try {
-          const res = await fetch(optUrl, { cache: 'no-cache' });
+          const res = await fetch(optUrl, { cache: 'reload' });
           if (res.ok) await cache.put(optUrl, res);
         } catch (_) {
           // Optional icon may not exist in all setups
@@ -68,34 +74,24 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  // Network-first so updates (like PIN/UI changes) load immediately when online,
+  // while seamlessly falling back to the offline cache when offline.
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) {
-        // Stale-while-revalidate quietly when online
-        fetch(req)
-          .then((netRes) => {
-            if (netRes && netRes.ok) {
-              caches.open(CACHE_NAME).then((cache) => cache.put(req, netRes.clone()));
-            }
-          })
-          .catch(() => {});
-        return cached;
-      }
-
-      return fetch(req)
-        .then((netRes) => {
-          if (netRes && netRes.ok) {
-            const copy = netRes.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return netRes;
-        })
-        .catch(() => {
-          if (req.mode === 'navigate') {
-            return caches.match('./index.html');
-          }
-          return new Response('Offline', { status: 503, statusText: 'Offline' });
-        });
-    })
+    fetch(req)
+      .then((netRes) => {
+        if (netRes && netRes.ok) {
+          const copy = netRes.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return netRes;
+      })
+      .catch(async () => {
+        const cached = await caches.match(req);
+        if (cached) return cached;
+        if (req.mode === 'navigate') {
+          return (await caches.match('./index.html')) || (await caches.match('./'));
+        }
+        return new Response('Offline', { status: 503, statusText: 'Offline' });
+      })
   );
 });

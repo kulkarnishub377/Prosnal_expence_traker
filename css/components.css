@@ -666,6 +666,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow-y: auto;
   padding: var(--space-3);
 }
 
@@ -676,6 +677,7 @@
 .pin-box {
   width: 100%;
   max-width: 310px;
+  margin: auto;
   background: var(--bg-surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
@@ -693,10 +695,10 @@ html.pin-prelock .pin-overlay {
 
 .pin-native-input {
   text-align: center;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: 0.28em;
-  height: 38px;
+  min-height: 44px;
 }
 
 .calc-ops-bar {

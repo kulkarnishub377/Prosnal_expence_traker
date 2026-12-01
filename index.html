@@ -323,10 +323,10 @@
         <span>Ledger Locked</span>
       </div>
       <div class="small muted" id="pin-prompt-label">Enter your 4-digit PIN to unlock</div>
-      <form id="pin-unlock-form" class="stack-sm">
+      <form id="pin-unlock-form" class="stack-sm" novalidate>
         <div class="pin-dots" id="pin-dots"><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span></div>
         <div class="row gap-1">
-          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" class="input pin-native-input flex-1 num" id="pin-native-input" placeholder="4-digit PIN" aria-label="Enter 4-digit PIN" required>
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" enterkeyhint="done" autocomplete="off" class="input pin-native-input flex-1 num" id="pin-native-input" placeholder="4-digit PIN" aria-label="Enter 4-digit PIN" required>
           <button type="button" class="btn btn-sm" id="pin-show-toggle">Show</button>
         </div>
         <div class="xs expense-text pin-err-slot" id="pin-error"></div>

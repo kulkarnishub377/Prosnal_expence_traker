@@ -18,6 +18,7 @@
         pinEnabled: false,
         pinHash: '',
         pinSalt: '',
+        pinLength: 0,
         lastBackupAt: null,
         lastDiskSyncAt: null,
         linkedBackupName: null,

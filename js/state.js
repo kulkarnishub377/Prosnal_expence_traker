@@ -104,7 +104,11 @@
     return {
       ...base,
       ...raw,
-      settings: { ...base.settings, ...(raw.settings || {}) },
+      settings: {
+        ...base.settings,
+        ...(raw.settings || {}),
+        pinLength: raw.settings && raw.settings.pinLength ? Number(raw.settings.pinLength) : 0
+      },
       accounts: Array.isArray(raw.accounts) ? raw.accounts : base.accounts,
       categories: Array.isArray(raw.categories) ? raw.categories : base.categories,
       transactions: Array.isArray(raw.transactions) ? raw.transactions : [],
@@ -659,13 +663,14 @@
   }
 
   async function setPin(pin) {
+    const cleanPin = String(pin || '').trim();
     const salt = uid('salt');
-    const hash = await App.storage.hashPin(pin, salt);
-    await updateSettings({ pinEnabled: true, pinSalt: salt, pinHash: hash });
+    const hash = await App.storage.hashPin(cleanPin, salt);
+    await updateSettings({ pinEnabled: true, pinSalt: salt, pinHash: hash, pinLength: cleanPin.length || 4 });
   }
 
   async function removePin() {
-    await updateSettings({ pinEnabled: false, pinSalt: '', pinHash: '' });
+    await updateSettings({ pinEnabled: false, pinSalt: '', pinHash: '', pinLength: 0 });
   }
 
   async function verifyPin(pin) {
