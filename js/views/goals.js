@@ -59,11 +59,11 @@
             </div>
             <div class="field">
               <label class="field-label" for="goal-target">Target Amount</label>
-              <input type="number" step="0.01" min="0.01" class="input num" id="goal-target" value="${escHtml(goal.targetAmount !== '' ? goal.targetAmount : '')}" placeholder="0.00" required>
+              <input type="number" inputmode="decimal" step="0.01" min="0.01" class="input num" id="goal-target" value="${escHtml(goal.targetAmount !== '' ? goal.targetAmount : '')}" placeholder="0.00" required>
             </div>
             <div class="field">
               <label class="field-label" for="goal-saved">Already Saved</label>
-              <input type="number" step="0.01" min="0" class="input num" id="goal-saved" value="${escHtml(goal.savedAmount !== undefined ? goal.savedAmount : 0)}">
+              <input type="number" inputmode="decimal" step="0.01" min="0" class="input num" id="goal-saved" value="${escHtml(goal.savedAmount !== undefined ? goal.savedAmount : 0)}">
             </div>
             <div class="field">
               <label class="field-label" for="goal-date">Target Date (Optional)</label>
@@ -149,7 +149,7 @@
           </div>
           <div class="field">
             <label class="field-label" for="contrib-amt">Contribution Amount</label>
-            <input type="number" step="0.01" min="0.01" class="input input-lg-amount num" id="contrib-amt" value="${remaining > 0 ? escHtml(remaining) : ''}" placeholder="0.00" required>
+            <input type="number" inputmode="decimal" step="0.01" min="0.01" class="input input-lg-amount num" id="contrib-amt" value="${remaining > 0 ? escHtml(remaining) : ''}" placeholder="0.00" required>
           </div>
           <div class="field">
             <label class="row gap-2 small">
@@ -238,7 +238,7 @@
             </div>
             <div class="field">
               <label class="field-label" for="iou-amount">Amount</label>
-              <input type="number" step="0.01" min="0.01" class="input num" id="iou-amount" value="${escHtml(debt.amount !== '' ? debt.amount : '')}" placeholder="0.00" required>
+              <input type="number" inputmode="decimal" step="0.01" min="0.01" class="input num" id="iou-amount" value="${escHtml(debt.amount !== '' ? debt.amount : '')}" placeholder="0.00" required>
             </div>
             <div class="field">
               <label class="field-label" for="iou-date">Date</label>
@@ -324,7 +324,7 @@
               <span>Payment Amount (Partial or Full)</span>
               <button type="button" class="btn btn-ghost btn-xs" id="iou-pay-full">Full</button>
             </label>
-            <input type="number" step="0.01" min="0.01" class="input input-lg-amount num" id="iou-pay-amt" value="${escHtml(remaining)}" required>
+            <input type="number" inputmode="decimal" step="0.01" min="0.01" class="input input-lg-amount num" id="iou-pay-amt" value="${escHtml(remaining)}" required>
           </div>
           <div class="field">
             <label class="field-label" for="iou-pay-note">Payment Note (Optional)</label>

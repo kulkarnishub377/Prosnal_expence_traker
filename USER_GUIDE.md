@@ -16,7 +16,7 @@
 | **Recurring & Bills** | Daily, weekly, biweekly, monthly, quarterly, and yearly schedules; Auto-post or Manual Confirm (with editable bill amount); skip/pause controls. |
 | **Savings Goals & IOUs** | Savings goals with target date monthly estimates and linked account transfers; Borrowed/Lent (IOU) ledger with partial repayment history and optional ledger posting. |
 | **Reports & Statements** | Period presets (`This Month`, `Last Month`, `Last 3/6 Months`, `This Year`, `Custom Month`), Canvas Cashflow & Cumulative Daily Spend charts, category deltas, top payees & tags, Print / Save as PDF. |
-| **Data Safety & Security** | IndexedDB + `navigator.storage.persist()` + `localStorage` mirror + OPFS snapshots, 30-day Trash bin, JSON Vault Export/Merge/Replace, CSV importer with column mapper, disk file auto-sync, local SHA-256 PIN lock, balance mask (`••••`). |
+| **Data Safety & Security** | IndexedDB + `navigator.storage.persist()` + `localStorage` mirror + OPFS snapshots, 30-day Trash bin, JSON Vault Export/Merge/Replace, CSV importer with column mapper, disk file auto-sync, 4-digit local SHA-256 PIN lock (mobile numeric keyboard), balance mask (`••••`). |
 
 ---
 

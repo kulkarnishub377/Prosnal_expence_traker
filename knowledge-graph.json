@@ -1,6 +1,6 @@
 {
   "project": "Personal Ledger — Offline Expense Tracker",
-  "version": "1.0.2",
+  "version": "1.0.4",
   "namespace": "window.LedgerApp",
   "generatedAt": "2026-12-01",
   "nodes": [
@@ -8,7 +8,7 @@
     { "id": "entry:guide", "type": "html_page", "path": "guide.html", "label": "Feature Presentation & Printable User Guide" },
     { "id": "entry:selftest", "type": "html_test", "path": "tests/self-test.html", "label": "Browser Automated Self-Test Suite" },
     { "id": "pwa:manifest", "type": "pwa_manifest", "path": "manifest.webmanifest", "label": "PWA Web App Manifest" },
-    { "id": "pwa:sw", "type": "service_worker", "path": "sw.js", "label": "Offline Cache-First Service Worker (personal-ledger-v1.0.2)" },
+    { "id": "pwa:sw", "type": "service_worker", "path": "sw.js", "label": "Offline Cache-First Service Worker (personal-ledger-v1.0.4)" },
     { "id": "asset:icon", "type": "asset", "path": "assets/icon.svg", "label": "Geometric SVG App Icon" },
     { "id": "gh:nojekyll", "type": "config", "path": ".nojekyll", "label": "GitHub Pages Static Bypass" },
 

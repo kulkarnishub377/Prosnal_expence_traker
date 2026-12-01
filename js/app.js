@@ -289,7 +289,7 @@
       <select class="select input-sm split-cat">
         ${cats.map((c) => `<option value="${escHtml(c.id)}" ${c.id === catId ? 'selected' : ''}>${escHtml(c.name)}${c.archived ? ' (Archived)' : ''}</option>`).join('')}
       </select>
-      <input type="number" step="0.01" min="0" class="input input-sm split-amt" value="${amountVal !== undefined ? escHtml(amountVal) : ''}" placeholder="0.00">
+      <input type="number" inputmode="decimal" step="0.01" min="0" class="input input-sm split-amt" value="${amountVal !== undefined ? escHtml(amountVal) : ''}" placeholder="0.00">
       <button type="button" class="btn btn-xs btn-danger-outline split-rm">✕</button>
     `;
     row.querySelector('.split-rm').addEventListener('click', () => {
@@ -552,52 +552,91 @@
   }
 
   // =========================================================================
-  // PIN Lock Controller
+  // PIN Lock Controller (4-digit native numeric keyboard)
   // =========================================================================
-  function renderPinDots() {
+  let pinVerifying = false;
+
+  function renderPinDots(filledCount) {
     const dots = document.getElementById('pin-dots');
+    if (!dots) return;
+    const count = typeof filledCount === 'number' ? filledCount : pinBuffer.length;
     let html = '';
-    for (let i = 0; i < 6; i++) {
-      html += `<span class="pin-dot ${i < pinBuffer.length ? 'filled' : ''}"></span>`;
+    for (let i = 0; i < 4; i++) {
+      html += `<span class="pin-dot ${i < count ? 'filled' : ''}"></span>`;
     }
     dots.innerHTML = html;
   }
 
   function showLockScreen() {
+    isUnlocked = false;
     pinBuffer = '';
-    document.getElementById('pin-error').textContent = '';
-    renderPinDots();
+    const inputEl = document.getElementById('pin-native-input');
+    const errEl = document.getElementById('pin-error');
+    const toggleBtn = document.getElementById('pin-show-toggle');
+    if (inputEl) {
+      inputEl.value = '';
+      inputEl.type = 'password';
+    }
+    if (toggleBtn) {
+      toggleBtn.textContent = 'Show';
+      toggleBtn.setAttribute('aria-pressed', 'false');
+    }
+    if (errEl) errEl.textContent = '';
+    renderPinDots(0);
     document.getElementById('pin-overlay').classList.remove('hidden');
+    document.documentElement.classList.remove('pin-prelock');
+    if (inputEl) {
+      requestAnimationFrame(() => inputEl.focus());
+    }
   }
 
-  async function handlePinKey(key) {
+  async function attemptUnlock(rawVal, forceSubmit) {
+    const inputEl = document.getElementById('pin-native-input');
     const errEl = document.getElementById('pin-error');
-    errEl.textContent = '';
-    if (key === 'clear') {
-      pinBuffer = '';
-      renderPinDots();
-      return;
-    }
-    if (key === 'back') {
-      pinBuffer = pinBuffer.slice(0, -1);
-      renderPinDots();
-      return;
-    }
-    if (pinBuffer.length >= 6) return;
-    pinBuffer += key;
-    renderPinDots();
+    const clean = String(rawVal !== undefined ? rawVal : (inputEl ? inputEl.value : ''))
+      .replace(/\D/g, '')
+      .slice(0, 4);
 
-    if (pinBuffer.length >= 4) {
-      const ok = await App.state.verifyPin(pinBuffer);
+    if (inputEl && inputEl.value !== clean) {
+      inputEl.value = clean;
+    }
+    pinBuffer = clean;
+    renderPinDots(clean.length);
+
+    if (clean.length < 4) {
+      if (errEl) {
+        errEl.textContent = forceSubmit ? 'Enter your 4-digit PIN.' : '';
+      }
+      if (forceSubmit && inputEl) inputEl.focus();
+      return;
+    }
+
+    if (pinVerifying) return;
+    pinVerifying = true;
+    try {
+      const ok = await App.state.verifyPin(clean);
       if (ok) {
         isUnlocked = true;
         pinBuffer = '';
+        if (inputEl) {
+          inputEl.value = '';
+          inputEl.blur();
+        }
+        if (errEl) errEl.textContent = '';
+        renderPinDots(0);
         document.getElementById('pin-overlay').classList.add('hidden');
-      } else if (pinBuffer.length === 6) {
-        errEl.textContent = 'Incorrect PIN';
+        document.documentElement.classList.remove('pin-prelock');
+      } else {
+        if (errEl) errEl.textContent = 'Incorrect 4-digit PIN';
         pinBuffer = '';
-        renderPinDots();
+        if (inputEl) {
+          inputEl.value = '';
+          inputEl.focus();
+        }
+        renderPinDots(0);
       }
+    } finally {
+      pinVerifying = false;
     }
   }
 
@@ -668,6 +707,7 @@
   }
 
   function openMobileMoreMenu() {
+    const pinEnabled = Boolean(App.state.getData().settings.pinEnabled);
     openModal({
       title: 'More Sections',
       bodyHtml: `
@@ -678,6 +718,7 @@
           <button type="button" class="btn mobile-more-btn" data-go="recurring">Recurring &amp; Bills</button>
           <button type="button" class="btn mobile-more-btn" data-go="reports">Reports &amp; PDF</button>
           <button type="button" class="btn mobile-more-btn" data-go="settings">Backup &amp; Settings</button>
+          ${pinEnabled ? '<button type="button" class="btn mobile-more-btn" id="mobile-more-lock">Lock App Now</button>' : ''}
         </div>
       `,
       onMount: () => {
@@ -688,6 +729,13 @@
             navigate(target);
           });
         });
+        const lockBtn = document.getElementById('mobile-more-lock');
+        if (lockBtn) {
+          lockBtn.addEventListener('click', () => {
+            closeModal();
+            showLockScreen();
+          });
+        }
       }
     });
   }
@@ -753,7 +801,37 @@
 
     document.getElementById('tx-iou-dir').addEventListener('change', syncIouAccountLabel);
 
-    document.getElementById('tx-amount').addEventListener('input', updateCalcPreview);
+    const txAmtInput = document.getElementById('tx-amount');
+    txAmtInput.addEventListener('input', updateCalcPreview);
+    const txCalcOps = document.getElementById('tx-calc-ops');
+    if (txCalcOps) {
+      txCalcOps.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-op]');
+        if (!btn) return;
+        const op = btn.getAttribute('data-op');
+        if (op === '=') {
+          const res = App.calc.evaluateAmountExpr(txAmtInput.value);
+          if (res.ok && res.value > 0) {
+            txAmtInput.value = String(App.calc.round2(res.value));
+            updateCalcPreview();
+          }
+          txAmtInput.focus();
+          return;
+        }
+        const cur = txAmtInput.value.trim();
+        if (!cur) {
+          txAmtInput.focus();
+          return;
+        }
+        if (/[+\-*/]$/.test(cur)) {
+          txAmtInput.value = cur.slice(0, -1) + op;
+        } else {
+          txAmtInput.value = cur + op;
+        }
+        updateCalcPreview();
+        txAmtInput.focus();
+      });
+    }
     document.getElementById('tx-date-today').addEventListener('click', () => {
       document.getElementById('tx-date').value = todayISO();
       document.getElementById('tx-time').value = nowTime();
@@ -835,16 +913,34 @@
       openTxModal(copy);
     });
 
-    // PIN keypad
-    document.querySelectorAll('#pin-pad .pin-key').forEach((btn) => {
-      btn.addEventListener('click', () => handlePinKey(btn.getAttribute('data-pin')));
-    });
+    // PIN native keyboard unlock
+    const pinInputEl = document.getElementById('pin-native-input');
+    const pinFormEl = document.getElementById('pin-unlock-form');
+    const pinToggleEl = document.getElementById('pin-show-toggle');
+    if (pinInputEl) {
+      pinInputEl.addEventListener('input', () => {
+        attemptUnlock(pinInputEl.value, false);
+      });
+    }
+    if (pinFormEl) {
+      pinFormEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        attemptUnlock(pinInputEl ? pinInputEl.value : '', true);
+      });
+    }
+    if (pinToggleEl && pinInputEl) {
+      pinToggleEl.addEventListener('click', () => {
+        const showPlain = pinInputEl.type === 'password';
+        pinInputEl.type = showPlain ? 'text' : 'password';
+        pinToggleEl.textContent = showPlain ? 'Hide' : 'Show';
+        pinToggleEl.setAttribute('aria-pressed', showPlain ? 'true' : 'false');
+        pinInputEl.focus();
+      });
+    }
 
     // Global keyboard shortcuts
     document.addEventListener('keydown', (e) => {
       if (App.state.getData().settings.pinEnabled && !isUnlocked) {
-        if (/^\d$/.test(e.key)) handlePinKey(e.key);
-        else if (e.key === 'Backspace') handlePinKey('back');
         return;
       }
 
@@ -920,6 +1016,7 @@
       showLockScreen();
     } else {
       isUnlocked = true;
+      document.documentElement.classList.remove('pin-prelock');
     }
 
     const hash = (global.location.hash || '').replace('#', '').trim();

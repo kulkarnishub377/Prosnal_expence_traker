@@ -54,11 +54,11 @@
             </div>
             <div class="field">
               <label class="field-label" for="ov-setup-cash">Cash Opening Balance</label>
-              <input type="number" step="0.01" class="input num" id="ov-setup-cash" placeholder="0.00" value="${cashAcc && cashAcc.openingBalance ? escHtml(cashAcc.openingBalance) : ''}">
+              <input type="number" inputmode="decimal" step="0.01" class="input num" id="ov-setup-cash" placeholder="0.00" value="${cashAcc && cashAcc.openingBalance ? escHtml(cashAcc.openingBalance) : ''}">
             </div>
             <div class="field">
               <label class="field-label" for="ov-setup-bank">Primary Bank Balance</label>
-              <input type="number" step="0.01" class="input num" id="ov-setup-bank" placeholder="0.00" value="${bankAcc && bankAcc.openingBalance ? escHtml(bankAcc.openingBalance) : ''}">
+              <input type="number" inputmode="decimal" step="0.01" class="input num" id="ov-setup-bank" placeholder="0.00" value="${bankAcc && bankAcc.openingBalance ? escHtml(bankAcc.openingBalance) : ''}">
             </div>
           </div>
 
@@ -101,7 +101,7 @@
             <div class="xs secondary">${metaBits}</div>
           </div>
           <div class="row wrap gap-1">
-            <input type="number" step="0.01" min="0.01" class="input input-sm due-amt-input num" id="due-amt-${escHtml(rule.id)}" value="${escHtml(rule.amount)}" aria-label="Amount for ${escHtml(rule.title)}">
+            <input type="number" inputmode="decimal" step="0.01" min="0.01" class="input input-sm due-amt-input num" id="due-amt-${escHtml(rule.id)}" value="${escHtml(rule.amount)}" aria-label="Amount for ${escHtml(rule.title)}">
             <button type="button" class="btn btn-primary btn-sm ov-due-confirm" data-rule-id="${escHtml(rule.id)}">Confirm &amp; Pay</button>
             <button type="button" class="btn btn-sm ov-due-skip" data-rule-id="${escHtml(rule.id)}">Skip</button>
           </div>

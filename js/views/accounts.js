@@ -36,12 +36,12 @@
             </div>
             <div class="field">
               <label class="field-label" for="acc-opening">Opening Balance</label>
-              <input type="number" step="0.01" class="input num" id="acc-opening" value="${escHtml(acc.openingBalance !== undefined ? acc.openingBalance : 0)}">
+              <input type="number" inputmode="decimal" step="0.01" class="input num" id="acc-opening" value="${escHtml(acc.openingBalance !== undefined ? acc.openingBalance : 0)}">
               <span class="field-hint" id="acc-opening-hint">For credit cards with unpaid balance, enter negative (e.g. -5000).</span>
             </div>
             <div class="field span-2 ${acc.type === 'credit' ? '' : 'hidden'}" id="acc-limit-wrap">
               <label class="field-label" for="acc-limit">Credit Limit</label>
-              <input type="number" step="0.01" min="0" class="input num" id="acc-limit" value="${escHtml(acc.creditLimit || 0)}" placeholder="e.g. 100000">
+              <input type="number" inputmode="decimal" step="0.01" min="0" class="input num" id="acc-limit" value="${escHtml(acc.creditLimit || 0)}" placeholder="e.g. 100000">
             </div>
             <div class="field span-2">
               <label class="field-label" for="acc-note">Note (Optional)</label>
@@ -116,7 +116,7 @@
           </div>
           <div class="field">
             <label class="field-label" for="rec-actual-bal">Actual Balance (from statement / wallet)</label>
-            <input type="number" step="0.01" class="input input-lg-amount num" id="rec-actual-bal" value="${escHtml(currentBal)}" required>
+            <input type="number" inputmode="decimal" step="0.01" class="input input-lg-amount num" id="rec-actual-bal" value="${escHtml(currentBal)}" required>
             <span class="field-hint" id="rec-diff-preview">No adjustment needed.</span>
           </div>
           <div class="field">

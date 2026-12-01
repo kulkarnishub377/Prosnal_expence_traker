@@ -179,11 +179,11 @@
           </div>
           <div class="row gap-1">
             <label class="xs bold secondary" for="ledger-min-amt">Min</label>
-            <input type="number" step="0.01" class="input num" id="ledger-min-amt" placeholder="0" value="${escHtml(filters.minAmount)}">
+            <input type="number" inputmode="decimal" step="0.01" class="input num" id="ledger-min-amt" placeholder="0" value="${escHtml(filters.minAmount)}">
           </div>
           <div class="row gap-1">
             <label class="xs bold secondary" for="ledger-max-amt">Max</label>
-            <input type="number" step="0.01" class="input num" id="ledger-max-amt" placeholder="Any" value="${escHtml(filters.maxAmount)}">
+            <input type="number" inputmode="decimal" step="0.01" class="input num" id="ledger-max-amt" placeholder="Any" value="${escHtml(filters.maxAmount)}">
           </div>
         </div>
       </div>

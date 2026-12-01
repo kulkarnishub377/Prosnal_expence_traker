@@ -459,8 +459,8 @@
 
           <div class="row-between wrap gap-2">
             <div>
-              <div class="small bold">Local App PIN Lock</div>
-              <div class="xs muted">${s.pinEnabled ? 'Enabled — PIN required when opening the app.' : 'Disabled — anyone using this browser can view your ledger.'}</div>
+              <div class="small bold">Local 4-Digit App PIN Lock</div>
+              <div class="xs muted">${s.pinEnabled ? 'Enabled — 4-digit PIN required when opening the app.' : 'Disabled — anyone using this browser can view your ledger.'}</div>
             </div>
             <div class="row gap-1">
               <button type="button" class="btn btn-sm" id="btn-setup-pin">${s.pinEnabled ? 'Change PIN' : 'Enable PIN Lock'}</button>

@@ -102,7 +102,7 @@
         <div class="form-grid">
           <div class="field">
             <label class="field-label" for="bud-overall-limit">Monthly Total Limit</label>
-            <input type="number" step="0.01" min="0" class="input num" id="bud-overall-limit" placeholder="e.g. 35000" value="${ov.baseLimit > 0 ? escHtml(ov.baseLimit) : ''}" required>
+            <input type="number" inputmode="decimal" step="0.01" min="0" class="input num" id="bud-overall-limit" placeholder="e.g. 35000" value="${ov.baseLimit > 0 ? escHtml(ov.baseLimit) : ''}" required>
           </div>
           <div class="field">
             <label class="field-label" for="bud-overall-rollover">Rollover Option</label>
@@ -156,7 +156,7 @@
           </div>
           <div class="field">
             <label class="field-label" for="bud-cat-limit">Monthly Limit</label>
-            <input type="number" step="0.01" min="0" class="input num" id="bud-cat-limit" placeholder="e.g. 5000" required>
+            <input type="number" inputmode="decimal" step="0.01" min="0" class="input num" id="bud-cat-limit" placeholder="e.g. 5000" required>
           </div>
           <div class="field">
             <label class="field-label" for="bud-cat-rollover">Rollover Unused</label>
@@ -337,7 +337,7 @@
           </div>
           <div class="field">
             <label class="field-label" for="bud-modal-limit">Monthly Limit</label>
-            <input type="number" step="0.01" min="0" class="input num" id="bud-modal-limit" value="${escHtml(limitVal)}" placeholder="0.00" required>
+            <input type="number" inputmode="decimal" step="0.01" min="0" class="input num" id="bud-modal-limit" value="${escHtml(limitVal)}" placeholder="0.00" required>
             <div class="field-hint">Enter 0 to remove this category budget.</div>
           </div>
           <label class="row gap-2 small">

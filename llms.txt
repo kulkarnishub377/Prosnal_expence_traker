@@ -11,7 +11,7 @@
 ## Core Files
 - [index.html](./index.html): Responsive app shell (desktop sidebar, mobile bottom nav, Transaction modal with `Expense | Income | Transfer | Borrow / Give`, generic modal, PIN lock overlay, `#print-sheet-root`).
 - [guide.html](./guide.html): Standalone printable offline feature presentation & user guide.
-- [manifest.webmanifest](./manifest.webmanifest) & [sw.js](./sw.js): PWA manifest and cache-first offline Service Worker (`personal-ledger-v1.0.3`).
+- [manifest.webmanifest](./manifest.webmanifest) & [sw.js](./sw.js): PWA manifest and cache-first offline Service Worker (`personal-ledger-v1.0.4`).
 - [css/tokens.css](./css/tokens.css), [css/layout.css](./css/layout.css), [css/components.css](./css/components.css): Theme variables, responsive grid/nav, `@media print` A4 rules, and utility/component classes.
 - [js/namespace.js](./js/namespace.js): Currency/date/HTML-escaping/image-compression/data-URI-safety helpers and default categories/accounts.
 - [js/calc.js](./js/calc.js): Recursive-descent arithmetic expression parser, account balance engine (`income`, `expense`, `transfer`, `lend`, `borrow`), split breakdown, filtering, budget status/rollover/pace, recurring date advancement, and report series calculations.
@@ -19,7 +19,7 @@
 - [js/backup.js](./js/backup.js): JSON Vault builder/validator/merger, CSV exporter/parser, File System Access sync, and A4 PDF/HTML statement builder & modal.
 - [js/charts.js](./js/charts.js): DPI-scaled HTML5 Canvas charts (`drawCashflowBars`, `drawDailySpendChart`) and category bar list renderer.
 - [js/seed.js](./js/seed.js) & [js/state.js](./js/state.js): Empty & 45-day sample datasets, reactive store, schema normalization, soft-delete Trash, and CRUD/reconcile/IOU/recurring actions.
-- [js/app.js](./js/app.js): Router, chrome updates, shared transaction row renderer, Quick Add/Edit modal controller, PIN keypad, PWA install prompt, and keyboard shortcuts (`N`, `/`, `Esc`).
+- [js/app.js](./js/app.js): Router, chrome updates, shared transaction row renderer, Quick Add/Edit modal controller (with mobile calc ops bar), 4-digit native-keyboard PIN unlock, PWA install prompt, and keyboard shortcuts (`N`, `/`, `Esc`).
 
 ## Views (`js/views/`)
 - [overview.js](./js/views/overview.js): First-run quick setup, due bill confirmations, backup reminders, KPI cards, recent transactions, cashflow chart, budget watch, accounts summary, Borrow & Give summary, upcoming 7-day bills.

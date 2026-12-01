@@ -111,7 +111,7 @@
             </div>
             <div class="field">
               <label class="field-label" for="rec-amount">Installment / Bill Amount</label>
-              <input type="number" step="0.01" min="0.01" class="input num" id="rec-amount" value="${escHtml(rule.amount !== '' ? rule.amount : '')}" placeholder="0.00" required>
+              <input type="number" inputmode="decimal" step="0.01" min="0.01" class="input num" id="rec-amount" value="${escHtml(rule.amount !== '' ? rule.amount : '')}" placeholder="0.00" required>
             </div>
             <div class="field">
               <label class="field-label" for="rec-freq">Frequency</label>
@@ -142,7 +142,7 @@
             </div>
             <div class="field">
               <label class="field-label" for="rec-installments">Total Installments (Optional)</label>
-              <input type="number" min="0" step="1" class="input num" id="rec-installments" value="${rule.totalInstallments > 0 ? escHtml(rule.totalInstallments) : ''}" placeholder="e.g. 12 for 1-yr EMI">
+              <input type="number" inputmode="numeric" min="0" step="1" class="input num" id="rec-installments" value="${rule.totalInstallments > 0 ? escHtml(rule.totalInstallments) : ''}" placeholder="e.g. 12 for 1-yr EMI">
             </div>
             <div class="field">
               <label class="field-label" for="rec-end-date">End Date (Optional)</label>
@@ -354,7 +354,7 @@
                       </div>
                     </div>
                     <div class="row wrap gap-1">
-                      <input type="number" step="0.01" min="0.01" class="input due-amt-input num" data-due-amt="${escHtml(r.id)}" value="${escHtml(r.amount)}" aria-label="Actual amount for ${escHtml(r.title)}">
+                      <input type="number" inputmode="decimal" step="0.01" min="0.01" class="input due-amt-input num" data-due-amt="${escHtml(r.id)}" value="${escHtml(r.amount)}" aria-label="Actual amount for ${escHtml(r.title)}">
                       <button type="button" class="btn btn-primary btn-sm" data-rec-due="pay" data-rec-id="${escHtml(r.id)}">Mark Paid</button>
                       <button type="button" class="btn btn-sm" data-rec-due="skip" data-rec-id="${escHtml(r.id)}">Skip</button>
                     </div>
