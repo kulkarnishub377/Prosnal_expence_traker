@@ -1,0 +1,102 @@
+# Personal Ledger — Full LLM Technical Context (`llms-full.txt`)
+
+## 1. Purpose & Execution Constraints
+Personal Ledger is a complete, zero-dependency, offline-first personal finance web application implemented in pure HTML, CSS, and JavaScript.
+- **No build pipeline, no npm, no external CDNs**: Everything runs directly from the root directory (`index.html`), over HTTP (`python tools/serve.py`), or over HTTPS on GitHub Pages (`.nojekyll` included, all URLs relative `./`).
+- **Script loading strategy**: Classic `<script defer src="./js/...">` tags attach modules to `window.LedgerApp` in deterministic order so direct `file://` opening works without ES module CORS failures.
+- **Strict Visual Constraints**:
+  - Neutral paper/stone surfaces (`#F3F3F0` canvas, `#FFFFFF` card, `#121312`/`#1A1B1A` dark mode) with forest green (`#14533B`), brick red (`#B42318`), and warm ochre (`#A15C07`) accents.
+  - Strictly NO purple or blue hues anywhere in CSS, JS, or SVG.
+  - Strictly NO pill shapes (`border-radius` stays `2px`–`6px` across all buttons, tags, segmented controls, and progress bars).
+  - Compact padding (`<= 16px` cards/controls), tabular numbers (`font-variant-numeric: tabular-nums`), and centralized CSS utilities inside `css/`.
+
+---
+
+## 2. Script Load Order (`index.html`)
+1. `./js/namespace.js` -> `App.utils`
+2. `./js/calc.js` -> `App.calc`
+3. `./js/storage.js` -> `App.storage`
+4. `./js/backup.js` -> `App.backup`
+5. `./js/charts.js` -> `App.charts`
+6. `./js/seed.js` -> `App.seed`
+7. `./js/state.js` -> `App.state`
+8. `./js/views/overview.js` -> `App.views.overview`
+9. `./js/views/ledger.js` -> `App.views.ledger`
+10. `./js/views/budgets.js` -> `App.views.budgets`
+11. `./js/views/accounts.js` -> `App.views.accounts`
+12. `./js/views/recurring.js` -> `App.views.recurring`
+13. `./js/views/goals.js` -> `App.views.goals`
+14. `./js/views/reports.js` -> `App.views.reports`
+15. `./js/views/settings.js` -> `App.views.settings`
+16. `./js/app.js` -> `App.ui` + DOM bootstrap
+
+---
+
+## 3. Data Schema & Persistence (`ExpenseLedgerDB`)
+### Storage Layers (`js/storage.js`)
+1. **Primary IndexedDB (`ExpenseLedgerDB` v1)**:
+   - `ledger` store (`primary_ledger`): Full JSON document containing `settings`, `accounts`, `categories`, `transactions`, `budgets`, `recurring`, `goals`, `debts`, `trash`.
+   - `receipts` store (keyed by `receiptId`): Validated base64 `data:image/(jpeg|png|webp|gif);base64,...` strings compressed client-side via `<canvas>`.
+   - `meta` store: Stores `pre_restore_snapshot` (rollback guard before imports/resets) and `linked_backup_handle` (File System Access API handle).
+2. **Browser Persistence Lock**: Automatically calls `navigator.storage.persist()` on startup and surfaces live status/quota in Settings.
+3. **Recovery Mirror (`localStorage`)**: Key `sk_personal_ledger_mirror_v1` mirrors the ledger JSON (when `< 3.6 MB`) and restores IndexedDB automatically if IndexedDB is empty.
+4. **OPFS Snapshot**: Writes `ledger-autosave.json` to Origin Private File System (`navigator.storage.getDirectory()`) as a tertiary recovery fallback.
+5. **30-Day Soft-Delete Trash**: Deleted transactions enter `ledger.trash` with `deletedAt` timestamp and are automatically purged after 30 days (along with orphaned receipt blobs).
+
+### Entity Shapes
+- **Transaction**:
+  `{ id, date (YYYY-MM-DD), time (HH:MM), type ('expense'|'income'|'transfer'|'lend'|'borrow'), amount, categoryId, accountId, toAccountId, fee, debtId, iouRole ('lent'|'borrowed'|'repay_received'|'repay_paid'), person, merchant, tags[], splits ([{categoryId, amount}]|null), notes, receiptId, createdAt, updatedAt, deletedAt? }`
+- **Account**:
+  `{ id, name, type ('cash'|'bank'|'savings'|'wallet'|'credit'|'other'), openingBalance, creditLimit, note, archived }`
+- **Category**:
+  `{ id, name, type ('expense'|'income'), color, short, archived }`
+- **Budgets**:
+  `{ overall: { limit, rollover }, categories: { [categoryId]: { limit, rollover } } }`
+- **Recurring Rule**:
+  `{ id, title, type ('expense'|'income'|'lend'|'borrow'), amount, categoryId, accountId, debtId, totalInstallments, completedCount, frequency ('daily'|'weekly'|'biweekly'|'monthly'|'quarterly'|'yearly'), nextDueDate, endDate, autoPost, paused, notes }`
+- **Goal**:
+  `{ id, name, targetAmount, savedAmount, targetDate, accountId, notes }`
+- **Debt / IOU**:
+  `{ id, direction ('lent'|'borrowed'), person, amount, paidAmount, date, dueDate, note, settled, payments: [{ id, date, amount, note }] }`
+- **Settings**:
+  `{ currency, numberLocale, theme ('light'|'dark'), hideBalances, pinEnabled, pinHash, pinSalt, lastBackupAt, lastDiskSyncAt, linkedBackupName, backupReminderDays }`
+
+---
+
+## 4. Core Calculation & Security Rules (`js/calc.js`, `js/state.js`, `js/namespace.js`)
+- **Arithmetic Parser (`evaluateAmountExpr`)**: Recursive-descent parser supporting `+`, `-`, `*`, `/`, `(`, `)`, commas, decimals; forbids `eval` / `Function`; requires finite positive rounded result.
+- **Account Balance & Cashflow Separation**:
+  - `income` and `borrow` add to `tx.accountId`; `expense` and `lend` subtract from `tx.accountId`.
+  - `transfer` subtracts `amount + fee` from `tx.accountId` and adds `amount` to `tx.toAccountId`.
+  - `summarizeTransactions()` counts only non-deleted entries and separates `income`, `expense`, `transfer`, `lend`, and `borrow` so transfers and IOUs never distort spending or income totals.
+  - `getTxCategoryBreakdown()` returns `[]` for `transfer`, `lend`, and `borrow`, and honors `splits` on `expense`/`income`.
+- **Recurring Rule Lifecycle**:
+  - `isRuleActive(rule)` verifies `!paused && nextDueDate && (!endDate || nextDueDate <= endDate)`.
+  - `getDueOccurrences(rule, upToDate)` advances dates cleanly (including month-end clamping such as Jan 31 -> Feb 28) up to 36 iterations.
+- **Security**:
+  - Every user-entered field is escaped with `App.utils.escHtml()` prior to HTML template interpolation.
+  - All receipt images are checked with `App.utils.isSafeImageDataUrl()` during save, import, and rendering.
+  - PIN lock hashes `salt + ':' + pin` with Web Crypto `SHA-256` or deterministic JS SHA-256 fallback in non-secure contexts.
+
+---
+
+## 5. Module API Summary
+- **`App.ui` (`js/app.js`)**: `navigate(route, params)`, `getActiveRoute()`, `render()`, `toast(msg, actionLabel, onAction)`, `openModal({ title, bodyHtml, footerHtml, large, onMount })`, `closeModal()`, `confirmDialog({ title, message, confirmLabel, danger })`, `openTxModal(txOrPreset)`, `closeTxModal()`, `viewReceiptModal(receiptId, title)`, `renderTransactionRow(tx, opts)`.
+- **`App.backup` (`js/backup.js`)**: `exportVaultJSON`, `exportTransactionsCSV`, `parseCSV`, `validateVaultPayload`, `mergeById`, `linkDiskBackupFile`, `syncDiskBackupFile`, `resolveReportPeriod`, `buildA4ReportHtml`, `buildStandaloneA4Html`, `triggerA4Print`, `openA4ReportModal`.
+- **`App.charts` (`js/charts.js`)**: `drawCashflowBars`, `drawDailySpendChart`, `renderCategoryBarsHtml`.
+
+---
+
+## 6. A4 Print & Export System
+- `@page { size: A4 portrait; margin: 12mm; }` in `css/layout.css`.
+- `#print-sheet-root` + `body.printing-a4-report` isolates the statement cleanly during `window.print()` and removes itself via `afterprint` cleanup.
+- `openA4ReportModal` provides period selection (`this_month`, `last_month`, `last_3`, `last_6`, `this_year`, `custom_month`, `all_time`), quick presets, 7 toggleable report sections (Executive Summary, Account Balances & Credit, Categories & Budgets, Top Payees & Tags, Borrow & Give + Goals, Recurring Schedules, Full Itemized Register), live preview, standalone A4 `.html` download, CSV export, and A4 PDF print.
+
+---
+
+## 7. Offline Service Worker, Self-Tests & Python Tools
+- **`sw.js`**: Pre-caches `CORE_ASSETS` including `./index.html`, `./guide.html`, `./manifest.webmanifest`, `./assets/icon.svg`, all CSS, and all JS modules under cache key `personal-ledger-v1.0.2`.
+- **`tests/self-test.html`**: Browser test runner verifying math parsing, balance/transfer/lend/borrow math, split budget rollovers, recurring endDate/month-end math, CSV quoting/parsing, JSON merge, SHA-256 PIN hashing, and A4 HTML sanitization.
+- **`tools/serve.py`**: Local stdlib HTTP server with proper `.webmanifest` / `.svg` MIME types.
+- **`tools/build_portable.py`**: Bundles CSS, JS, and SVG into a single standalone `dist/personal-ledger-portable.html`.
+- **`tools/generate_icons.py`**: Pure-Python `zlib`/`struct` PNG icon generator (`assets/icon-192.png`, `assets/icon-512.png`).

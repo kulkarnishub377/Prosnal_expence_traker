@@ -39,8 +39,9 @@
 - When **Rollover** is enabled, unspent money from last month is automatically added to this month's effective limit.
 - Click any category row to jump straight to **Transactions** filtered for that category and month.
 
-### D. Recurring Bills, Goals & IOUs
+### D. Recurring Bills, Loan Repayments, Goals & IOUs
 - **Manual Confirm vs Auto-post**: Set fixed bills (rent, internet, salary) to **Auto-post**, and variable bills (electricity, gas) to **Manual Confirm** so you can adjust the exact bill amount when clicking **Mark Paid**.
+- **Loan Repay & EMI Installments**: In **Recurring & Bills**, pick **Loan Repay — Pay Back** or **Loan Repay — Collect Back**, optionally link it to an open **Borrow / Give** IOU, and set **Total Installments** (or click **Schedule Repay** directly on an IOU card). Each posted installment automatically reduces the IOU balance and pauses when settled.
 - **Goals**: Track savings progress and optionally record an account transfer whenever adding a contribution.
 - **Borrowed & Lent (IOUs)**: Record money lent to or borrowed from contacts, log partial repayments, and optionally post repayments directly into your account ledger.
 

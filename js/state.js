@@ -341,13 +341,18 @@
 
   async function saveRecurring(ruleInput) {
     const existing = ruleInput.id ? ledger.recurring.find((r) => r.id === ruleInput.id) : null;
+    const typeVal = ruleInput.type || 'expense';
+    const isLoan = typeVal === 'lend' || typeVal === 'borrow';
     const record = {
       id: existing ? existing.id : uid('rec'),
       title: (ruleInput.title || 'Recurring Bill').trim(),
-      type: ruleInput.type || 'expense',
+      type: typeVal,
       amount: round2(Number(ruleInput.amount) || 0),
-      categoryId: ruleInput.categoryId || 'cat_utilities',
+      categoryId: isLoan ? '' : (ruleInput.categoryId || 'cat_utilities'),
       accountId: ruleInput.accountId,
+      debtId: isLoan ? (ruleInput.debtId || '') : '',
+      totalInstallments: Math.max(0, Math.floor(Number(ruleInput.totalInstallments) || 0)),
+      completedCount: existing ? (Number(existing.completedCount) || 0) : Math.max(0, Math.floor(Number(ruleInput.completedCount) || 0)),
       frequency: ruleInput.frequency || 'monthly',
       nextDueDate: ruleInput.nextDueDate || todayISO(),
       endDate: ruleInput.endDate || '',
@@ -369,40 +374,91 @@
     await persist();
   }
 
+  function applyRecurringToLinkedDebt(rule, amt, payDate) {
+    if (!rule || !rule.debtId) return null;
+    const debt = ledger.debts.find((d) => d.id === rule.debtId);
+    if (!debt) return null;
+    if (!debt.settled) {
+      debt.payments = debt.payments || [];
+      debt.payments.push({ id: uid('pay'), date: payDate, amount: amt, note: 'Recurring: ' + rule.title });
+      debt.paidAmount = round2((Number(debt.paidAmount) || 0) + amt);
+      if (debt.paidAmount >= debt.amount) {
+        debt.settled = true;
+        rule.paused = true;
+      }
+    }
+    return debt;
+  }
+
   async function processAutoRecurring() {
     const today = todayISO();
     let postedCount = 0;
     const now = new Date().toISOString();
 
     ledger.recurring.forEach((rule) => {
-      if (!rule.autoPost || rule.paused) return;
+      if (!rule.autoPost || !App.calc.isRuleActive(rule)) return;
+      if (rule.totalInstallments > 0 && (rule.completedCount || 0) >= rule.totalInstallments) {
+        rule.paused = true;
+        return;
+      }
       const dueDates = App.calc.getDueOccurrences(rule, today);
       if (dueDates.length === 0) return;
 
-      dueDates.forEach((dueDate) => {
+      const isLoan = rule.type === 'lend' || rule.type === 'borrow';
+      let lastProcessedDate = null;
+
+      for (const dueDate of dueDates) {
+        if (rule.totalInstallments > 0 && (rule.completedCount || 0) >= rule.totalInstallments) {
+          rule.paused = true;
+          break;
+        }
+        const linkedDebt = rule.debtId ? ledger.debts.find((d) => d.id === rule.debtId) : null;
+        if (linkedDebt && linkedDebt.settled) {
+          rule.paused = true;
+          break;
+        }
+
+        let amt = round2(Number(rule.amount) || 0);
+        if (linkedDebt && !linkedDebt.settled) {
+          const rem = Math.max(0, round2((Number(linkedDebt.amount) || 0) - (Number(linkedDebt.paidAmount) || 0)));
+          if (rem > 0 && amt > rem) amt = rem;
+        }
+        if (amt <= 0) break;
+
         ledger.transactions.unshift({
           id: uid('tx'),
           date: dueDate,
           time: '09:00',
           type: rule.type || 'expense',
-          amount: round2(Number(rule.amount) || 0),
-          categoryId: rule.categoryId,
+          amount: amt,
+          categoryId: isLoan ? '' : rule.categoryId,
           accountId: rule.accountId,
           toAccountId: '',
           fee: 0,
+          debtId: rule.debtId || '',
+          iouRole: rule.type === 'lend' ? 'repay_paid' : (rule.type === 'borrow' ? 'repay_received' : ''),
+          person: linkedDebt ? linkedDebt.person : '',
           merchant: rule.title,
-          tags: ['recurring'],
+          tags: isLoan ? ['recurring', 'loan-repay'] : ['recurring'],
           splits: null,
           notes: rule.notes || 'Auto-posted recurring entry',
           receiptId: null,
           createdAt: now,
           updatedAt: now
         });
-        postedCount++;
-      });
 
-      const lastDate = dueDates[dueDates.length - 1];
-      rule.nextDueDate = App.calc.advanceDate(lastDate, rule.frequency || 'monthly');
+        applyRecurringToLinkedDebt(rule, amt, dueDate);
+        rule.completedCount = (Number(rule.completedCount) || 0) + 1;
+        if (rule.totalInstallments > 0 && rule.completedCount >= rule.totalInstallments) {
+          rule.paused = true;
+        }
+        lastProcessedDate = dueDate;
+        postedCount++;
+      }
+
+      if (lastProcessedDate) {
+        rule.nextDueDate = App.calc.advanceDate(lastProcessedDate, rule.frequency || 'monthly');
+      }
     });
 
     if (postedCount > 0) {
@@ -416,19 +472,29 @@
     if (!rule) return null;
     const amt = customAmount !== undefined ? round2(Number(customAmount) || rule.amount) : rule.amount;
     const payDate = customDate || rule.nextDueDate || todayISO();
+    const isLoan = rule.type === 'lend' || rule.type === 'borrow';
+    const linkedDebt = rule.debtId ? ledger.debts.find((d) => d.id === rule.debtId) : null;
 
     await saveTransaction({
       date: payDate,
       time: App.utils.nowTime(),
       type: rule.type || 'expense',
       amount: amt,
-      categoryId: rule.categoryId,
+      categoryId: isLoan ? '' : rule.categoryId,
       accountId: rule.accountId,
+      debtId: rule.debtId || '',
+      iouRole: rule.type === 'lend' ? 'repay_paid' : (rule.type === 'borrow' ? 'repay_received' : ''),
+      person: linkedDebt ? linkedDebt.person : '',
       merchant: rule.title,
-      tags: ['recurring'],
-      notes: rule.notes || 'Confirmed recurring bill'
+      tags: isLoan ? ['recurring', 'loan-repay'] : ['recurring'],
+      notes: rule.notes || (isLoan ? 'Recurring loan repayment' : 'Confirmed recurring bill')
     });
 
+    applyRecurringToLinkedDebt(rule, amt, payDate);
+    rule.completedCount = (Number(rule.completedCount) || 0) + 1;
+    if (rule.totalInstallments > 0 && rule.completedCount >= rule.totalInstallments) {
+      rule.paused = true;
+    }
     rule.nextDueDate = App.calc.advanceDate(rule.nextDueDate || payDate, rule.frequency || 'monthly');
     await persist();
     return rule;

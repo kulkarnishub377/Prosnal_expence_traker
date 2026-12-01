@@ -23,22 +23,24 @@
     return round2(amt);
   }
 
-  function openRecurringModal(existing) {
+  function openRecurringModal(existingOrPreset) {
     const data = App.state.getData();
     const activeAccounts = data.accounts.filter((a) => !a.archived);
-    if (!existing && activeAccounts.length === 0) {
+    const isEdit = Boolean(existingOrPreset && existingOrPreset.id);
+    if (!isEdit && activeAccounts.length === 0) {
       App.ui.toast('Please create an active account first.');
       App.ui.navigate('accounts');
       return;
     }
 
-    const isEdit = Boolean(existing && existing.id);
-    const rule = existing || {
+    const rule = existingOrPreset || {
       title: '',
       type: 'expense',
       amount: '',
       categoryId: 'cat_utilities',
       accountId: activeAccounts[0] ? activeAccounts[0].id : '',
+      debtId: '',
+      totalInstallments: '',
       frequency: 'monthly',
       nextDueDate: todayISO(),
       endDate: '',
@@ -46,9 +48,12 @@
       paused: false,
       notes: ''
     };
+    if (!rule.accountId && activeAccounts[0]) rule.accountId = activeAccounts[0].id;
+    if (!rule.frequency) rule.frequency = 'monthly';
+    if (!rule.nextDueDate) rule.nextDueDate = todayISO();
 
     const accList = [...activeAccounts];
-    if (isEdit && rule.accountId && !accList.some((a) => a.id === rule.accountId)) {
+    if (rule.accountId && !accList.some((a) => a.id === rule.accountId)) {
       const archivedAcc = data.accounts.find((a) => a.id === rule.accountId);
       if (archivedAcc) accList.push(archivedAcc);
     }
@@ -72,24 +77,40 @@
         .join('');
     }
 
+    function buildDebtOptions(typeVal, selectedDebtId) {
+      const wantDir = typeVal === 'borrow' ? 'lent' : 'borrowed';
+      const s = data.settings;
+      const debts = (data.debts || []).filter((d) => (!d.settled && d.direction === wantDir) || d.id === selectedDebtId);
+      const opts = ['<option value="">Standalone Loan / EMI (No linked IOU)</option>'];
+      debts.forEach((d) => {
+        const rem = Math.max(0, round2((Number(d.amount) || 0) - (Number(d.paidAmount) || 0)));
+        opts.push(`<option value="${escHtml(d.id)}" ${d.id === selectedDebtId ? 'selected' : ''}>${escHtml(d.person)} (${escHtml(formatMoney(rem, s, false))} left)</option>`);
+      });
+      return opts.join('');
+    }
+
+    const initialIsLoan = rule.type === 'lend' || rule.type === 'borrow';
+
     App.ui.openModal({
-      title: isEdit ? 'Edit Recurring Rule' : 'Add Recurring Rule',
+      title: isEdit ? 'Edit Recurring Rule' : 'Add Recurring / Loan Schedule',
       bodyHtml: `
         <form id="rec-rule-form" class="stack-sm">
           <div class="form-grid">
             <div class="field span-2">
-              <label class="field-label" for="rec-title">Title / Bill Name</label>
-              <input type="text" class="input" id="rec-title" value="${escHtml(rule.title)}" placeholder="e.g. Apartment Rent, Internet Bill, Salary" required maxlength="80">
+              <label class="field-label" for="rec-title">Title / Bill or Loan Name</label>
+              <input type="text" class="input" id="rec-title" value="${escHtml(rule.title)}" placeholder="e.g. Apartment Rent, Car EMI, Repay Friend, Salary" required maxlength="80">
             </div>
             <div class="field">
               <label class="field-label" for="rec-type">Type</label>
               <select class="select" id="rec-type">
-                <option value="expense" ${rule.type !== 'income' ? 'selected' : ''}>Expense</option>
-                <option value="income" ${rule.type === 'income' ? 'selected' : ''}>Income</option>
+                <option value="expense" ${rule.type === 'expense' ? 'selected' : ''}>Expense (Bill / EMI)</option>
+                <option value="income" ${rule.type === 'income' ? 'selected' : ''}>Income (Salary / Rent)</option>
+                <option value="lend" ${rule.type === 'lend' ? 'selected' : ''}>Loan Repay — Pay Back</option>
+                <option value="borrow" ${rule.type === 'borrow' ? 'selected' : ''}>Loan Repay — Collect Back</option>
               </select>
             </div>
             <div class="field">
-              <label class="field-label" for="rec-amount">Amount</label>
+              <label class="field-label" for="rec-amount">Installment / Bill Amount</label>
               <input type="number" step="0.01" min="0.01" class="input num" id="rec-amount" value="${escHtml(rule.amount !== '' ? rule.amount : '')}" placeholder="0.00" required>
             </div>
             <div class="field">
@@ -104,9 +125,13 @@
               <label class="field-label" for="rec-account">Account</label>
               <select class="select" id="rec-account" required>${accOptions}</select>
             </div>
-            <div class="field">
+            <div class="field ${initialIsLoan ? 'hidden' : ''}" id="rec-category-wrap">
               <label class="field-label" for="rec-category">Category</label>
               <select class="select" id="rec-category">${buildCatOptions(rule.type, rule.categoryId)}</select>
+            </div>
+            <div class="field ${initialIsLoan ? '' : 'hidden'}" id="rec-debt-wrap">
+              <label class="field-label" for="rec-debt-id">Link Borrow / Give IOU</label>
+              <select class="select" id="rec-debt-id">${buildDebtOptions(rule.type, rule.debtId)}</select>
             </div>
             <div class="field">
               <label class="field-label" for="rec-mode">Posting Mode</label>
@@ -116,12 +141,16 @@
               </select>
             </div>
             <div class="field">
+              <label class="field-label" for="rec-installments">Total Installments (Optional)</label>
+              <input type="number" min="0" step="1" class="input num" id="rec-installments" value="${rule.totalInstallments > 0 ? escHtml(rule.totalInstallments) : ''}" placeholder="e.g. 12 for 1-yr EMI">
+            </div>
+            <div class="field">
               <label class="field-label" for="rec-end-date">End Date (Optional)</label>
               <input type="date" class="input" id="rec-end-date" value="${escHtml(rule.endDate || '')}">
             </div>
             <div class="field span-2">
               <label class="field-label" for="rec-notes">Notes (Optional)</label>
-              <input type="text" class="input" id="rec-notes" value="${escHtml(rule.notes || '')}" placeholder="e.g. Check meter reading before paying" maxlength="120">
+              <input type="text" class="input" id="rec-notes" value="${escHtml(rule.notes || '')}" placeholder="e.g. Check meter reading or loan ref" maxlength="120">
             </div>
             ${isEdit ? `
               <div class="field span-2">
@@ -140,12 +169,32 @@
       `,
       onMount: () => {
         const typeEl = document.getElementById('rec-type');
+        const catWrap = document.getElementById('rec-category-wrap');
         const catEl = document.getElementById('rec-category');
+        const debtWrap = document.getElementById('rec-debt-wrap');
+        const debtEl = document.getElementById('rec-debt-id');
 
         typeEl.addEventListener('change', () => {
           const nextType = typeEl.value;
-          const fallbackCat = nextType === 'income' ? 'cat_salary' : 'cat_utilities';
-          catEl.innerHTML = buildCatOptions(nextType, fallbackCat);
+          const isLoan = nextType === 'lend' || nextType === 'borrow';
+          catWrap.classList.toggle('hidden', isLoan);
+          debtWrap.classList.toggle('hidden', !isLoan);
+          if (isLoan) {
+            debtEl.innerHTML = buildDebtOptions(nextType, '');
+          } else {
+            const fallbackCat = nextType === 'income' ? 'cat_salary' : 'cat_utilities';
+            catEl.innerHTML = buildCatOptions(nextType, fallbackCat);
+          }
+        });
+
+        debtEl.addEventListener('change', () => {
+          const titleInp = document.getElementById('rec-title');
+          if (!titleInp.value.trim() && debtEl.value) {
+            const d = (data.debts || []).find((x) => x.id === debtEl.value);
+            if (d) {
+              titleInp.value = (typeEl.value === 'borrow' ? 'Collect from ' : 'Repay ') + d.person;
+            }
+          }
         });
 
         document.getElementById('rec-cancel').addEventListener('click', App.ui.closeModal);
@@ -155,6 +204,7 @@
           const amount = round2(Number(document.getElementById('rec-amount').value) || 0);
           const nextDueDate = document.getElementById('rec-next-date').value;
           const endDate = document.getElementById('rec-end-date').value;
+          const totalInst = Math.max(0, Math.floor(Number(document.getElementById('rec-installments').value) || 0));
 
           if (!title) {
             App.ui.toast('Enter a rule title.');
@@ -174,13 +224,17 @@
           }
 
           const pausedEl = document.getElementById('rec-paused');
+          const nextType = typeEl.value;
+          const isLoan = nextType === 'lend' || nextType === 'borrow';
           const payload = {
             id: isEdit ? rule.id : undefined,
             title,
-            type: typeEl.value,
+            type: nextType,
             amount,
-            categoryId: catEl.value,
+            categoryId: isLoan ? '' : catEl.value,
             accountId: document.getElementById('rec-account').value,
+            debtId: isLoan ? debtEl.value : '',
+            totalInstallments: totalInst,
             frequency: document.getElementById('rec-freq').value,
             nextDueDate,
             endDate,
@@ -219,14 +273,19 @@
 
     let monthlyExpense = 0;
     let monthlyIncome = 0;
+    let monthlyLoanRepay = 0;
     let activeCount = 0;
+
+    const debtMap = {};
+    (data.debts || []).forEach((d) => { debtMap[d.id] = d; });
 
     rules.forEach((r) => {
       if (!App.calc.isRuleActive(r)) return;
       activeCount++;
       const eq = toMonthlyEquivalent(r.amount, r.frequency);
       if (r.type === 'income') monthlyIncome = round2(monthlyIncome + eq);
-      else monthlyExpense = round2(monthlyExpense + eq);
+      else if (r.type === 'lend') monthlyLoanRepay = round2(monthlyLoanRepay + eq);
+      else if (r.type === 'expense') monthlyExpense = round2(monthlyExpense + eq);
     });
 
     const dueRules = rules.filter((r) => App.calc.isRuleDue(r, today));
@@ -235,9 +294,9 @@
       <div class="stack-md">
         <div class="grid-3">
           <div class="kpi-card">
-            <span class="kpi-label">Monthly Projected Expense</span>
+            <span class="kpi-label">Monthly Bills &amp; EMIs</span>
             <span class="kpi-value expense num">${escHtml(formatMoney(monthlyExpense, s))}</span>
-            <span class="kpi-meta num">${activeCount} active ${activeCount === 1 ? 'rule' : 'rules'}</span>
+            <span class="kpi-meta num">${activeCount} active · ${monthlyLoanRepay > 0 ? 'Loan payback ' + escHtml(formatMoney(monthlyLoanRepay, s)) + '/mo' : 'Expense rules'}</span>
           </div>
           <div class="kpi-card">
             <span class="kpi-label">Monthly Projected Income</span>
@@ -254,34 +313,44 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Due / Overdue Bills</h2>
+              <h2 class="card-title">Due / Overdue Bills &amp; Loan Repayments</h2>
               <div class="card-subtitle">Adjust the actual amount if needed before marking paid, or skip this cycle</div>
             </div>
             <span class="tag ${dueRules.length > 0 ? 'tag-warning' : 'tag-ok'} num">${dueRules.length} due</span>
           </div>
 
           ${dueRules.length === 0 ? `
-            <div class="empty-state">No bills or recurring entries due today. Upcoming schedules are listed below.</div>
+            <div class="empty-state">No bills or loan repayments due today. Upcoming schedules are listed below.</div>
           ` : `
             <div>
               ${dueRules.map((r) => {
                 const cat = catMap[r.categoryId];
                 const acc = accMap[r.accountId];
+                const linkedDebt = r.debtId ? debtMap[r.debtId] : null;
                 const isOverdue = r.nextDueDate < today;
-                const isIncome = r.type === 'income';
+                const typeTag = r.type === 'income'
+                  ? '<span class="tag tag-income">Income</span>'
+                  : r.type === 'lend'
+                    ? '<span class="tag tag-warning">Loan Payback</span>'
+                    : r.type === 'borrow'
+                      ? '<span class="tag tag-ok">Loan Collect</span>'
+                      : '<span class="tag tag-expense">Expense</span>';
+                const detailLabel = linkedDebt
+                  ? 'IOU: ' + linkedDebt.person
+                  : (cat ? cat.name : (r.type === 'lend' || r.type === 'borrow' ? 'Loan Schedule' : 'Uncategorized'));
                 return `
                   <div class="due-bill-row" data-due-id="${escHtml(r.id)}">
                     <div class="stack-sm">
                       <div class="row wrap gap-1">
                         <span class="bold">${escHtml(r.title)}</span>
-                        <span class="tag ${isIncome ? 'tag-income' : 'tag-expense'}">${isIncome ? 'Income' : 'Expense'}</span>
+                        ${typeTag}
                         <span class="tag ${isOverdue ? 'tag-expense' : 'tag-warning'}">${isOverdue ? 'Overdue' : 'Due Today'}</span>
                       </div>
                       <div class="xs muted">
                         Due <span class="num">${escHtml(formatDate(r.nextDueDate))}</span>
                         · ${escHtml(FREQ_LABELS[r.frequency] || r.frequency)}
                         · ${escHtml(acc ? acc.name : 'Unknown Account')}
-                        · ${escHtml(cat ? cat.name : 'Uncategorized')}
+                        · ${escHtml(detailLabel)}
                       </div>
                     </div>
                     <div class="row wrap gap-1">
@@ -299,16 +368,16 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">All Recurring Rules</h2>
-              <div class="card-subtitle">Manage subscriptions, rent, utilities, and scheduled income</div>
+              <h2 class="card-title">All Recurring &amp; Loan Schedules</h2>
+              <div class="card-subtitle">Manage subscriptions, rent, utilities, loan repayments, and scheduled income</div>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-rec-add">+ Add Recurring Rule</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-rec-add">+ Add Recurring / Loan</button>
           </div>
 
           ${rules.length === 0 ? `
             <div class="empty-state">
-              <div class="mb-2">No recurring bills or income rules set up yet.</div>
-              <button type="button" class="btn btn-primary btn-sm" id="btn-rec-empty-add">+ Add Recurring Rule</button>
+              <div class="mb-2">No recurring bills, loan repayments, or income rules set up yet.</div>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-rec-empty-add">+ Add Recurring / Loan</button>
             </div>
           ` : `
             <div class="table-wrap">
@@ -321,7 +390,7 @@
                     <th>Frequency</th>
                     <th>Next Due</th>
                     <th>Mode</th>
-                    <th>Account &amp; Category</th>
+                    <th>Account &amp; Details</th>
                     <th class="right">Actions</th>
                   </tr>
                 </thead>
@@ -329,20 +398,33 @@
                   ${rules.map((r) => {
                     const cat = catMap[r.categoryId];
                     const acc = accMap[r.accountId];
-                    const isIncome = r.type === 'income';
-                    const isDue = !r.paused && r.nextDueDate && r.nextDueDate <= today;
+                    const linkedDebt = r.debtId ? debtMap[r.debtId] : null;
+                    const isIncome = r.type === 'income' || r.type === 'borrow';
+                    const isDue = App.calc.isRuleDue(r, today);
+                    const typeBadge = r.type === 'income'
+                      ? '<span class="tag tag-income">Income</span>'
+                      : r.type === 'lend'
+                        ? '<span class="tag tag-warning">Loan Payback</span>'
+                        : r.type === 'borrow'
+                          ? '<span class="tag tag-ok">Loan Collect</span>'
+                          : '<span class="tag tag-expense">Expense</span>';
+                    const instMeta = r.totalInstallments > 0
+                      ? `<span class="tag num">${Number(r.completedCount) || 0}/${r.totalInstallments} paid</span>`
+                      : (Number(r.completedCount) > 0 ? `<span class="xs muted num">${r.completedCount} paid</span>` : '');
+                    const subDetail = linkedDebt
+                      ? 'Linked IOU: ' + linkedDebt.person + (linkedDebt.settled ? ' (Settled)' : '')
+                      : (cat ? cat.name : (r.type === 'lend' || r.type === 'borrow' ? 'Loan / EMI' : 'Uncategorized'));
                     return `
                       <tr>
                         <td>
                           <div class="row wrap gap-1">
                             <span class="bold ${r.paused ? 'muted' : ''}">${escHtml(r.title)}</span>
+                            ${instMeta}
                             ${r.paused ? '<span class="tag">Paused</span>' : ''}
                           </div>
                           ${r.notes ? `<div class="xs muted">${escHtml(r.notes)}</div>` : ''}
                         </td>
-                        <td>
-                          <span class="tag ${isIncome ? 'tag-income' : 'tag-expense'}">${isIncome ? 'Income' : 'Expense'}</span>
-                        </td>
+                        <td>${typeBadge}</td>
                         <td class="right num bold ${isIncome ? 'income-text' : 'expense-text'}">${escHtml(formatMoney(r.amount, s))}</td>
                         <td>${escHtml(FREQ_LABELS[r.frequency] || r.frequency)}</td>
                         <td class="num">
@@ -354,7 +436,7 @@
                         </td>
                         <td>
                           <div class="small">${escHtml(acc ? acc.name : 'Unknown')}</div>
-                          <div class="xs muted">${escHtml(cat ? cat.name : 'Uncategorized')}</div>
+                          <div class="xs muted">${escHtml(subDetail)}</div>
                         </td>
                         <td class="right">
                           <button type="button" class="btn btn-xs" data-rec-act="toggle" data-rec-id="${escHtml(r.id)}">${r.paused ? 'Resume' : 'Pause'}</button>
@@ -433,5 +515,5 @@
   }
 
   App.views = App.views || {};
-  App.views.recurring = { render };
+  App.views.recurring = { render, openRecurringModal };
 })(window);

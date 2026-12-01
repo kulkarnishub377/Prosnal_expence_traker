@@ -389,6 +389,7 @@
               <div class="row wrap gap-1">
                 <button type="button" class="btn btn-primary" id="btn-export-json">Export Full JSON Vault</button>
                 <button type="button" class="btn" id="btn-export-csv">Export Ledger CSV</button>
+                <button type="button" class="btn" id="btn-export-a4">Print / Export A4 PDF Report</button>
               </div>
               <div class="xs muted">JSON Vault saves every transaction, account, budget, recurring rule, goal, IOU, and receipt photo.</div>
             </div>
@@ -611,7 +612,7 @@
               <summary class="guide-summary">6. Recurring Bills, Savings Goals &amp; Borrow / Give (IOUs)</summary>
               <div class="guide-body">
                 <ul class="guide-list">
-                  <li><strong>Recurring</strong>: Choose <em>Manual Confirm</em> for variable bills (like electricity, where you verify the exact amount before clicking Mark Paid) or <em>Auto-post</em> for fixed subscriptions/salary.</li>
+                  <li><strong>Recurring &amp; Loan Repayments</strong>: Choose <em>Manual Confirm</em> for variable bills, <em>Auto-post</em> for fixed rent/salary/EMIs, or <strong>Loan Repay (Pay Back / Collect Back)</strong> linked to a Borrow / Give IOU with optional total installments (auto-stops when paid off).</li>
                   <li><strong>Goals</strong>: Track target amounts, monthly required savings, and optional linked account transfers.</li>
                   <li><strong>Borrow / Give (IOUs)</strong>: Use the <strong>Borrow / Give</strong> tab in Add Entry (or the Borrow &amp; Give page) when lending money to someone or borrowing money. It updates your account balance without inflating expenses/income and tracks partial repayments.</li>
                 </ul>
@@ -623,7 +624,7 @@
               <div class="guide-body">
                 <ul class="guide-list">
                   <li><strong>Reports</strong>: Inspect 6/12-month cashflow bars, daily cumulative spend vs budget pace, top payees, and click any category or tag to drill down into Transactions.</li>
-                  <li><strong>Save PDF</strong>: Click <strong>Print / Save PDF</strong> in Reports for a clean bank-statement layout.</li>
+                  <li><strong>A4 PDF &amp; HTML Reports</strong>: Click <strong>Print / Export A4 PDF</strong> in Reports or above to select sections (Summary, Accounts, Budgets, IOUs/Goals, Recurring, Full Transaction Register), preview A4 layout, download A4 HTML, or save as A4 PDF.</li>
                   <li><strong>CSV Importer</strong>: Map Date, Amount, Payee, Type, and Category columns from bank or Excel CSV files.</li>
                   <li><strong>Shortcuts</strong>: <span class="kbd">N</span> New Entry · <span class="kbd">/</span> Search Ledger · <span class="kbd">Esc</span> Close Dialog · Eye icon hides balances (<span class="mono">••••</span>).</li>
                 </ul>
@@ -691,6 +692,10 @@
     document.getElementById('btn-export-csv').addEventListener('click', () => {
       App.backup.exportTransactionsCSV(App.state.getData().transactions, App.state.getData(), 'all-transactions');
       App.ui.toast('CSV exported.');
+    });
+
+    document.getElementById('btn-export-a4').addEventListener('click', () => {
+      App.backup.openA4ReportModal('all_time', todayISO().slice(0, 7));
     });
 
     document.getElementById('input-restore-json').addEventListener('change', (e) => {

@@ -27,9 +27,10 @@ Double-click `index.html` directly — all scripts use classic ordered loading (
 - **Local Server**: `python tools/serve.py` -> opens on `http://127.0.0.1:8080/index.html`
 - **Single-File Portable Offline Bundle**: `python tools/build_portable.py` -> builds `dist/personal-ledger-portable.html` which you can copy directly to any phone or USB drive.
 
-### 4. Feature Presentation & User Guide
+### 4. Feature Presentation, User Guide & Architecture Docs
 - **In-App Guide**: Open **Backup & Settings -> User Guide & Feature Reference** inside the app, or open [guide.html](./guide.html) (works offline too).
 - **Markdown Manual**: Read [USER_GUIDE.md](./USER_GUIDE.md) for the complete feature showcase and step-by-step instructions.
+- **LLM & Knowledge Graph Docs**: See [llms.txt](./llms.txt), [llms-full.txt](./llms-full.txt), [KNOWLEDGE_GRAPH.md](./KNOWLEDGE_GRAPH.md), and [knowledge-graph.json](./knowledge-graph.json).
 
 ### 5. Browser Self-Test Suite
-Open `tests/self-test.html` in any browser to run automated checks on expression parsing, balance math, split budgets, recurring catch-up, CSV round-trip, and IndexedDB/crypto helpers.
+Open `tests/self-test.html` in any browser to run automated checks on expression parsing, balance math, split budgets, recurring catch-up, CSV round-trip, A4 statement generation, and IndexedDB/crypto helpers.

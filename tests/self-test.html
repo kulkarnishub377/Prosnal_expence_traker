@@ -177,6 +177,23 @@
           return 'SHA-256 (' + h1.slice(0, 10) + '...) & IndexedDB diagnostics OK';
         });
 
+        await test('A4 report builder generates sanitized multi-section A4 HTML statement', () => {
+          const sample = App.seed.createSampleLedger();
+          sample.transactions[0].merchant = '<script>xss</script>';
+          const spec = backup.resolveReportPeriod('all_time');
+          const html = backup.buildA4ReportHtml(sample, spec, {
+            summary: true, accounts: true, categories: true,
+            payeesAndTags: true, iousAndGoals: true, recurring: true, transactions: true
+          }, 'date_asc');
+          assert(html.includes('a4-report') && html.includes('Executive Financial Summary'), 'Summary section included');
+          assert(html.includes('Itemized Transaction Register'), 'Register included');
+          assert(!html.includes('<script>xss</script>'), 'Merchant XSS payload escaped');
+          const fullDoc = backup.buildStandaloneA4Html(html, 'Statement');
+          assert(fullDoc.includes('@page { size: A4 portrait; margin: 12mm; }'), 'A4 page rule present');
+          assert(calc.isRuleActive({ nextDueDate: '2026-12-01', paused: false, type: 'lend' }), 'Loan repay recurring rule active');
+          return 'A4 multi-section HTML statement & escaping verified';
+        });
+
         const passed = results.filter((r) => r.pass).length;
         const summary = document.getElementById('test-summary');
         summary.className = 'banner mb-2 ' + (passed === results.length ? 'banner-ok' : 'banner-danger');

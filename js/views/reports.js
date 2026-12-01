@@ -331,7 +331,7 @@
           <span class="xs muted num">${escHtml(formatDate(spec.dateFrom))} – ${escHtml(formatDate(spec.dateTo))}</span>
           <div class="flex-1"></div>
           <button type="button" class="btn btn-sm" id="rep-export-csv">Export CSV</button>
-          <button type="button" class="btn btn-primary btn-sm" id="rep-print">Print / Save PDF</button>
+          <button type="button" class="btn btn-primary btn-sm" id="rep-print">Print / Export A4 PDF</button>
         </div>
 
         <div class="kpi-strip">
@@ -540,7 +540,7 @@
     });
 
     document.getElementById('rep-print').addEventListener('click', () => {
-      global.print();
+      App.backup.openA4ReportModal(selectedPreset, customYm);
     });
 
     document.getElementById('rep-export-csv').addEventListener('click', () => {

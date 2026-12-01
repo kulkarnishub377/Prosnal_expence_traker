@@ -96,7 +96,7 @@
             <div class="row wrap gap-1">
               <span class="bold small">${escHtml(rule.title)}</span>
               ${dueTag}
-              ${rule.type === 'income' ? '<span class="tag tag-income">Income</span>' : ''}
+              ${rule.type === 'income' ? '<span class="tag tag-income">Income</span>' : (rule.type === 'lend' ? '<span class="tag tag-warning">Loan Payback</span>' : (rule.type === 'borrow' ? '<span class="tag tag-ok">Loan Collect</span>' : ''))}
             </div>
             <div class="xs secondary">${metaBits}</div>
           </div>
@@ -435,8 +435,8 @@
               </div>
               <div class="xs ${dateCls}">${escHtml(dueLabel)}${acc ? ' · ' + escHtml(acc.name) : ''}</div>
             </div>
-            <div class="small bold num ${r.type === 'income' ? 'income-text' : 'expense-text'}">
-              ${r.type === 'income' ? '+' : '-'}${escHtml(formatMoney(r.amount, s))}
+            <div class="small bold num ${(r.type === 'income' || r.type === 'borrow') ? 'income-text' : 'expense-text'}">
+              ${(r.type === 'income' || r.type === 'borrow') ? '+' : '-'}${escHtml(formatMoney(r.amount, s))}
             </div>
           </div>
         `;

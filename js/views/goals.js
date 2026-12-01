@@ -561,6 +561,7 @@
 
                 <div class="account-card-actions">
                   ${!d.settled && remaining > 0 ? `<button type="button" class="btn btn-primary btn-sm" data-debt-act="pay" data-debt-id="${escHtml(d.id)}">Record Payment</button>` : ''}
+                  ${!d.settled && remaining > 0 ? `<button type="button" class="btn btn-sm" data-debt-act="schedule" data-debt-id="${escHtml(d.id)}">Schedule Repay</button>` : ''}
                   <button type="button" class="btn btn-sm" data-debt-act="edit" data-debt-id="${escHtml(d.id)}">Edit</button>
                   <button type="button" class="btn btn-sm btn-danger-outline" data-debt-act="delete" data-debt-id="${escHtml(d.id)}">Delete</button>
                 </div>
@@ -662,6 +663,16 @@
 
           if (act === 'pay') {
             openDebtPaymentModal(debt);
+          } else if (act === 'schedule') {
+            const rem = Math.max(0, round2((Number(debt.amount) || 0) - (Number(debt.paidAmount) || 0)));
+            const isBorrowed = debt.direction === 'borrowed';
+            App.views.recurring.openRecurringModal({
+              title: (isBorrowed ? 'Repay ' : 'Collect from ') + debt.person,
+              type: isBorrowed ? 'lend' : 'borrow',
+              amount: rem,
+              debtId: debt.id,
+              notes: debt.note || ''
+            });
           } else if (act === 'edit') {
             openDebtModal(debt);
           } else if (act === 'delete') {

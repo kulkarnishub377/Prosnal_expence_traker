@@ -1,0 +1,39 @@
+# Personal Ledger — Offline Expense Tracker
+
+> Pure HTML, CSS, and JavaScript personal expense tracker and cashflow ledger (`window.LedgerApp`). Zero external runtime dependencies, build-free execution via `file://` or HTTP/HTTPS, GitHub Pages ready, and installable offline Progressive Web App (PWA) with multi-layer local device persistence and A4 PDF/HTML statement reporting.
+
+## Architecture Overview
+- **Runtime**: Vanilla ES6+ loaded via classic ordered `<script defer src="./js/...">` tags under global `window.LedgerApp` (`utils`, `calc`, `storage`, `backup`, `charts`, `seed`, `state`, `views`, `ui`) so opening `index.html` over `file://`, `localhost`, or GitHub Pages subpaths works without CORS or bundler steps.
+- **Persistence Stack**: IndexedDB (`ExpenseLedgerDB`: stores `ledger`, `receipts`, `meta`) + `navigator.storage.persist()` durability lock + `localStorage` mirror (`sk_personal_ledger_mirror_v1`) + OPFS autosave (`ledger-autosave.json`) + 30-day soft-delete Trash + File System Access API linked disk sync + JSON Vault & CSV export/import.
+- **UI Design Rules**: Warm paper/stone palette (`#F3F3F0` / `#FFFFFF`) and forest-green accent (`#14533B`), optional dark mode (`#121312`), tabular figures (`tnum`), compact padding (`<= 16px`), crisp `2px–6px` radii (no pill shapes), zero purple/blue colors, and centralized styling inside `css/`.
+- **Reporting & Exports**: Dedicated A4 portrait print statement generator (`@page { size: A4 portrait; margin: 12mm; }`) with selectable sections, live preview, standalone A4 HTML download, UTF-8 BOM CSV export, and full JSON Vault export.
+
+## Core Files
+- [index.html](./index.html): Responsive app shell (desktop sidebar, mobile bottom nav, Transaction modal with `Expense | Income | Transfer | Borrow / Give`, generic modal, PIN lock overlay, `#print-sheet-root`).
+- [guide.html](./guide.html): Standalone printable offline feature presentation & user guide.
+- [manifest.webmanifest](./manifest.webmanifest) & [sw.js](./sw.js): PWA manifest and cache-first offline Service Worker (`personal-ledger-v1.0.3`).
+- [css/tokens.css](./css/tokens.css), [css/layout.css](./css/layout.css), [css/components.css](./css/components.css): Theme variables, responsive grid/nav, `@media print` A4 rules, and utility/component classes.
+- [js/namespace.js](./js/namespace.js): Currency/date/HTML-escaping/image-compression/data-URI-safety helpers and default categories/accounts.
+- [js/calc.js](./js/calc.js): Recursive-descent arithmetic expression parser, account balance engine (`income`, `expense`, `transfer`, `lend`, `borrow`), split breakdown, filtering, budget status/rollover/pace, recurring date advancement, and report series calculations.
+- [js/storage.js](./js/storage.js): IndexedDB wrapper, recovery mirror, OPFS snapshot I/O, persistent storage diagnostics, and SHA-256 PIN hashing with pure-JS fallback.
+- [js/backup.js](./js/backup.js): JSON Vault builder/validator/merger, CSV exporter/parser, File System Access sync, and A4 PDF/HTML statement builder & modal.
+- [js/charts.js](./js/charts.js): DPI-scaled HTML5 Canvas charts (`drawCashflowBars`, `drawDailySpendChart`) and category bar list renderer.
+- [js/seed.js](./js/seed.js) & [js/state.js](./js/state.js): Empty & 45-day sample datasets, reactive store, schema normalization, soft-delete Trash, and CRUD/reconcile/IOU/recurring actions.
+- [js/app.js](./js/app.js): Router, chrome updates, shared transaction row renderer, Quick Add/Edit modal controller, PIN keypad, PWA install prompt, and keyboard shortcuts (`N`, `/`, `Esc`).
+
+## Views (`js/views/`)
+- [overview.js](./js/views/overview.js): First-run quick setup, due bill confirmations, backup reminders, KPI cards, recent transactions, cashflow chart, budget watch, accounts summary, Borrow & Give summary, upcoming 7-day bills.
+- [ledger.js](./js/views/ledger.js): Search & multi-filter ledger, filtered metrics strip, bulk edit/tag/trash, daily grouped rows.
+- [budgets.js](./js/views/budgets.js): Overall & per-category monthly limits, rollover, daily safe pace, unbudgeted spending drill-down.
+- [accounts.js](./js/views/accounts.js): Cash/bank/UPI/credit card cards, utilization meters, balance reconciliation, archiving.
+- [recurring.js](./js/views/recurring.js): Due bills confirmation, recurring rules & loan repayment/EMI schedules (`expense`, `income`, `lend`, `borrow`) with optional linked Borrow/Give IOU & total installment counter.
+- [goals.js](./js/views/goals.js): Dual-tab Savings Goals & Borrowed/Lent (IOUs) tracker with partial repayments.
+- [reports.js](./js/views/reports.js): Period analytics, charts, category/merchant/tag breakdowns, A4 PDF report modal trigger.
+- [settings.js](./js/views/settings.js): Storage durability diagnostics, JSON/CSV import & column mapper, A4 export, PIN lock, categories manager, Trash bin, and collapsible User Guide.
+
+## Documentation, Tests & Tooling
+- [USER_GUIDE.md](./USER_GUIDE.md) & [README.md](./README.md): Complete end-user manual and GitHub Pages setup guide.
+- [KNOWLEDGE_GRAPH.md](./KNOWLEDGE_GRAPH.md) & [knowledge-graph.json](./knowledge-graph.json): Project architecture diagram, entity graph, and machine-readable dependency graph.
+- [llms-full.txt](./llms-full.txt): Detailed LLM technical reference covering schemas, API contracts, and module details.
+- [tests/self-test.html](./tests/self-test.html): Browser-runnable automated test suite.
+- [tools/serve.py](./tools/serve.py), [tools/build_portable.py](./tools/build_portable.py), [tools/generate_icons.py](./tools/generate_icons.py): Zero-dependency Python local server, single-file HTML bundler, and PNG icon synthesizer.
