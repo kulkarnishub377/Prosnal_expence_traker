@@ -440,8 +440,9 @@
             <div class="field">
               <label class="field-label" for="pref-theme">Appearance</label>
               <select class="select" id="pref-theme">
-                <option value="light" ${s.theme === 'light' ? 'selected' : ''}>Light Paper (Default)</option>
-                <option value="dark" ${s.theme === 'dark' ? 'selected' : ''}>Dark Ledger</option>
+                <option value="system" ${s.theme === 'system' ? 'selected' : ''}>Match my device</option>
+                <option value="light" ${s.theme === 'light' ? 'selected' : ''}>Light</option>
+                <option value="dark" ${s.theme === 'dark' ? 'selected' : ''}>Dark</option>
               </select>
             </div>
             <div class="field">

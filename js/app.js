@@ -869,16 +869,20 @@
       const cur = Boolean(App.state.getData().settings.hideBalances);
       App.state.updateSettings({ hideBalances: !cur });
     };
-    document.getElementById('btn-privacy-side').addEventListener('click', togglePrivacy);
-    document.getElementById('btn-privacy-top').addEventListener('click', togglePrivacy);
+    ['btn-privacy-side', 'btn-privacy-top'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', togglePrivacy);
+    });
 
-    // Theme toggle
+    // Theme toggle — flips whatever is on screen now (also leaves "system" mode)
     const toggleTheme = () => {
-      const cur = App.state.getData().settings.theme;
-      App.state.updateSettings({ theme: cur === 'dark' ? 'light' : 'dark' });
+      const shown = document.documentElement.getAttribute('data-theme');
+      App.state.updateSettings({ theme: shown === 'dark' ? 'light' : 'dark' });
     };
-    document.getElementById('btn-theme-toggle').addEventListener('click', toggleTheme);
-    document.getElementById('btn-theme-top').addEventListener('click', toggleTheme);
+    ['btn-theme-toggle', 'btn-theme-top'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', toggleTheme);
+    });
 
     // Quick backup
     document.getElementById('btn-quick-backup').addEventListener('click', async () => {

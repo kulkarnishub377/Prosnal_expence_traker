@@ -17,16 +17,14 @@
   function renderMonthToolbar() {
     const curYm = todayISO().slice(0, 7);
     return `
-      <div class="toolbar row-between">
-        <div class="row gap-1">
-          <button type="button" class="btn btn-sm" id="bud-prev-month" aria-label="Previous Month">‹ Prev</button>
-          <strong class="small" id="bud-month-label">${escHtml(formatMonthLabel(selectedMonth))}</strong>
-          <button type="button" class="btn btn-sm" id="bud-next-month" aria-label="Next Month">Next ›</button>
-          ${selectedMonth !== curYm ? '<button type="button" class="btn btn-ghost btn-sm" id="bud-cur-month">This Month</button>' : ''}
+      <div class="page-toolbar">
+        <div class="month-stepper" role="group" aria-label="Month">
+          <button type="button" class="month-stepper-btn" id="bud-prev-month" aria-label="Previous month">‹</button>
+          <span class="month-stepper-label" id="bud-month-label">${escHtml(formatMonthLabel(selectedMonth))}</span>
+          <button type="button" class="month-stepper-btn" id="bud-next-month" aria-label="Next month">›</button>
         </div>
-        <div class="row gap-1">
-          <button type="button" class="btn btn-primary btn-sm" id="bud-open-add-cat">+ Set Category Budget</button>
-        </div>
+        ${selectedMonth !== curYm ? '<button type="button" class="btn btn-ghost btn-sm" id="bud-cur-month">Back to this month</button>' : ''}
+        <button type="button" class="btn btn-primary btn-sm page-toolbar-main" id="bud-open-add-cat">+ Budget for a category</button>
       </div>
     `;
   }
@@ -43,13 +41,10 @@
 
     let statsHtml = '';
     if (hasLimit) {
-      const paceText = budgetStatus.daysRemaining > 0
-        ? `${formatMoney(ov.dailyPace, s)}/day (${budgetStatus.daysRemaining}d left)`
-        : 'Month ended';
       const rolloverTag = ov.rolloverAdd > 0
         ? `<span class="tag tag-ok num">+${escHtml(formatMoney(ov.rolloverAdd, s))} rollover</span>`
         : ov.rollover
-          ? '<span class="tag">Rollover On</span>'
+          ? '<span class="tag">Rollover on</span>'
           : '';
 
       statsHtml = `
@@ -57,7 +52,7 @@
           <div class="row-between wrap">
             <div class="row gap-2 wrap">
               <span class="small bold num">${escHtml(formatMoney(ov.spent, s))} spent</span>
-              <span class="small secondary num">of ${escHtml(formatMoney(ov.effectiveLimit, s))} limit</span>
+              <span class="small secondary num">of ${escHtml(formatMoney(ov.effectiveLimit, s))}</span>
               ${rolloverTag}
             </div>
             <span class="tag ${tagCls} num">${ov.pct}%</span>
@@ -67,23 +62,15 @@
             <div class="progress-fill ${fillCls}" style="width:${Math.min(100, ov.pct)}%"></div>
           </div>
 
-          <div class="grid-4">
-            <div class="kpi-card">
-              <div class="kpi-label">Spent</div>
-              <div class="kpi-value expense num">${escHtml(formatMoney(ov.spent, s))}</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Effective Limit</div>
-              <div class="kpi-value num">${escHtml(formatMoney(ov.effectiveLimit, s))}</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">${ov.remaining < 0 ? 'Over By' : 'Remaining'}</div>
+          <div class="budget-figures">
+            <div class="budget-figure">
+              <div class="kpi-label">${ov.remaining < 0 ? 'Over by' : 'Left to spend'}</div>
               <div class="kpi-value num ${ov.remaining < 0 ? 'expense' : 'income'}">${escHtml(formatMoney(Math.abs(ov.remaining), s))}</div>
             </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Daily Safe Pace</div>
+            <div class="budget-figure">
+              <div class="kpi-label">Safe to spend per day</div>
               <div class="kpi-value num ${ov.remaining <= 0 ? 'expense' : ''}">${budgetStatus.daysRemaining > 0 ? escHtml(formatMoney(ov.dailyPace, s)) : '—'}</div>
-              <div class="kpi-meta">${escHtml(paceText)}</div>
+              <div class="kpi-meta">${budgetStatus.daysRemaining > 0 ? budgetStatus.daysRemaining + ' days left' : 'Month ended'}</div>
             </div>
           </div>
         </div>
@@ -91,7 +78,7 @@
     } else {
       statsHtml = `
         <div class="small secondary">
-          Set an overall monthly spending cap to track your total expenses and daily safe-to-spend pace.
+          Set one limit for the whole month. You will see how much is left and what you can safely spend each day.
         </div>
       `;
     }
@@ -101,21 +88,21 @@
         ${hasLimit ? '<hr class="section-divider">' : ''}
         <div class="form-grid">
           <div class="field">
-            <label class="field-label" for="bud-overall-limit">Monthly Total Limit</label>
+            <label class="field-label" for="bud-overall-limit">Monthly limit</label>
             <input type="number" inputmode="decimal" step="0.01" min="0" class="input num" id="bud-overall-limit" placeholder="e.g. 35000" value="${ov.baseLimit > 0 ? escHtml(ov.baseLimit) : ''}" required>
           </div>
           <div class="field">
-            <label class="field-label" for="bud-overall-rollover">Rollover Option</label>
+            <label class="field-label" for="bud-overall-rollover">Unused budget</label>
             <label class="row gap-2 small">
               <input type="checkbox" class="checkbox-input" id="bud-overall-rollover" ${ov.rollover ? 'checked' : ''}>
-              <span>Carry unused previous-month budget forward</span>
+              <span>Carry what is left into next month</span>
             </label>
           </div>
         </div>
         <div class="row wrap gap-2">
-          <button type="submit" class="btn btn-primary btn-sm">Save Overall Budget</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save limit</button>
           ${hasLimit ? '<button type="button" class="btn btn-sm" id="bud-overall-cancel">Cancel</button>' : ''}
-          ${hasLimit ? '<button type="button" class="btn btn-sm btn-danger-outline" id="bud-overall-clear">Clear Limit</button>' : ''}
+          ${hasLimit ? '<button type="button" class="btn btn-sm btn-danger-outline" id="bud-overall-clear">Remove limit</button>' : ''}
         </div>
       </form>
     ` : '';
@@ -124,52 +111,14 @@
       <section class="card stack-sm">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Overall Monthly Budget</h2>
-            <div class="card-subtitle">${escHtml(formatMonthLabel(selectedMonth))} · <span class="${remCls} num">${hasLimit ? (ov.remaining >= 0 ? escHtml(formatMoney(ov.remaining, s)) + ' left' : 'Over by ' + escHtml(formatMoney(Math.abs(ov.remaining), s))) : 'Not set'}</span></div>
+            <h2 class="card-title">Monthly budget</h2>
+            <div class="card-subtitle">${escHtml(formatMonthLabel(selectedMonth))} · <span class="${remCls} num">${hasLimit ? (ov.remaining >= 0 ? escHtml(formatMoney(ov.remaining, s)) + ' left' : 'Over by ' + escHtml(formatMoney(Math.abs(ov.remaining), s))) : 'No limit set'}</span></div>
           </div>
-          ${hasLimit && !editingOverall ? '<button type="button" class="btn btn-sm" id="bud-overall-edit">Edit Limit</button>' : ''}
+          ${hasLimit && !editingOverall ? '<button type="button" class="btn btn-sm" id="bud-overall-edit">Change limit</button>' : ''}
         </div>
         ${statsHtml}
         ${formHtml}
       </section>
-    `;
-  }
-
-  function renderCategoryInlineForm(data) {
-    const expenseCats = (data.categories || []).filter((c) => !c.archived && c.type === 'expense');
-    if (expenseCats.length === 0) return '';
-
-    const catOptions = expenseCats.map((c) => (
-      `<option value="${escHtml(c.id)}">${escHtml(c.name)}</option>`
-    )).join('');
-
-    return `
-      <form id="bud-cat-inline-form" class="card card-tight stack-sm">
-        <div class="row-between wrap">
-          <strong class="small">Set / Update Category Budget</strong>
-          <span class="xs muted">Set limit to 0 or click Remove to clear</span>
-        </div>
-        <div class="setup-grid">
-          <div class="field">
-            <label class="field-label" for="bud-cat-select">Expense Category</label>
-            <select class="select" id="bud-cat-select">${catOptions}</select>
-          </div>
-          <div class="field">
-            <label class="field-label" for="bud-cat-limit">Monthly Limit</label>
-            <input type="number" inputmode="decimal" step="0.01" min="0" class="input num" id="bud-cat-limit" placeholder="e.g. 5000" required>
-          </div>
-          <div class="field">
-            <label class="field-label" for="bud-cat-rollover">Rollover Unused</label>
-            <div class="row-between gap-2">
-              <label class="row gap-1 small">
-                <input type="checkbox" class="checkbox-input" id="bud-cat-rollover">
-                <span>Enable</span>
-              </label>
-              <button type="submit" class="btn btn-primary btn-sm">Save Limit</button>
-            </div>
-          </div>
-        </div>
-      </form>
     `;
   }
 
@@ -183,7 +132,7 @@
     if (items.length === 0) {
       listHtml = `
         <div class="empty-state">
-          No category budgets set yet. Use the form above or click "+ Set Category Budget" to add limits for groceries, dining, fuel, and more.
+          No category limits yet. Use "+ Budget for a category" to cap groceries, dining, fuel and more.
         </div>
       `;
     } else {
@@ -195,8 +144,8 @@
             const tagCls = item.status === 'over' ? 'tag-expense' : item.status === 'warn' ? 'tag-warning' : 'tag-ok';
             const rolloverBadge = item.rollover
               ? (item.rolloverAdd > 0
-                  ? `<span class="tag tag-ok num">+Rollover (${escHtml(formatMoney(item.rolloverAdd, s))})</span>`
-                  : '<span class="tag">+Rollover</span>')
+                  ? `<span class="tag tag-ok num">+${escHtml(formatMoney(item.rolloverAdd, s))} carried</span>`
+                  : '<span class="tag">Rollover</span>')
               : '';
             const remText = item.remaining >= 0
               ? `${formatMoney(item.remaining, s)} left`
@@ -207,27 +156,24 @@
               : '';
 
             return `
-              <div class="cat-bar-row bud-cat-row" data-cat-id="${escHtml(item.categoryId)}" title="Click to inspect ${escHtml(cat.name)} transactions">
-                <div class="row-between wrap gap-2 mb-1">
-                  <div class="row wrap gap-1">
+              <div class="cat-bar-row bud-cat-row" data-cat-id="${escHtml(item.categoryId)}" title="Show ${escHtml(cat.name)} entries">
+                <div class="bud-row-top">
+                  <span class="row gap-1 bud-row-name">
                     <span class="color-swatch" style="background:${escHtml(cat.color)}"></span>
                     <span class="small bold">${escHtml(cat.name)}</span>
                     ${rolloverBadge}
-                    <span class="tag ${tagCls} num">${item.pct}%</span>
-                  </div>
-                  <div class="row wrap gap-1">
-                    <span class="small bold num">${escHtml(formatMoney(item.spent, s))}</span>
-                    <span class="small muted num">/ ${escHtml(formatMoney(item.effectiveLimit, s))}</span>
-                    <button type="button" class="btn btn-xs bud-edit-cat" data-cat-id="${escHtml(item.categoryId)}">Edit</button>
-                    <button type="button" class="btn btn-xs btn-danger-outline bud-rm-cat" data-cat-id="${escHtml(item.categoryId)}">Remove</button>
-                  </div>
+                  </span>
+                  <span class="small num bud-row-amt"><strong>${escHtml(formatMoney(item.spent, s))}</strong><span class="muted"> / ${escHtml(formatMoney(item.effectiveLimit, s))}</span></span>
                 </div>
                 <div class="progress-track">
                   <div class="progress-fill ${fillCls}" style="width:${Math.min(100, item.pct)}%"></div>
                 </div>
-                <div class="row-between xs mt-1">
-                  <span class="muted">Click row to view ledger</span>
-                  <span class="${remCls} num">${escHtml(remText + pacePart)}</span>
+                <div class="bud-row-foot">
+                  <span class="xs ${remCls} num">${escHtml(remText + pacePart)} <span class="tag ${tagCls} num">${item.pct}%</span></span>
+                  <span class="row gap-1">
+                    <button type="button" class="btn btn-xs bud-edit-cat" data-cat-id="${escHtml(item.categoryId)}">Edit</button>
+                    <button type="button" class="btn btn-xs btn-danger-outline bud-rm-cat" data-cat-id="${escHtml(item.categoryId)}">Remove</button>
+                  </span>
                 </div>
               </div>
             `;
@@ -240,15 +186,14 @@
       <section class="card stack-sm">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Category Budgets</h2>
+            <h2 class="card-title">By category</h2>
             <div class="card-subtitle">
               ${items.length > 0
                 ? `<span class="num">${items.length}</span> active · <span class="num">${escHtml(formatMoney(totalBudgetedSpent, s))}</span> spent of <span class="num">${escHtml(formatMoney(totalAllocated, s))}</span>`
-                : 'Track spending caps per expense category'}
+                : 'Spending caps for individual categories'}
             </div>
           </div>
         </div>
-        ${renderCategoryInlineForm(data)}
         ${listHtml}
       </section>
     `;
@@ -269,7 +214,7 @@
 
     let bodyHtml = '';
     if (unbudgeted.length === 0) {
-      bodyHtml = '<div class="empty-state">No unbudgeted spending recorded for ' + escHtml(formatMonthLabel(selectedMonth)) + '.</div>';
+      bodyHtml = '<div class="empty-state">Everything you spent on in ' + escHtml(formatMonthLabel(selectedMonth)) + ' has a limit.</div>';
     } else {
       bodyHtml = `
         <div>
@@ -281,7 +226,7 @@
               </div>
               <div class="row gap-2">
                 <span class="small bold expense-text num">${escHtml(formatMoney(u.spent, s))}</span>
-                <button type="button" class="btn btn-sm bud-quick-set" data-cat-id="${escHtml(u.category.id)}" data-spent="${escHtml(u.spent)}">Set Budget</button>
+                <button type="button" class="btn btn-sm bud-quick-set" data-cat-id="${escHtml(u.category.id)}" data-spent="${escHtml(u.spent)}">Set limit</button>
               </div>
             </div>
           `).join('')}
@@ -293,8 +238,8 @@
       <section class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Unbudgeted Spending</h2>
-            <div class="card-subtitle">Expense categories in ${escHtml(formatMonthLabel(selectedMonth))} without a monthly cap</div>
+            <h2 class="card-title">Spending without a limit</h2>
+            <div class="card-subtitle">Categories you spent on in ${escHtml(formatMonthLabel(selectedMonth))} with no cap</div>
           </div>
           <span class="tag num">${unbudgeted.length}</span>
         </div>
@@ -454,36 +399,6 @@
         editingOverall = false;
         await App.state.saveOverallBudget(lim, roll);
         App.ui.toast(lim > 0 ? 'Overall monthly budget saved.' : 'Overall monthly budget cleared.');
-      });
-    }
-
-    // Inline Category Budget form sync + submit
-    const inlineCatForm = document.getElementById('bud-cat-inline-form');
-    if (inlineCatForm) {
-      const selEl = document.getElementById('bud-cat-select');
-      const limEl = document.getElementById('bud-cat-limit');
-      const rollEl = document.getElementById('bud-cat-rollover');
-
-      const syncInlineDefaults = () => {
-        const cfg = data.budgets && data.budgets.categories ? data.budgets.categories[selEl.value] : null;
-        limEl.value = cfg && cfg.limit > 0 ? String(cfg.limit) : '';
-        rollEl.checked = Boolean(cfg && cfg.rollover);
-      };
-      syncInlineDefaults();
-      selEl.addEventListener('change', syncInlineDefaults);
-
-      inlineCatForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const catId = selEl.value;
-        const lim = Number(limEl.value);
-        if (!Number.isFinite(lim) || lim < 0) {
-          App.ui.toast('Enter a valid non-negative limit.');
-          limEl.focus();
-          return;
-        }
-        await App.state.saveCategoryBudget(catId, lim, rollEl.checked);
-        const cName = catMap[catId] ? catMap[catId].name : 'Category';
-        App.ui.toast(lim > 0 ? `Saved budget for ${cName}.` : `Removed budget for ${cName}.`);
       });
     }
 

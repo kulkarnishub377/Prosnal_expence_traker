@@ -40,10 +40,10 @@
       <section class="card stack-sm" aria-label="First-run setup">
         <div class="row-between wrap">
           <div>
-            <h2 class="card-title">Quick Setup</h2>
-            <div class="card-subtitle">Set your currency and optional starting balances, or explore with sample data.</div>
+            <h2 class="card-title">Set up your ledger</h2>
+            <div class="card-subtitle">Pick your currency and add what you have in cash and in the bank today. You can change these later.</div>
           </div>
-          <button type="button" class="btn btn-ghost btn-sm" id="ov-setup-dismiss">Dismiss</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="ov-setup-dismiss">Skip for now</button>
         </div>
 
         <form id="ov-setup-form" class="stack-sm">
@@ -53,18 +53,18 @@
               <select class="select" id="ov-setup-currency">${currencyOptions}</select>
             </div>
             <div class="field">
-              <label class="field-label" for="ov-setup-cash">Cash Opening Balance</label>
+              <label class="field-label" for="ov-setup-cash">Cash in hand</label>
               <input type="number" inputmode="decimal" step="0.01" class="input num" id="ov-setup-cash" placeholder="0.00" value="${cashAcc && cashAcc.openingBalance ? escHtml(cashAcc.openingBalance) : ''}">
             </div>
             <div class="field">
-              <label class="field-label" for="ov-setup-bank">Primary Bank Balance</label>
+              <label class="field-label" for="ov-setup-bank">Bank balance</label>
               <input type="number" inputmode="decimal" step="0.01" class="input num" id="ov-setup-bank" placeholder="0.00" value="${bankAcc && bankAcc.openingBalance ? escHtml(bankAcc.openingBalance) : ''}">
             </div>
           </div>
 
           <div class="row wrap gap-2">
-            <button type="submit" class="btn btn-primary btn-sm">Save Setup</button>
-            <button type="button" class="btn btn-sm" id="ov-load-sample">Load 45-day Sample Data</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save and start</button>
+            <button type="button" class="btn btn-sm" id="ov-load-sample">Try with sample data</button>
           </div>
         </form>
       </section>
@@ -83,8 +83,8 @@
       const cat = catMap[rule.categoryId];
       const isOverdue = rule.nextDueDate < today;
       const dueTag = isOverdue
-        ? `<span class="tag tag-expense">Overdue · ${escHtml(formatDate(rule.nextDueDate))}</span>`
-        : `<span class="tag tag-warning">Due Today</span>`;
+        ? `<span class="tag tag-expense">Overdue since ${escHtml(formatDate(rule.nextDueDate))}</span>`
+        : `<span class="tag tag-warning">Due today</span>`;
       const metaBits = [
         cat ? escHtml(cat.name) : '',
         acc ? escHtml(acc.name) : ''
@@ -96,13 +96,13 @@
             <div class="row wrap gap-1">
               <span class="bold small">${escHtml(rule.title)}</span>
               ${dueTag}
-              ${rule.type === 'income' ? '<span class="tag tag-income">Income</span>' : (rule.type === 'lend' ? '<span class="tag tag-warning">Loan Payback</span>' : (rule.type === 'borrow' ? '<span class="tag tag-ok">Loan Collect</span>' : ''))}
+              ${rule.type === 'income' ? '<span class="tag tag-income">Income</span>' : (rule.type === 'lend' ? '<span class="tag tag-warning">Loan payback</span>' : (rule.type === 'borrow' ? '<span class="tag tag-ok">Loan to collect</span>' : ''))}
             </div>
             <div class="xs secondary">${metaBits}</div>
           </div>
           <div class="row wrap gap-1">
             <input type="number" inputmode="decimal" step="0.01" min="0.01" class="input input-sm due-amt-input num" id="due-amt-${escHtml(rule.id)}" value="${escHtml(rule.amount)}" aria-label="Amount for ${escHtml(rule.title)}">
-            <button type="button" class="btn btn-primary btn-sm ov-due-confirm" data-rule-id="${escHtml(rule.id)}">Confirm &amp; Pay</button>
+            <button type="button" class="btn btn-primary btn-sm ov-due-confirm" data-rule-id="${escHtml(rule.id)}">Mark as paid</button>
             <button type="button" class="btn btn-sm ov-due-skip" data-rule-id="${escHtml(rule.id)}">Skip</button>
           </div>
         </div>
@@ -110,13 +110,13 @@
     }).join('');
 
     return `
-      <section class="card card-tight banner-warn" aria-label="Due recurring bills">
+      <section class="card card-tight attention-card" aria-label="Bills waiting for you">
         <div class="row-between wrap mb-1">
           <div class="row gap-2">
-            <strong class="small">Due Bills Waiting Confirmation</strong>
+            <strong class="small">Bills waiting for you</strong>
             <span class="tag tag-warning num">${dueBills.length} due</span>
           </div>
-          <button type="button" class="btn btn-sm" id="ov-go-recurring">Manage Bills</button>
+          <button type="button" class="btn btn-sm" id="ov-go-recurring">Manage bills</button>
         </div>
         <div>${rowsHtml}</div>
       </section>
@@ -130,7 +130,7 @@
     const s = data.settings || {};
     const reminderDays = Number(s.backupReminderDays) > 0 ? Number(s.backupReminderDays) : 14;
     let needsBackup = false;
-    let statusText = 'No local JSON vault backup has been exported yet.';
+    let statusText = 'You have not saved a backup yet.';
 
     if (!s.lastBackupAt) {
       needsBackup = true;
@@ -142,7 +142,7 @@
         const daysSince = Math.floor((Date.now() - parsedMs) / (1000 * 60 * 60 * 24));
         if (daysSince >= reminderDays) {
           needsBackup = true;
-          statusText = 'Last JSON backup was ' + daysSince + ' days ago.';
+          statusText = 'Your last backup was ' + daysSince + ' days ago.';
         }
       }
     }
@@ -152,12 +152,12 @@
     return `
       <section class="banner" aria-label="Backup reminder">
         <div class="row wrap gap-2">
-          <span class="tag tag-warning">Backup Reminder</span>
-          <span class="small">${escHtml(statusText)} Export a copy to keep your records safe.</span>
+          <span class="tag tag-warning">Backup</span>
+          <span class="small">${escHtml(statusText)} Your data lives only on this device, so keep a copy somewhere safe.</span>
         </div>
         <div class="row gap-1">
-          <button type="button" class="btn btn-sm btn-primary" id="ov-export-backup">Export JSON Backup</button>
-          <button type="button" class="btn btn-sm" id="ov-go-settings">Settings</button>
+          <button type="button" class="btn btn-sm btn-primary" id="ov-export-backup">Download backup</button>
+          <button type="button" class="btn btn-sm" id="ov-go-settings">Backup options</button>
         </div>
       </section>
     `;
@@ -182,61 +182,92 @@
 
     const now = new Date();
     const dateLabel = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
-    const sub = creditDebt > 0
-      ? `${activeAccounts.length} accounts · card debt ${formatMoney(creditDebt, s)}`
-      : `Across ${activeAccounts.length} account${activeAccounts.length === 1 ? '' : 's'}`;
+    const accountsLine = `${activeAccounts.length} account${activeAccounts.length === 1 ? '' : 's'}`
+      + (creditDebt > 0 ? ` · ${formatMoney(creditDebt, s)} on cards` : '');
 
     const net = monthSum.net;
     const ov = budgetStatus.overall;
-    let paceHtml = '';
-    if (ov.effectiveLimit > 0) {
+    const totalDays = App.utils.daysInMonth(curYm);
+    const dayOfMonth = now.getDate();
+    const monthPct = Math.min(100, Math.round((dayOfMonth / totalDays) * 100));
+    const hasBudget = ov.effectiveLimit > 0;
+
+    // The meter: how much of the budget is used vs how much of the month has passed.
+    let meterHtml;
+    let statusLine;
+    if (hasBudget) {
       const over = ov.remaining < 0;
-      const paceText = over
-        ? `Over this month's budget by <strong class="num">${escHtml(formatMoney(Math.abs(ov.remaining), s))}</strong>`
-        : `<strong class="num">${escHtml(formatMoney(ov.remaining, s))}</strong> left to spend · about <strong class="num">${escHtml(formatMoney(ov.dailyPace, s))}</strong>/day`;
-      paceHtml = `
-        <div class="hero-pace">
-          <div class="hero-pace-row">
-            <span>${paceText}</span>
-            <span class="num">${budgetStatus.daysRemaining}d left</span>
+      const ahead = !over && ov.pct > monthPct + 8;
+      statusLine = over
+        ? `Over budget by <strong class="num">${escHtml(formatMoney(Math.abs(ov.remaining), s))}</strong>`
+        : `<strong class="num">${escHtml(formatMoney(ov.remaining, s))}</strong> left · about <strong class="num">${escHtml(formatMoney(ov.dailyPace, s))}</strong> a day`;
+      const paceTag = over
+        ? '<span class="hero-tag over">Over budget</span>'
+        : ahead
+          ? '<span class="hero-tag warn">Spending ahead of the month</span>'
+          : '<span class="hero-tag ok">On pace</span>';
+      meterHtml = `
+        <div class="hero-meter" role="img" aria-label="${ov.pct}% of budget used, ${monthPct}% of the month passed">
+          <div class="hero-meter-track">
+            <div class="hero-meter-fill ${over ? 'over' : ''}" style="width:${Math.min(100, ov.pct)}%"></div>
+            <div class="hero-meter-today ${monthPct < 8 ? 'edge-start' : monthPct > 92 ? 'edge-end' : ''}" style="left:${monthPct}%"><span>Today</span></div>
           </div>
-          <div class="progress-track"><div class="progress-fill ${over ? 'over' : ''}" style="width:${Math.min(100, ov.pct)}%"></div></div>
+        </div>
+        <div class="hero-meter-caption">
+          <span>${statusLine}</span>
+          ${paceTag}
         </div>`;
-    } else if (monthSum.income > 0) {
-      paceHtml = `<div class="hero-pace"><div class="hero-pace-row"><span>You kept <strong class="num">${Math.round((net / monthSum.income) * 100)}%</strong> of this month's income</span></div></div>`;
+    } else {
+      const keptPct = monthSum.income > 0 ? Math.round((net / monthSum.income) * 100) : null;
+      statusLine = keptPct !== null
+        ? `You kept <strong class="num">${keptPct}%</strong> of this month's income.`
+        : 'Set a monthly budget to see your spending pace here.';
+      meterHtml = `
+        <div class="hero-meter-caption">
+          <span>${statusLine}</span>
+          <button type="button" class="hero-link" id="ov-hero-set-budget">Set a budget</button>
+        </div>`;
     }
 
     const plusIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
 
     return `
-      <section class="hero" aria-label="Net worth and this month">
-        <div class="hero-top">
-          <div class="hero-greeting">${escHtml(greetingFor(now))} · ${escHtml(dateLabel)}</div>
+      <section class="hero" aria-label="This month at a glance">
+        <div class="hero-head">
+          <div class="hero-greeting">${escHtml(greetingFor(now))}, ${escHtml(dateLabel)}</div>
+          <div class="hero-networth">
+            <span class="hero-networth-label">Net worth</span>
+            <span class="hero-networth-value num">${escHtml(formatMoney(netWorth, s))}</span>
+            <span class="hero-networth-sub">${escHtml(accountsLine)}</span>
+          </div>
         </div>
-        <div class="hero-main">
-          <span class="hero-label">Net worth</span>
-          <span class="hero-balance num">${escHtml(formatMoney(netWorth, s))}</span>
-          <span class="hero-sub">${escHtml(sub)}</span>
+
+        <div class="hero-spent">
+          <p class="hero-label">Spent in ${escHtml(formatMonthLabel(curYm))}</p>
+          <p class="hero-balance num">${escHtml(formatMoney(monthSum.expense, s))}${hasBudget ? `<span class="hero-of num"> of ${escHtml(formatMoney(ov.effectiveLimit, s))}</span>` : ''}</p>
         </div>
+
+        ${meterHtml}
+
         <div class="hero-stats">
           <div class="hero-stat">
             <div class="hero-stat-label">Income</div>
             <div class="hero-stat-value num pos">${escHtml(formatMoney(monthSum.income, s))}</div>
           </div>
           <div class="hero-stat">
-            <div class="hero-stat-label">Spent</div>
-            <div class="hero-stat-value num">${escHtml(formatMoney(monthSum.expense, s))}</div>
-          </div>
-          <div class="hero-stat">
             <div class="hero-stat-label">Left over</div>
             <div class="hero-stat-value num ${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : '−'}${escHtml(formatMoney(Math.abs(net), s))}</div>
           </div>
+          <div class="hero-stat">
+            <div class="hero-stat-label">Daily average</div>
+            <div class="hero-stat-value num">${escHtml(formatMoney(round2(monthSum.expense / Math.max(1, dayOfMonth)), s))}</div>
+          </div>
         </div>
-        ${paceHtml}
+
         <div class="hero-actions">
-          <button type="button" class="btn btn-coin" id="ov-hero-expense">${plusIcon}Add expense</button>
-          <button type="button" class="btn" id="ov-hero-income">Add income</button>
-          <button type="button" class="btn" id="ov-hero-transfer">Transfer</button>
+          <button type="button" class="btn btn-gold" id="ov-hero-expense">${plusIcon}Add expense</button>
+          <button type="button" class="btn btn-on-dark" id="ov-hero-income">Add income</button>
+          <button type="button" class="btn btn-on-dark" id="ov-hero-transfer">Transfer</button>
         </div>
       </section>
     `;
@@ -290,7 +321,7 @@
             <h2 class="card-title">Where it went</h2>
             <div class="card-subtitle">${escHtml(formatMonthLabel(curYm))} spending by category</div>
           </div>
-          <button type="button" class="btn btn-sm" id="ov-go-reports">Reports</button>
+          <button type="button" class="btn btn-ghost btn-sm see-all" id="ov-go-reports">Full report</button>
         </div>
         ${bodyHtml}
       </section>`;
@@ -389,9 +420,9 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">Recent activity</h2>
-            <div class="card-subtitle">Your latest 8 entries. Tap one to edit.</div>
+            <div class="card-subtitle">Tap an entry to edit it</div>
           </div>
-          <button type="button" class="btn btn-sm" id="ov-view-all-tx">View All</button>
+          <button type="button" class="btn btn-ghost btn-sm see-all" id="ov-view-all-tx">See all</button>
         </div>
         ${bodyHtml}
       </section>
@@ -402,7 +433,10 @@
     return `
       <section class="card">
         <div class="card-header">
-          <h2 class="card-title">Income vs spending</h2>
+          <div>
+            <h2 class="card-title">Income vs spending</h2>
+            <div class="card-subtitle">Last 6 months</div>
+          </div>
           <div class="row gap-2 xs secondary">
             <span class="row gap-1"><span class="color-swatch swatch-income"></span>Income</span>
             <span class="row gap-1"><span class="color-swatch swatch-expense"></span>Expense</span>
@@ -424,8 +458,8 @@
     if (!hasOverall && topItems.length === 0) {
       contentHtml = `
         <div class="empty-state">
-          <div class="mb-2">No budgets configured yet for ${escHtml(formatMonthLabel(curYm))}.</div>
-          <button type="button" class="btn btn-sm" id="ov-empty-budget">Set Monthly Budget</button>
+          <div class="mb-2">No budget set for ${escHtml(formatMonthLabel(curYm))}. A limit shows you when spending runs ahead.</div>
+          <button type="button" class="btn btn-primary btn-sm" id="ov-empty-budget">Set a budget</button>
         </div>
       `;
     } else {
@@ -437,7 +471,7 @@
         blocks.push(`
           <div class="stack-sm">
             <div class="row-between small">
-              <span class="bold">Overall Monthly Limit</span>
+              <span class="bold">Whole month</span>
               <span class="row gap-1">
                 <span class="num">${escHtml(formatMoney(ov.spent, s))} / ${escHtml(formatMoney(ov.effectiveLimit, s))}</span>
                 <span class="tag ${tagCls} num">${ov.pct}%</span>
@@ -487,7 +521,7 @@
       <section class="card">
         <div class="card-header">
           <h2 class="card-title">Budgets</h2>
-          <button type="button" class="btn btn-sm" id="ov-go-budgets">Budgets</button>
+          <button type="button" class="btn btn-ghost btn-sm see-all" id="ov-go-budgets">Manage</button>
         </div>
         ${contentHtml}
       </section>
@@ -501,7 +535,7 @@
 
     let bodyHtml = '';
     if (activeAccounts.length === 0) {
-      bodyHtml = '<div class="empty-state">No active accounts found.</div>';
+      bodyHtml = '<div class="empty-state">Add an account to track where your money sits.</div>';
     } else {
       bodyHtml = `<div class="stack-sm">${activeAccounts.map((acc) => {
         const isCredit = acc.type === 'credit';
@@ -536,7 +570,7 @@
       <section class="card">
         <div class="card-header">
           <h2 class="card-title">Accounts</h2>
-          <button type="button" class="btn btn-sm" id="ov-go-accounts">Accounts</button>
+          <button type="button" class="btn btn-ghost btn-sm see-all" id="ov-go-accounts">Manage</button>
         </div>
         ${bodyHtml}
       </section>
@@ -548,11 +582,13 @@
     const cutoff = addDaysISO(today, 7);
     const upcoming = (data.recurring || [])
       .filter((r) => App.calc.isRuleActive(r) && r.nextDueDate <= cutoff)
+      // Manual bills already due are listed in "Bills waiting for you" with actions.
+      .filter((r) => r.autoPost || !App.calc.isRuleDue(r, today))
       .sort((a, b) => a.nextDueDate.localeCompare(b.nextDueDate));
 
     let bodyHtml = '';
     if (upcoming.length === 0) {
-      bodyHtml = '<div class="empty-state">No bills due in the next 7 days.</div>';
+      bodyHtml = '<div class="empty-state">Nothing due in the next 7 days.</div>';
     } else {
       bodyHtml = `<div>${upcoming.map((r) => {
         const acc = accMap[r.accountId];
@@ -567,7 +603,7 @@
             <div>
               <div class="row gap-1 wrap">
                 <span class="small bold">${escHtml(r.title)}</span>
-                ${r.autoPost ? '<span class="tag tag-ok">Auto</span>' : '<span class="tag">Manual</span>'}
+                ${r.autoPost ? '<span class="tag tag-ok">Auto-pay</span>' : '<span class="tag">You pay</span>'}
               </div>
               <div class="xs ${dateCls}">${escHtml(dueLabel)}${acc ? ' · ' + escHtml(acc.name) : ''}</div>
             </div>
@@ -582,8 +618,8 @@
     return `
       <section class="card">
         <div class="card-header">
-          <h2 class="card-title">Bills due this week</h2>
-          <button type="button" class="btn btn-sm" id="ov-go-recurring-card">Recurring</button>
+          <h2 class="card-title">Coming up this week</h2>
+          <button type="button" class="btn btn-ghost btn-sm see-all" id="ov-go-recurring-card">All bills</button>
         </div>
         ${bodyHtml}
       </section>
@@ -602,15 +638,15 @@
     });
 
     const rowsHtml = openDebts.length === 0
-      ? '<div class="empty-state">No open borrowed or lent balances.</div>'
+      ? '<div class="empty-state">Nobody owes you, and you owe nobody.</div>'
       : `
         <div class="stack-sm">
           <div class="row-between small">
-            <span class="secondary">Owed to you (Gave / Lent)</span>
+            <span class="secondary">Others owe you</span>
             <strong class="income-text num">${escHtml(formatMoney(lentRem, s))}</strong>
           </div>
           <div class="row-between small">
-            <span class="secondary">You owe (Borrowed)</span>
+            <span class="secondary">You owe others</span>
             <strong class="expense-text num">${escHtml(formatMoney(borrowedRem, s))}</strong>
           </div>
         </div>
@@ -621,8 +657,8 @@
         <div class="card-header">
           <h2 class="card-title">Borrowed &amp; lent</h2>
           <div class="row gap-1">
-            <button type="button" class="btn btn-sm" id="ov-quick-iou">+ Borrow / Give</button>
-            <button type="button" class="btn btn-sm" id="ov-go-ious">View</button>
+            <button type="button" class="btn btn-sm" id="ov-quick-iou">Record</button>
+            <button type="button" class="btn btn-ghost btn-sm see-all" id="ov-go-ious">See all</button>
           </div>
         </div>
         ${rowsHtml}
@@ -649,21 +685,21 @@
 
     const sections = [
       renderFirstRunSetup(data),
+      renderHero(data, computedAccounts, monthSum, budgetStatus, curYm),
       renderDueBillsBanner(data, today, accMap, catMap),
       renderBackupReminderBanner(data),
-      renderHero(data, computedAccounts, monthSum, budgetStatus, curYm),
       `<div class="grid-main-side">
         <div class="stack-md">
           ${renderRecentTransactionsCard(data)}
+          ${renderSpendingCard(data, curYm)}
           ${renderCashflowChartCard()}
         </div>
         <div class="stack-md">
-          ${renderSpendingCard(data, curYm)}
-          ${renderInsightsCard(data, curYm, today)}
           ${renderBudgetWatchCard(data, budgetStatus, catMap, curYm)}
+          ${renderUpcomingBillsCard(data, today, accMap)}
           ${renderAccountsSummaryCard(data, computedAccounts)}
           ${renderIousSummaryCard(data)}
-          ${renderUpcomingBillsCard(data, today, accMap)}
+          ${renderInsightsCard(data, curYm, today)}
         </div>
       </div>`
     ].filter(Boolean);
@@ -704,14 +740,14 @@
         const cashVal = document.getElementById('ov-setup-cash').value;
         const bankVal = document.getElementById('ov-setup-bank').value;
         await App.state.applyInitialSetup(cur, cashVal, bankVal);
-        App.ui.toast('Initial setup saved.');
+        App.ui.toast('Setup saved. Add your first expense with the + button.');
       });
     }
     const sampleBtn = document.getElementById('ov-load-sample');
     if (sampleBtn) {
       sampleBtn.addEventListener('click', async () => {
         await App.state.loadSampleData();
-        App.ui.toast('45-day sample ledger loaded.');
+        App.ui.toast('Sample data loaded.');
       });
     }
     const dismissBtn = document.getElementById('ov-setup-dismiss');
@@ -735,7 +771,7 @@
           return;
         }
         await App.state.confirmRecurringPayment(ruleId, amt, todayISO());
-        App.ui.toast('Recorded payment for ' + (rule ? rule.title : 'bill') + '.');
+        App.ui.toast((rule ? rule.title : 'Bill') + ' marked as paid.');
       });
     });
 
@@ -754,7 +790,7 @@
       backupBtn.addEventListener('click', async () => {
         await App.backup.exportVaultJSON(App.state.getData());
         await App.state.updateSettings({ lastBackupAt: todayISO() });
-        App.ui.toast('Full JSON backup exported.');
+        App.ui.toast('Backup downloaded.');
       });
     }
 
@@ -763,6 +799,7 @@
       'ov-view-all-tx': 'ledger',
       'ov-go-budgets': 'budgets',
       'ov-empty-budget': 'budgets',
+      'ov-hero-set-budget': 'budgets',
       'ov-go-accounts': 'accounts',
       'ov-go-recurring': 'recurring',
       'ov-go-recurring-card': 'recurring',

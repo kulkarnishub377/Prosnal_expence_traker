@@ -79,9 +79,36 @@
     return map;
   }
 
+  // Theme preference is 'light' | 'dark' | 'system'. The document only ever
+  // carries the resolved value so CSS needs a single [data-theme="dark"] rule.
+  let themeMedia = null;
+  const THEME_BAR_COLORS = { light: '#0E4D3A', dark: '#0A110E' };
+
+  function resolveTheme(pref) {
+    if (pref === 'system') {
+      return global.matchMedia && global.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    return pref === 'dark' ? 'dark' : 'light';
+  }
+
   function applyTheme() {
-    const theme = (ledger.settings && ledger.settings.theme) || 'light';
-    document.documentElement.setAttribute('data-theme', theme);
+    const pref = (ledger.settings && ledger.settings.theme) || 'light';
+    const resolved = resolveTheme(pref);
+    document.documentElement.setAttribute('data-theme', resolved);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', THEME_BAR_COLORS[resolved]);
+
+    if (!themeMedia && global.matchMedia) {
+      themeMedia = global.matchMedia('(prefers-color-scheme: dark)');
+      const onSystemChange = () => {
+        if (ledger.settings && ledger.settings.theme === 'system') {
+          applyTheme();
+          notify();
+        }
+      };
+      if (typeof themeMedia.addEventListener === 'function') themeMedia.addEventListener('change', onSystemChange);
+      else if (typeof themeMedia.addListener === 'function') themeMedia.addListener(onSystemChange);
+    }
   }
 
   function purgeExpiredTrash() {

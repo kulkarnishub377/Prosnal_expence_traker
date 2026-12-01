@@ -24,7 +24,9 @@
         if (raw) {
           var parsed = JSON.parse(raw);
           if (parsed && parsed.settings) {
-            if (parsed.settings.theme) document.documentElement.setAttribute('data-theme', parsed.settings.theme);
+            var t = parsed.settings.theme;
+            if (t === 'system') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            if (t) document.documentElement.setAttribute('data-theme', t);
             if (parsed.settings.pinEnabled) document.documentElement.classList.add('pin-prelock');
           }
         }
@@ -44,9 +46,6 @@
           <span>Ledger<small>Personal money, offline</small></span>
         </div>
         <div class="row gap-1">
-          <button type="button" class="btn btn-ghost btn-sm btn-icon" id="btn-privacy-side" title="Hide or show balances">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-          </button>
           <button type="button" class="btn btn-ghost btn-sm btn-icon sidebar-close-btn" id="btn-sidebar-close" title="Hide navigation" aria-label="Hide navigation">✕</button>
         </div>
       </div>

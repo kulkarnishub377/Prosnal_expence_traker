@@ -15,11 +15,25 @@
 
   function openDB() {
     if (dbPromise) return dbPromise;
-    dbPromise = new Promise((resolve) => {
+    dbPromise = new Promise((rawResolve) => {
       if (!global.indexedDB) {
-        resolve(null);
+        rawResolve(null);
         return;
       }
+      // Some browsers (private modes, locked profiles, headless) never answer
+      // the open request. Don't leave the app on a blank screen: after a short
+      // wait, continue without IndexedDB and rely on the localStorage mirror.
+      let settled = false;
+      const resolve = (value) => {
+        if (settled) return;
+        settled = true;
+        global.clearTimeout(openTimer);
+        rawResolve(value);
+      };
+      const openTimer = global.setTimeout(() => {
+        if (global.console) global.console.warn('[Ledger] IndexedDB did not respond; using local mirror storage.');
+        resolve(null);
+      }, 4000);
       try {
         const req = global.indexedDB.open(DB_NAME, DB_VERSION);
         req.onupgradeneeded = (e) => {
@@ -36,6 +50,7 @@
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => resolve(null);
+        req.onblocked = () => resolve(null);
       } catch (_) {
         resolve(null);
       }
@@ -173,13 +188,21 @@
 
   async function loadLedger() {
     const idbData = await idbGet(LEDGER_STORE, LEDGER_KEY);
+    const mirrorData = readMirror();
     if (idbData && typeof idbData === 'object') {
+      // If a previous session could only write the mirror (IndexedDB unavailable),
+      // the mirror is newer — prefer it so no entries are lost.
+      const idbAt = Date.parse(idbData.updatedAt || '') || 0;
+      const mirrorAt = mirrorData && typeof mirrorData === 'object' ? (Date.parse(mirrorData.updatedAt || '') || 0) : 0;
+      if (mirrorAt > idbAt) {
+        await idbPut(LEDGER_STORE, LEDGER_KEY, mirrorData);
+        return { data: mirrorData, source: 'Local Mirror (newer)' };
+      }
       // Refresh localStorage mirror silently if missing
-      if (!readMirror()) writeMirror(idbData);
+      if (!mirrorData) writeMirror(idbData);
       return { data: idbData, source: 'IndexedDB' };
     }
 
-    const mirrorData = readMirror();
     if (mirrorData && typeof mirrorData === 'object') {
       await idbPut(LEDGER_STORE, LEDGER_KEY, mirrorData);
       return { data: mirrorData, source: 'Local Mirror Recovery' };

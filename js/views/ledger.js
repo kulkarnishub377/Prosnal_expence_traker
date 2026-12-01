@@ -31,7 +31,8 @@
   }
 
   let filters = createDefaultFilters();
-  let showMoreFilters = false;
+  // Filter panel: open by default on wide screens, collapsed on phones.
+  let showMoreFilters = Boolean(global.matchMedia && global.matchMedia('(min-width: 900px)').matches);
   let bulkMode = false;
   const selectedIds = new Set();
 
@@ -83,6 +84,26 @@
     );
   }
 
+  function countPanelFilters() {
+    let n = 0;
+    if (filters.accountId !== 'all') n++;
+    if (filters.categoryId !== 'all') n++;
+    if (filters.tag !== 'all') n++;
+    if (filters.sort !== 'date_desc') n++;
+    if (filters.dateFrom || filters.dateTo) n++;
+    if (filters.minAmount !== '' || filters.maxAmount !== '') n++;
+    return n;
+  }
+
+  const TYPE_CHIPS = [
+    { value: 'all', label: 'All' },
+    { value: 'expense', label: 'Spent' },
+    { value: 'income', label: 'Received' },
+    { value: 'transfer', label: 'Transfers' },
+    { value: 'lend', label: 'Lent' },
+    { value: 'borrow', label: 'Borrowed' }
+  ];
+
   function getFilteredTransactions(data) {
     const catMap = App.state.getCategoryMap();
     const accMap = App.state.getAccountMap();
@@ -92,7 +113,7 @@
   function renderToolbar(data) {
     const monthChoices = buildMonthChoices(data.transactions);
     const monthOpts = [
-      `<option value="all" ${filters.month === 'all' ? 'selected' : ''}>All Time</option>`,
+      `<option value="all" ${filters.month === 'all' ? 'selected' : ''}>All time</option>`,
       ...monthChoices.map((ym) => (
         `<option value="${escHtml(ym)}" ${filters.month === ym ? 'selected' : ''}>${escHtml(formatMonthLabel(ym))}</option>`
       ))
@@ -100,7 +121,7 @@
 
     const accounts = data.accounts || [];
     const accOpts = [
-      '<option value="all">All Accounts</option>',
+      '<option value="all">All accounts</option>',
       ...accounts.map((a) => (
         `<option value="${escHtml(a.id)}" ${filters.accountId === a.id ? 'selected' : ''}>${escHtml(a.name)}${a.archived ? ' (Archived)' : ''}</option>`
       ))
@@ -113,77 +134,72 @@
       `<option value="${escHtml(c.id)}" ${filters.categoryId === c.id ? 'selected' : ''}>${escHtml(c.name)}${c.archived ? ' (Archived)' : ''}</option>`
     );
     const catOpts = [
-      '<option value="all">All Categories</option>',
+      '<option value="all">All categories</option>',
       expCats.length ? `<optgroup label="Expenses">${expCats.map(renderCatOpt).join('')}</optgroup>` : '',
       incCats.length ? `<optgroup label="Income">${incCats.map(renderCatOpt).join('')}</optgroup>` : ''
     ].join('');
 
     const tags = App.state.getDistinctTags();
     const tagOpts = [
-      '<option value="all">All Tags</option>',
+      '<option value="all">All tags</option>',
       ...tags.map((t) => `<option value="${escHtml(t)}" ${filters.tag === t ? 'selected' : ''}>#${escHtml(t)}</option>`)
     ].join('');
 
-    const moreActive = Boolean(
-      filters.dateFrom ||
-      filters.dateTo ||
-      filters.minAmount !== '' ||
-      filters.maxAmount !== ''
-    );
+    const panelCount = countPanelFilters();
+    const monthLabel = filters.month === 'all' ? 'All time' : formatMonthLabel(filters.month);
+    const filterIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>';
+    const searchIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
 
     return `
-      <div class="stack-sm">
-        <div class="toolbar">
-          <input type="search" class="input toolbar-search" id="ledger-search-input" placeholder="Search payee, note or tag" value="${escHtml(filters.search)}" aria-label="Search transactions">
-
-          <div class="row gap-1">
-            <button type="button" class="btn btn-sm btn-icon" id="ledger-prev-month" title="Previous Month" aria-label="Previous Month">‹</button>
-            <select class="select" id="ledger-month" aria-label="Filter by month">${monthOpts}</select>
-            <button type="button" class="btn btn-sm btn-icon" id="ledger-next-month" title="Next Month" aria-label="Next Month">›</button>
+      <div class="ledger-controls">
+        <div class="ledger-controls-top">
+          <label class="search-field">
+            ${searchIcon}
+            <input type="search" class="search-field-input" id="ledger-search-input" placeholder="Search payee, note or tag" value="${escHtml(filters.search)}" aria-label="Search transactions">
+          </label>
+          <div class="month-stepper" role="group" aria-label="Month">
+            <button type="button" class="month-stepper-btn" id="ledger-prev-month" aria-label="Previous month">‹</button>
+            <label class="month-stepper-label">
+              <span aria-hidden="true">${escHtml(monthLabel)}</span>
+              <select class="month-stepper-select" id="ledger-month" aria-label="Choose month">${monthOpts}</select>
+            </label>
+            <button type="button" class="month-stepper-btn" id="ledger-next-month" aria-label="Next month">›</button>
           </div>
-
-          <select class="select" id="ledger-type" aria-label="Filter by type">
-            <option value="all" ${filters.type === 'all' ? 'selected' : ''}>All Types</option>
-            <option value="expense" ${filters.type === 'expense' ? 'selected' : ''}>Expense</option>
-            <option value="income" ${filters.type === 'income' ? 'selected' : ''}>Income</option>
-            <option value="transfer" ${filters.type === 'transfer' ? 'selected' : ''}>Transfer</option>
-            <option value="lend" ${filters.type === 'lend' ? 'selected' : ''}>Gave / Lent</option>
-            <option value="borrow" ${filters.type === 'borrow' ? 'selected' : ''}>Borrowed</option>
-          </select>
-
-          <select class="select" id="ledger-account" aria-label="Filter by account">${accOpts}</select>
-          <select class="select" id="ledger-category" aria-label="Filter by category">${catOpts}</select>
-          <select class="select" id="ledger-tag" aria-label="Filter by tag">${tagOpts}</select>
-
-          <select class="select" id="ledger-sort" aria-label="Sort order">
-            <option value="date_desc" ${filters.sort === 'date_desc' ? 'selected' : ''}>Newest First</option>
-            <option value="date_asc" ${filters.sort === 'date_asc' ? 'selected' : ''}>Oldest First</option>
-            <option value="amount_desc" ${filters.sort === 'amount_desc' ? 'selected' : ''}>Highest Amount</option>
-            <option value="amount_asc" ${filters.sort === 'amount_asc' ? 'selected' : ''}>Lowest Amount</option>
-          </select>
-
-          <button type="button" class="btn btn-sm ${showMoreFilters || moreActive ? 'btn-neutral' : ''}" id="ledger-toggle-more">More Filters</button>
-          <button type="button" class="btn btn-sm ${bulkMode ? 'btn-neutral' : ''}" id="ledger-toggle-bulk">Bulk Select</button>
-          <button type="button" class="btn btn-sm" id="ledger-reset-filters">Reset</button>
-          <button type="button" class="btn btn-sm" id="ledger-export-csv">Export Filtered CSV</button>
         </div>
 
-        <div class="toolbar ${showMoreFilters ? '' : 'hidden'}" id="ledger-more-bar">
-          <div class="row gap-1">
-            <label class="xs bold secondary" for="ledger-date-from">From</label>
-            <input type="date" class="input" id="ledger-date-from" value="${escHtml(filters.dateFrom)}">
+        <div class="ledger-controls-row">
+          <div class="type-chips" role="radiogroup" aria-label="Type">
+            ${TYPE_CHIPS.map((c) => `<button type="button" role="radio" aria-checked="${filters.type === c.value}" class="type-chip ${filters.type === c.value ? 'active' : ''}" data-type="${c.value}">${escHtml(c.label)}</button>`).join('')}
           </div>
-          <div class="row gap-1">
-            <label class="xs bold secondary" for="ledger-date-to">To</label>
-            <input type="date" class="input" id="ledger-date-to" value="${escHtml(filters.dateTo)}">
+          <div class="ledger-controls-actions">
+            <button type="button" class="btn btn-sm ${showMoreFilters ? 'is-open' : ''}" id="ledger-toggle-more" aria-expanded="${showMoreFilters}" aria-controls="ledger-more-bar">
+              ${filterIcon}<span>Filters</span>${panelCount ? `<span class="count-badge num">${panelCount}</span>` : ''}
+            </button>
+            <button type="button" class="btn btn-sm ${bulkMode ? 'btn-neutral' : ''}" id="ledger-toggle-bulk" aria-pressed="${bulkMode}">${bulkMode ? 'Done' : 'Select'}</button>
           </div>
-          <div class="row gap-1">
-            <label class="xs bold secondary" for="ledger-min-amt">Min</label>
-            <input type="number" inputmode="decimal" step="0.01" class="input num" id="ledger-min-amt" placeholder="0" value="${escHtml(filters.minAmount)}">
+        </div>
+
+        <div class="filter-panel ${showMoreFilters ? '' : 'hidden'}" id="ledger-more-bar">
+          <div class="filter-grid">
+            <label class="field"><span class="field-label">Account</span><select class="select" id="ledger-account">${accOpts}</select></label>
+            <label class="field"><span class="field-label">Category</span><select class="select" id="ledger-category">${catOpts}</select></label>
+            <label class="field"><span class="field-label">Tag</span><select class="select" id="ledger-tag">${tagOpts}</select></label>
+            <label class="field"><span class="field-label">Sort by</span>
+              <select class="select" id="ledger-sort">
+                <option value="date_desc" ${filters.sort === 'date_desc' ? 'selected' : ''}>Newest first</option>
+                <option value="date_asc" ${filters.sort === 'date_asc' ? 'selected' : ''}>Oldest first</option>
+                <option value="amount_desc" ${filters.sort === 'amount_desc' ? 'selected' : ''}>Highest amount</option>
+                <option value="amount_asc" ${filters.sort === 'amount_asc' ? 'selected' : ''}>Lowest amount</option>
+              </select>
+            </label>
+            <label class="field"><span class="field-label">From date</span><input type="date" class="input" id="ledger-date-from" value="${escHtml(filters.dateFrom)}"></label>
+            <label class="field"><span class="field-label">To date</span><input type="date" class="input" id="ledger-date-to" value="${escHtml(filters.dateTo)}"></label>
+            <label class="field"><span class="field-label">Min amount</span><input type="number" inputmode="decimal" step="0.01" class="input num" id="ledger-min-amt" placeholder="0" value="${escHtml(filters.minAmount)}"></label>
+            <label class="field"><span class="field-label">Max amount</span><input type="number" inputmode="decimal" step="0.01" class="input num" id="ledger-max-amt" placeholder="Any" value="${escHtml(filters.maxAmount)}"></label>
           </div>
-          <div class="row gap-1">
-            <label class="xs bold secondary" for="ledger-max-amt">Max</label>
-            <input type="number" inputmode="decimal" step="0.01" class="input num" id="ledger-max-amt" placeholder="Any" value="${escHtml(filters.maxAmount)}">
+          <div class="filter-panel-foot">
+            <button type="button" class="btn btn-sm btn-ghost" id="ledger-reset-filters">Reset all filters</button>
+            <button type="button" class="btn btn-sm" id="ledger-export-csv">Export these to CSV</button>
           </div>
         </div>
       </div>
@@ -195,22 +211,26 @@
     const netCls = sum.net >= 0 ? 'income-text' : 'expense-text';
     const netSign = sum.net >= 0 ? '+' : '';
     const extraMeta = [
-      sum.transfer > 0 ? `<span class="xs muted num">Transfers: ${escHtml(formatMoney(sum.transfer, s))}</span>` : '',
-      sum.lend > 0 ? `<span class="xs warn-text num">Lent: ${escHtml(formatMoney(sum.lend, s))}</span>` : '',
-      sum.borrow > 0 ? `<span class="xs income-text num">Borrowed: ${escHtml(formatMoney(sum.borrow, s))}</span>` : ''
+      sum.transfer > 0 ? `<span class="xs muted num">Transfers ${escHtml(formatMoney(sum.transfer, s))}</span>` : '',
+      sum.lend > 0 ? `<span class="xs warn-text num">Lent ${escHtml(formatMoney(sum.lend, s))}</span>` : '',
+      sum.borrow > 0 ? `<span class="xs income-text num">Borrowed ${escHtml(formatMoney(sum.borrow, s))}</span>` : ''
     ].filter(Boolean).join('');
 
     return `
-      <div class="summary-strip">
-        <div class="summary-strip-metrics">
-          <span>Entries: <strong class="num">${sum.count}</strong></span>
-          <span>Income: <strong class="income-text num">${escHtml(formatMoney(sum.income, s))}</strong></span>
-          <span>Expense: <strong class="expense-text num">${escHtml(formatMoney(sum.expense, s))}</strong></span>
-          <span>Net: <strong class="num ${netCls}">${netSign}${escHtml(formatMoney(sum.net, s))}</strong></span>
+      <div class="ledger-summary">
+        <div class="ledger-summary-cell">
+          <span class="ledger-summary-label">Net · ${sum.count} ${sum.count === 1 ? 'entry' : 'entries'}</span>
+          <strong class="num ${netCls}">${netSign}${escHtml(formatMoney(sum.net, s))}</strong>
         </div>
-        <div class="row wrap gap-2">
-          ${extraMeta}
+        <div class="ledger-summary-cell">
+          <span class="ledger-summary-label">Received</span>
+          <strong class="income-text num">${escHtml(formatMoney(sum.income, s))}</strong>
         </div>
+        <div class="ledger-summary-cell">
+          <span class="ledger-summary-label">Spent</span>
+          <strong class="expense-text num">${escHtml(formatMoney(sum.expense, s))}</strong>
+        </div>
+        ${extraMeta ? `<div class="ledger-summary-extra">${extraMeta}</div>` : ''}
       </div>
     `;
   }
@@ -233,21 +253,21 @@
     ].join('');
 
     return `
-      <div class="card card-tight">
+      <div class="card card-tight bulk-bar">
         <div class="row-between wrap gap-2">
           <div class="row wrap gap-2">
             <span class="tag tag-ok num" id="bulk-selected-count">${selectedVisibleCount} selected</span>
-            <button type="button" class="btn btn-sm" id="bulk-select-all">Select All Visible</button>
+            <button type="button" class="btn btn-sm" id="bulk-select-all">Select all shown</button>
             <button type="button" class="btn btn-sm" id="bulk-clear-sel">Clear</button>
           </div>
           <div class="row wrap gap-1">
             <select class="select input-sm input-auto" id="bulk-category-select" aria-label="Bulk category">${catOpts}</select>
-            <button type="button" class="btn btn-sm" id="bulk-apply-cat">Change Category</button>
+            <button type="button" class="btn btn-sm" id="bulk-apply-cat">Set category</button>
 
             <input type="text" class="input input-sm input-auto" id="bulk-tag-input" placeholder="Tag name" aria-label="Tag to add">
-            <button type="button" class="btn btn-sm" id="bulk-apply-tag">Add Tag</button>
+            <button type="button" class="btn btn-sm" id="bulk-apply-tag">Add tag</button>
 
-            <button type="button" class="btn btn-sm btn-danger-outline" id="bulk-delete">Move to Trash</button>
+            <button type="button" class="btn btn-sm btn-danger-outline" id="bulk-delete">Move to trash</button>
           </div>
         </div>
       </div>
@@ -283,8 +303,8 @@
         return `
           <div class="card">
             <div class="empty-state">
-              <div class="mb-2">Your ledger has no transactions yet.</div>
-              <button type="button" class="btn btn-primary btn-sm" id="ledger-empty-add">Add Transaction</button>
+              <div class="mb-2">Nothing logged yet. Every expense you add shows up here, grouped by day.</div>
+              <button type="button" class="btn btn-primary btn-sm" id="ledger-empty-add">Add your first entry</button>
             </div>
           </div>
         `;
@@ -292,8 +312,8 @@
       return `
         <div class="card">
           <div class="empty-state">
-            <div class="mb-2">No transactions match the current filters.</div>
-            ${hasActiveNonDefaultFilters() ? '<button type="button" class="btn btn-sm" id="ledger-empty-reset">Reset Filters</button>' : ''}
+            <div class="mb-2">No entries match these filters.</div>
+            ${hasActiveNonDefaultFilters() ? '<button type="button" class="btn btn-sm" id="ledger-empty-reset">Clear filters</button>' : ''}
           </div>
         </div>
       `;
@@ -306,7 +326,7 @@
         selected: selectedIds.has(tx.id),
         showDate: true
       })).join('');
-      const sortLabel = filters.sort === 'amount_desc' ? 'Sorted by Highest Amount' : 'Sorted by Lowest Amount';
+      const sortLabel = filters.sort === 'amount_desc' ? 'Highest amount first' : 'Lowest amount first';
       return `
         <div class="ledger-day-group">
           <div class="ledger-day-header">
@@ -571,7 +591,7 @@
       monthSel.addEventListener('change', (e) => {
         filters.month = e.target.value;
         clearCustomDateRange();
-        renderResultsBody(container);
+        render(container);
       });
     }
 
@@ -604,11 +624,43 @@
         });
       }
     };
-    bindSelectFilter('ledger-type', 'type');
+    container.querySelectorAll('.type-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        filters.type = chip.getAttribute('data-type');
+        container.querySelectorAll('.type-chip').forEach((c) => {
+          const on = c === chip;
+          c.classList.toggle('active', on);
+          c.setAttribute('aria-checked', String(on));
+        });
+        renderResultsBody(container);
+      });
+    });
     bindSelectFilter('ledger-account', 'accountId');
     bindSelectFilter('ledger-category', 'categoryId');
     bindSelectFilter('ledger-tag', 'tag');
     bindSelectFilter('ledger-sort', 'sort');
+
+    // Keep the "Filters" badge in sync without re-rendering (keeps focus in the panel)
+    const updateFilterBadge = () => {
+      const btn = document.getElementById('ledger-toggle-more');
+      if (!btn) return;
+      const n = countPanelFilters();
+      let badge = btn.querySelector('.count-badge');
+      if (n && !badge) {
+        badge = document.createElement('span');
+        badge.className = 'count-badge num';
+        btn.appendChild(badge);
+      }
+      if (badge) {
+        if (n) badge.textContent = String(n);
+        else badge.remove();
+      }
+    };
+    const panel = document.getElementById('ledger-more-bar');
+    if (panel) {
+      panel.addEventListener('change', updateFilterBadge);
+      panel.addEventListener('input', updateFilterBadge);
+    }
 
     const moreBtn = document.getElementById('ledger-toggle-more');
     if (moreBtn) {
@@ -616,8 +668,8 @@
         showMoreFilters = !showMoreFilters;
         const bar = document.getElementById('ledger-more-bar');
         if (bar) bar.classList.toggle('hidden', !showMoreFilters);
-        const moreActive = Boolean(filters.dateFrom || filters.dateTo || filters.minAmount !== '' || filters.maxAmount !== '');
-        moreBtn.classList.toggle('btn-neutral', showMoreFilters || moreActive);
+        moreBtn.classList.toggle('is-open', showMoreFilters);
+        moreBtn.setAttribute('aria-expanded', String(showMoreFilters));
       });
     }
 
@@ -664,8 +716,7 @@
       bulkBtn.addEventListener('click', () => {
         bulkMode = !bulkMode;
         if (!bulkMode) selectedIds.clear();
-        bulkBtn.classList.toggle('btn-neutral', bulkMode);
-        renderResultsBody(container);
+        render(container);
       });
     }
 
@@ -684,11 +735,11 @@
         const currentData = App.state.getData();
         const currentFiltered = getFilteredTransactions(currentData);
         if (currentFiltered.length === 0) {
-          App.ui.toast('No filtered transactions to export.');
+          App.ui.toast('Nothing to export with these filters.');
           return;
         }
         App.backup.exportTransactionsCSV(currentFiltered, currentData, 'ledger-filtered');
-        App.ui.toast('Exported ' + currentFiltered.length + ' entries to CSV.');
+        App.ui.toast('Exported ' + currentFiltered.length + ' entries.');
       });
     }
   }
