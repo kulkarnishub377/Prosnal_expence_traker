@@ -2935,3 +2935,61 @@ svg[stroke="currentColor"] {
   30%, 50%, 70% { transform: translateX(-7px); }
   40%, 60% { transform: translateX(7px); }
 }
+
+/* ---------- Lock screen: one PIN indicator, phone-friendly ---------- */
+/* The four dots show progress. The real input stays focusable (keyboard,
+   password managers, screen readers) but is not drawn a second time. */
+.pin-native-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pin-box .pin-dots {
+  cursor: pointer;
+  padding: 4px 0;
+  margin: 12px 0 4px;
+}
+
+.pin-box .pin-dot {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 640px) {
+  /* Top-weighted, edge to edge: when the phone keyboard opens it takes the
+     bottom half of the screen, so the PIN dots and Unlock must sit above it. */
+  .pin-overlay {
+    align-items: flex-start;
+    padding: 0;
+  }
+  .pin-box {
+    max-width: none;
+    min-height: 100%;
+    margin: 0;
+    padding: max(40px, 9vh) 24px 24px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .pin-box .brand-logo {
+    width: 80px;
+    height: 80px;
+    border-radius: 22px;
+  }
+  .pin-box .btn-block {
+    height: 48px;
+    font-size: 16px;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+  .pin-foot {
+    margin-top: 18px;
+  }
+}

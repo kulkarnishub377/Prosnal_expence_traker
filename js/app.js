@@ -1058,6 +1058,11 @@
         attemptUnlock(pinInputEl.value, false);
       });
     }
+    // Tapping the dots focuses the (visually hidden) PIN field and opens the keypad
+    const pinDotsEl = document.getElementById('pin-dots');
+    if (pinDotsEl && pinInputEl) {
+      pinDotsEl.addEventListener('click', () => pinInputEl.focus());
+    }
     if (pinFormEl) {
       pinFormEl.addEventListener('submit', (e) => {
         e.preventDefault();

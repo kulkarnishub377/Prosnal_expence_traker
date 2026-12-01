@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """
+OBSOLETE: this draws the old "L" logo and would overwrite the current icons.
+Use tools/render_icons.py instead (it renders assets/icon.svg).
+
 Optional pure-Python PNG icon synthesizer (zero third-party libraries).
 Generates crisp flat icon-192.png and icon-512.png in assets/ matching assets/icon.svg
 if raster PNGs are desired for older iOS/Android webviews.

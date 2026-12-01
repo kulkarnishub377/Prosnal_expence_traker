@@ -16,7 +16,12 @@
   <rect x="244" y="150" width="124" height="14" rx="7" fill="#F2FAF5" opacity="0.38"/>
   <rect x="244" y="190" width="94" height="14" rx="7" fill="#F2FAF5" opacity="0.24"/>
   <!-- the coin resting on the baseline -->
-  <circle cx="316" cy="262" r="46" fill="url(#coin)"/>
-  <circle cx="316" cy="262" r="31" fill="none" stroke="#B06F00" stroke-opacity="0.45" stroke-width="5"/>
-  <path d="M303 248h26M303 262h26M311 248c14 0 14 14 0 14h-4l16 18" fill="none" stroke="#7A4A00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="316" cy="262" r="52" fill="url(#coin)"/>
+  <circle cx="316" cy="262" r="39" fill="none" stroke="#B06F00" stroke-opacity="0.4" stroke-width="5"/>
+  <!-- Indian rupee sign: two bars, a bowl, and a diagonal leg -->
+  <g fill="none" stroke="#6B3F00" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -2)">
+    <path d="M297 243H335"/>
+    <path d="M297 257H335"/>
+    <path d="M305 243H318a13 13 0 0 1 0 26H305l22 21"/>
+  </g>
 </svg>

@@ -356,10 +356,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
         Locked
       </p>
-      <p class="pin-prompt" id="pin-prompt-label">Enter your 4-digit PIN to open</p>
+      <p class="pin-prompt" id="pin-prompt-label">Enter your 4-digit PIN to open. Tap the dots if the keypad is not showing.</p>
       <form id="pin-unlock-form" class="stack-sm" novalidate>
         <div class="pin-dots" id="pin-dots"><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span></div>
-        <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" enterkeyhint="done" autocomplete="off" class="input pin-native-input num" id="pin-native-input" placeholder="••••" aria-label="Enter 4-digit PIN" required>
+        <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" enterkeyhint="done" autocomplete="off" class="pin-native-input" id="pin-native-input" aria-label="Enter 4-digit PIN" required>
         <div class="xs expense-text pin-err-slot" id="pin-error"></div>
         <button type="submit" class="btn btn-primary btn-block" id="pin-submit-btn">Unlock</button>
       </form>
