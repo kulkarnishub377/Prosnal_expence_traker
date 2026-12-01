@@ -307,7 +307,7 @@
         <div class="print-only-header">
           <div class="row-between">
             <div>
-              <div class="bold">Personal Ledger — Financial Report</div>
+              <div class="bold">Hishob — Financial Report</div>
               <div class="small">${escHtml(spec.label)} (${escHtml(formatDate(spec.dateFrom))} – ${escHtml(formatDate(spec.dateTo))})</div>
             </div>
             <div class="right small">

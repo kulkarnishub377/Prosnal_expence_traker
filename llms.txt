@@ -1,4 +1,4 @@
-# Personal Ledger — Offline Expense Tracker
+# Hishob — Offline Expense Tracker
 
 > Pure HTML, CSS, and JavaScript personal expense tracker and cashflow ledger (`window.LedgerApp`). Zero external runtime dependencies, build-free execution via `file://` or HTTP/HTTPS, GitHub Pages ready, and installable offline Progressive Web App (PWA) with multi-layer local device persistence and A4 PDF/HTML statement reporting.
 

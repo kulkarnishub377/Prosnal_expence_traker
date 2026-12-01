@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Local zero-dependency HTTP server for Personal Ledger (PWA & mobile testing).
+Local zero-dependency HTTP server for Hishob (PWA & mobile testing).
 Usage:
     python tools/serve.py
     python tools/serve.py --port 8080 --host 0.0.0.0
@@ -44,14 +44,14 @@ def get_lan_ip() -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Serve Personal Ledger locally")
+    parser = argparse.ArgumentParser(description="Serve Hishob locally")
     parser.add_argument("--host", default="127.0.0.1", help="Bind host (use 0.0.0.0 for LAN)")
     parser.add_argument("--port", type=int, default=8080, help="Port number (default: 8080)")
     args = parser.parse_args()
 
     socketserver.TCPServer.allow_reuse_address = True
     with socketserver.TCPServer((args.host, args.port), LedgerHandler) as httpd:
-        print(f"Serving Personal Ledger from: {ROOT_DIR}")
+        print(f"Serving Hishob from: {ROOT_DIR}")
         print(f"  Desktop URL:    http://127.0.0.1:{args.port}/index.html")
         print(f"  Self-Test URL:  http://127.0.0.1:{args.port}/tests/self-test.html")
         if args.host == "0.0.0.0":

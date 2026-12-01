@@ -687,7 +687,7 @@
       <div class="a4-report">
         <header class="a4-header">
           <div>
-            <h1 class="a4-title">Personal Ledger — Financial Statement</h1>
+            <h1 class="a4-title">Hishob — Financial Statement</h1>
             <div class="a4-subtitle">${escHtml(periodSpec.label)} · ${escHtml(periodRangeText)}</div>
           </div>
           <div class="a4-meta num">
@@ -697,7 +697,7 @@
         </header>
         ${blocks.join('')}
         <footer class="a4-footer">
-          <span>Personal Ledger (Offline On-Device Statement)</span>
+          <span>Hishob (Offline On-Device Statement)</span>
           <span class="num">Page Size: A4 Portrait · ${periodTx.length} register entries</span>
         </footer>
       </div>
@@ -920,7 +920,7 @@
 
         document.getElementById('a4-btn-html').addEventListener('click', () => {
           const { spec, html } = readSpecAndHtml();
-          const fullDoc = buildStandaloneA4Html(html, 'Personal Ledger Statement — ' + spec.label);
+          const fullDoc = buildStandaloneA4Html(html, 'Hishob Statement — ' + spec.label);
           downloadFile('ledger-a4-statement-' + spec.slug + '.html', fullDoc, 'text/html;charset=utf-8');
           App.ui.toast('Downloaded A4 statement HTML.');
         });

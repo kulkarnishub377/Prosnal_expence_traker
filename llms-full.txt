@@ -1,7 +1,7 @@
-# Personal Ledger — Full LLM Technical Context (`llms-full.txt`)
+# Hishob — Full LLM Technical Context (`llms-full.txt`)
 
 ## 1. Purpose & Execution Constraints
-Personal Ledger is a complete, zero-dependency, offline-first personal finance web application implemented in pure HTML, CSS, and JavaScript.
+Hishob is a complete, zero-dependency, offline-first personal finance web application implemented in pure HTML, CSS, and JavaScript.
 - **No build pipeline, no npm, no external CDNs**: Everything runs directly from the root directory (`index.html`), over HTTP (`python tools/serve.py`), or over HTTPS on GitHub Pages (`.nojekyll` included, all URLs relative `./`).
 - **Script loading strategy**: Classic `<script defer src="./js/...">` tags attach modules to `window.LedgerApp` in deterministic order so direct `file://` opening works without ES module CORS failures.
 - **Strict Visual Constraints**:

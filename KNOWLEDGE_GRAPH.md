@@ -1,4 +1,4 @@
-# Personal Ledger — Project Knowledge Graph
+# Hishob — Project Knowledge Graph
 
 Complete structural, data-model, and dependency map of every file, module, view, persistence layer, export format, test, and Python utility in the repository. A machine-readable JSON version lives in [knowledge-graph.json](./knowledge-graph.json).
 

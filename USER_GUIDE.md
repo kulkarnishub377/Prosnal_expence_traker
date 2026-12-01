@@ -1,6 +1,6 @@
-# Personal Ledger — Complete User Guide & Feature Presentation
+# Hishob — Complete User Guide & Feature Presentation
 
-**Personal Ledger** is an offline-first personal expense and cashflow tracker built in pure HTML, CSS, and JavaScript. Your financial data stays 100% on your own device with zero accounts, zero servers, and zero tracking.
+**Hishob** is an offline-first personal expense and cashflow tracker built in pure HTML, CSS, and JavaScript. Your financial data stays 100% on your own device with zero accounts, zero servers, and zero tracking.
 
 ---
 

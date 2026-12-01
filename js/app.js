@@ -689,6 +689,8 @@
     renderPinDots(0, 4);
     document.getElementById('pin-overlay').classList.add('hidden');
     document.documentElement.classList.remove('pin-prelock');
+    // An app-icon shortcut (#add-income, #budgets ...) that launched us while locked
+    handleLaunchHash();
   }
 
   async function attemptUnlock(rawVal, forceSubmit) {
@@ -1167,14 +1169,37 @@
       document.getElementById('pin-overlay').classList.add('hidden');
     }
 
+    render();
+    handleLaunchHash();
+    // Home-screen / app-icon shortcuts change the URL hash while the app is
+    // already open (no reload), so keep listening.
+    global.addEventListener('hashchange', handleLaunchHash);
+  }
+
+  // Shortcuts from the installed app icon: #add, #add-income, #add-transfer,
+  // or a page name such as #ledger / #budgets.
+  const QUICK_ADD_HASHES = {
+    add: 'expense',
+    'add-expense': 'expense',
+    'add-income': 'income',
+    'add-transfer': 'transfer'
+  };
+
+  function handleLaunchHash() {
+    if (!isUnlocked && App.state.getData().settings.pinEnabled) return;
     const hash = (global.location.hash || '').replace('#', '').trim();
-    if (hash === 'add') {
-      render();
-      openTxModal({ type: 'expense' });
+    if (!hash) return;
+    const clearHash = () => {
+      if (global.history && typeof global.history.replaceState === 'function') {
+        global.history.replaceState(null, '', global.location.pathname + global.location.search);
+      }
+    };
+    if (QUICK_ADD_HASHES[hash]) {
+      clearHash(); // so a reload doesn't reopen the form
+      openTxModal({ type: QUICK_ADD_HASHES[hash] });
     } else if (ROUTE_TITLES[hash]) {
+      clearHash();
       navigate(hash);
-    } else {
-      render();
     }
   }
 

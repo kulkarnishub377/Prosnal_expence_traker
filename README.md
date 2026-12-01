@@ -1,4 +1,4 @@
-# Personal Ledger — Offline Expense Tracker
+# Hishob — Offline Expense Tracker
 
 A practical, fast, pure **HTML / CSS / JavaScript** personal expense tracker designed to run directly in any browser, host cleanly on **GitHub Pages**, and install on mobile or desktop as a **100% offline Progressive Web App (PWA)**.
 
@@ -19,6 +19,12 @@ A practical, fast, pure **HTML / CSS / JavaScript** personal expense tracker des
 2. In your GitHub repo: **Settings -> Pages -> Deploy from a branch (`main` / root)**.
 3. Open the published `https://<username>.github.io/<repo>/` URL on your phone (Android Chrome or iOS Safari).
 4. Tap **Install App** (or **Share -> Add to Home Screen** on iOS). Once installed, the Service Worker caches all files and the app works **100% offline** with all data stored locally on your phone.
+
+#### Installed app name, icon and shortcuts
+- The app is called **Hishob**. Android shows the manifest's `short_name`, which is **`#Hishob`**: the leading `#` makes most launchers sort it to the top of the app drawer (launchers differ, so this is a convention, not a guarantee). To change the name, edit `name` / `short_name` in `manifest.webmanifest` and the two `<meta>` names in `index.html`.
+- Icons live in `assets/`. After changing `assets/icon.svg`, run `python tools/render_icons.py` (needs Pillow and Chrome/Edge) to rebuild the PNG set: 192/512, a full-bleed **maskable** icon, and the iPhone `apple-touch-icon`.
+- Long-press the app icon (Android/desktop) for shortcuts: **Add expense, Add income, Transactions, Budgets**.
+- **A name or icon change does not reach apps that are already installed.** Uninstall and install again (on iPhone: remove from Home Screen, then Share, Add to Home Screen). Bump `CACHE_NAME` in `sw.js` when you ship changes so browsers fetch fresh files.
 
 ### 2. Direct Browser Open (Desktop)
 Double-click `index.html` directly — all scripts use classic ordered loading (zero build step, zero CORS issues).
