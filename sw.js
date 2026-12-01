@@ -2,7 +2,7 @@
    Offline Service Worker — Cache-First App Shell for Reliable Offline Usage
    ========================================================================== */
 
-const CACHE_NAME = 'personal-ledger-v1.3.0';
+const CACHE_NAME = 'personal-ledger-v1.4.0';
 
 const CORE_ASSETS = [
   './',
@@ -84,10 +84,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first so updates (like PIN/UI changes) load immediately when online,
-  // while seamlessly falling back to the offline cache when offline.
+  // Network-first so updates load immediately when online, with the offline
+  // cache as the fallback. `cache: 'no-cache'` makes the browser revalidate with
+  // the server on every request (cheap 304 when unchanged). Without it, hosts such
+  // as GitHub Pages let stylesheets and scripts sit in the browser's HTTP cache
+  // for ~10 minutes, so a fresh index.html could load with stale CSS/JS.
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-cache' })
       .then((netRes) => {
         if (netRes && netRes.ok) {
           const copy = netRes.clone();
