@@ -370,10 +370,25 @@ a:hover {
   }
 }
 
-/* Print Statement Styling */
+/* Print Statement Styling — Proper A4 Portrait Pagination */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+.print-sheet-root {
+  display: none;
+}
+
 @media print {
-  .sidebar, .topbar, .mobile-nav, .no-print, .toast-container {
+  .sidebar, .topbar, .mobile-nav, .no-print, .toast-container, .modal-backdrop, .pin-overlay {
     display: none !important;
+  }
+  body.printing-a4-report .app-shell {
+    display: none !important;
+  }
+  body.printing-a4-report .print-sheet-root {
+    display: block !important;
   }
   .main-area {
     margin-left: 0 !important;
@@ -385,14 +400,14 @@ a:hover {
   }
   body, .card {
     background: #FFFFFF !important;
-    color: #000000 !important;
-    border-color: #CCCCCC !important;
+    color: #141413 !important;
+    border-color: #C8C8C4 !important;
   }
   .print-only-header {
     display: block !important;
     margin-bottom: 12px;
     padding-bottom: 8px;
-    border-bottom: 2px solid #000000;
+    border-bottom: 2px solid #141413;
   }
 }
 
