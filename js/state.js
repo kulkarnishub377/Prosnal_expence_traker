@@ -22,8 +22,23 @@
     });
   }
 
+  let lastSaveWarnAt = 0;
+  async function saveChecked() {
+    const res = await App.storage.saveLedger(ledger);
+    if (res && !res.idbOk && !res.mirrorOk) {
+      const now = Date.now();
+      if (now - lastSaveWarnAt > 30000) {
+        lastSaveWarnAt = now;
+        const msg = 'Could not save to this browser. Export a backup now to avoid losing data.';
+        if (App.ui && typeof App.ui.toast === 'function') App.ui.toast(msg);
+        else console.error(msg);
+      }
+    }
+    return res;
+  }
+
   async function persist() {
-    await App.storage.saveLedger(ledger);
+    await saveChecked();
     notify();
   }
 
@@ -386,6 +401,7 @@
       completedCount: existing ? (Number(existing.completedCount) || 0) : Math.max(0, Math.floor(Number(ruleInput.completedCount) || 0)),
       frequency: ruleInput.frequency || 'monthly',
       nextDueDate: ruleInput.nextDueDate || todayISO(),
+      anchorDay: Number((ruleInput.nextDueDate || todayISO()).slice(8, 10)) || 1,
       endDate: ruleInput.endDate || '',
       autoPost: Boolean(ruleInput.autoPost),
       paused: Boolean(ruleInput.paused),
@@ -488,12 +504,12 @@
       }
 
       if (lastProcessedDate) {
-        rule.nextDueDate = App.calc.advanceDate(lastProcessedDate, rule.frequency || 'monthly');
+        rule.nextDueDate = App.calc.advanceDate(lastProcessedDate, rule.frequency || 'monthly', rule.anchorDay);
       }
     });
 
     if (postedCount > 0) {
-      await App.storage.saveLedger(ledger);
+      await saveChecked();
     }
     return postedCount;
   }
@@ -526,7 +542,7 @@
     if (rule.totalInstallments > 0 && rule.completedCount >= rule.totalInstallments) {
       rule.paused = true;
     }
-    rule.nextDueDate = App.calc.advanceDate(rule.nextDueDate || payDate, rule.frequency || 'monthly');
+    rule.nextDueDate = App.calc.advanceDate(rule.nextDueDate || payDate, rule.frequency || 'monthly', rule.anchorDay);
     await persist();
     return rule;
   }
@@ -534,7 +550,7 @@
   async function skipRecurringOccurrence(ruleId) {
     const rule = ledger.recurring.find((r) => r.id === ruleId);
     if (!rule) return;
-    rule.nextDueDate = App.calc.advanceDate(rule.nextDueDate || todayISO(), rule.frequency || 'monthly');
+    rule.nextDueDate = App.calc.advanceDate(rule.nextDueDate || todayISO(), rule.frequency || 'monthly', rule.anchorDay);
     await persist();
   }
 

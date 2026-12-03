@@ -258,6 +258,7 @@
   function computeCategorySpendForMonth(transactions, ym) {
     const totals = {};
     let totalExpense = 0;
+    let fees = 0;
     (transactions || []).forEach((tx) => {
       if (!tx || tx.deletedAt || monthKey(tx.date) !== ym) return;
       if (tx.type === 'expense') {
@@ -265,9 +266,14 @@
           totals[p.categoryId] = round2((totals[p.categoryId] || 0) + p.amount);
           totalExpense = round2(totalExpense + p.amount);
         });
+      } else if (tx.type === 'transfer' && Number(tx.fee) > 0) {
+        // Transfer fees are real spending (matches summarizeTransactions) but
+        // have no category, so they count toward the total only.
+        fees = round2(fees + Number(tx.fee));
+        totalExpense = round2(totalExpense + Number(tx.fee));
       }
     });
-    return { totals, totalExpense };
+    return { totals, totalExpense, fees };
   }
 
   function computeBudgetsStatus(budgets, transactions, ym) {
@@ -344,8 +350,11 @@
     };
   }
 
-  function advanceDate(dateStr, frequency) {
+  // `anchorDay` is the day-of-month the rule was originally set for. Without it,
+  // clamping (e.g. Jan 31 -> Feb 28) would permanently shift the rule to the 28th.
+  function advanceDate(dateStr, frequency, anchorDay) {
     const parts = dateStr.split('-').map(Number);
+    const anchor = Number(anchorDay) >= 1 && Number(anchorDay) <= 31 ? Math.floor(Number(anchorDay)) : parts[2];
     const d = new Date(parts[0], parts[1] - 1, parts[2]);
     if (frequency === 'daily') {
       d.setDate(d.getDate() + 1);
@@ -354,20 +363,20 @@
     } else if (frequency === 'biweekly') {
       d.setDate(d.getDate() + 14);
     } else if (frequency === 'quarterly') {
-      const targetDay = parts[2];
+      const targetDay = anchor;
       d.setDate(1);
       d.setMonth(d.getMonth() + 3);
       const maxD = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
       d.setDate(Math.min(targetDay, maxD));
     } else if (frequency === 'yearly') {
-      const targetDay = parts[2];
+      const targetDay = anchor;
       d.setDate(1);
       d.setFullYear(d.getFullYear() + 1);
       const maxD = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
       d.setDate(Math.min(targetDay, maxD));
     } else {
       // monthly default
-      const targetDay = parts[2];
+      const targetDay = anchor;
       d.setDate(1);
       d.setMonth(d.getMonth() + 1);
       const maxD = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
@@ -393,10 +402,12 @@
     const dates = [];
     let cursor = rule.nextDueDate;
     let guard = 0;
-    while (cursor <= limitDate && guard < 36) {
+    // Safety cap only; callers advance nextDueDate from the last processed date,
+    // so any remainder is picked up on the next run.
+    while (cursor <= limitDate && guard < 500) {
       if (rule.endDate && cursor > rule.endDate) break;
       dates.push(cursor);
-      cursor = advanceDate(cursor, rule.frequency || 'monthly');
+      cursor = advanceDate(cursor, rule.frequency || 'monthly', rule.anchorDay);
       guard++;
     }
     return dates;
@@ -442,6 +453,14 @@
         return { category: cat, amount, prevAmount, share, delta, deltaPct };
       })
       .sort((a, b) => b.amount - a.amount);
+
+    if (cur.fees > 0 || prev.fees > 0) {
+      const feeCat = { id: '__fees', name: 'Transfer fees', color: '#50524E', short: 'FE' };
+      const share = cur.totalExpense > 0 ? Math.round((cur.fees / cur.totalExpense) * 1000) / 10 : 0;
+      const delta = round2(cur.fees - prev.fees);
+      const deltaPct = prev.fees > 0 ? Math.round(((cur.fees - prev.fees) / prev.fees) * 100) : null;
+      if (cur.fees > 0) rows.push({ category: feeCat, amount: cur.fees, prevAmount: prev.fees, share, delta, deltaPct });
+    }
 
     return { ym, prevYm, totalExpense: cur.totalExpense, prevTotalExpense: prev.totalExpense, rows };
   }

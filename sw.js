@@ -1,8 +1,8 @@
 /* ==========================================================================
-   Offline Service Worker — Cache-First App Shell for Reliable Offline Usage
+   Offline Service Worker — Network-First App Shell with Offline Cache Fallback
    ========================================================================== */
 
-const CACHE_NAME = 'personal-ledger-v1.5.0';
+const CACHE_NAME = 'personal-ledger-v1.5.1';
 
 const CORE_ASSETS = [
   './',
@@ -94,9 +94,12 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(req, { cache: 'no-cache' })
       .then((netRes) => {
-        if (netRes && netRes.ok) {
+        if (netRes && netRes.ok && netRes.status === 200) {
           const copy = netRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          // waitUntil keeps the worker alive until the cache write finishes.
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {})
+          );
         }
         return netRes;
       })
