@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0E4D3A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Hishob">
+  <meta name="application-name" content="Hishob">
+  <meta name="description" content="Track expenses, budgets, bills, goals and money you lend or borrow. Works offline and keeps your data on your device.">
+  <title>Hishob — Expense Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preload" href="./assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <script>
+    (function () {
+      // Remember where the app lives; 404.html and 500.html link back to it.
+      try {
+        if (location.protocol !== 'file:') localStorage.setItem('hishob_home', new URL('./', location.href).pathname);
+      } catch (_) {}
+      try {
+        var raw = localStorage.getItem('hishob_prefs'); // theme + lock flag only, never ledger data
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.settings) {
+            var t = parsed.settings.theme;
+            if (t === 'system') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            if (t) document.documentElement.setAttribute('data-theme', t);
+            if (parsed.settings.pinEnabled) document.documentElement.classList.add('pin-prelock');
+          }
+        }
+      } catch (_) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#app-content">Skip to content</a>
+  <div class="app-shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+    <!-- Desktop Sidebar / Mobile Drawer Navbar -->
+    <aside class="sidebar" id="app-sidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark">
+          <img src="./assets/icon.svg" alt="" class="brand-logo">
+          <span>Hishob<small>Your money, on this device</small></span>
+        </div>
+        <div class="row gap-1">
+          <button type="button" class="btn btn-ghost btn-sm btn-icon sidebar-close-btn" id="btn-sidebar-close" title="Hide navigation" aria-label="Hide navigation">✕</button>
+        </div>
+      </div>
+
+      <div class="sidebar-quick-add">
+        <button type="button" class="btn btn-primary btn-block btn-add-main" id="btn-add-side">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Add entry</span>
+          <span class="xs shortcut-hint">N</span>
+        </button>
+        <button type="button" class="sidebar-search" id="btn-search-side" aria-label="Search and jump to anything">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Search or jump to…</span>
+          <span class="kbd">Ctrl K</span>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <div class="nav-group-label">Money</div>
+        <button type="button" class="nav-item active" data-route="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-route="ledger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span>Transactions</span>
+        </button>
+        <button type="button" class="nav-item" data-route="budgets">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>Budgets</span>
+        </button>
+        <button type="button" class="nav-item" data-route="accounts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>Accounts</span>
+        </button>
+        <div class="nav-group-label">Plan ahead</div>
+        <button type="button" class="nav-item" data-route="recurring">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span>Recurring &amp; Bills</span>
+          <span class="nav-badge hidden" id="nav-due-badge">0</span>
+        </button>
+        <button type="button" class="nav-item" data-route="ious">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Borrow &amp; Give</span>
+          <span class="nav-badge hidden" id="nav-iou-badge">0</span>
+        </button>
+        <button type="button" class="nav-item" data-route="goals">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+          <span>Savings Goals</span>
+        </button>
+        <div class="nav-group-label">Insights &amp; data</div>
+        <button type="button" class="nav-item" data-route="reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Reports</span>
+        </button>
+        <button type="button" class="nav-item" data-route="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings &amp; backup</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="row-between">
+          <span id="storage-pill-text">Local Storage</span>
+          <span class="tag tag-ok" id="storage-status-badge">Ready</span>
+        </div>
+        <div class="sidebar-footer-actions">
+          <button type="button" class="btn btn-sm flex-1" id="btn-theme-toggle">Theme</button>
+          <button type="button" class="btn btn-sm flex-1" id="btn-quick-backup">Backup</button>
+          <button type="button" class="btn btn-sm btn-icon hidden" id="btn-lock-now" title="Lock App">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn btn-sm btn-icon mobile-menu-btn" id="btn-mobile-menu" title="Open Navigation" aria-label="Open navigation menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="mobile-brand-mini">
+            <img src="./assets/icon.svg" alt="" class="brand-logo">
+            <span class="page-title-sep">/</span>
+          </div>
+          <h1 class="page-title" id="page-title">Overview</h1>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="btn btn-sm btn-icon" id="btn-search-top" title="Search (Ctrl K)" aria-label="Search and jump to anything">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </button>
+          <button type="button" class="btn btn-sm hidden" id="btn-install-pwa" aria-label="Install app" title="Install app">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>
+            <span class="hide-mobile">Install app</span>
+          </button>
+          <button type="button" class="btn btn-sm btn-icon hidden" id="btn-lock-top" title="Lock App" aria-label="Lock App">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </button>
+          <button type="button" class="btn btn-sm btn-icon" id="btn-privacy-top" title="Toggle balance privacy" aria-label="Toggle balance privacy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <button type="button" class="btn btn-sm btn-icon" id="btn-theme-top" title="Toggle Dark/Light theme" aria-label="Toggle Dark/Light theme">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-add-top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span class="hide-mobile">Add entry</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-wrap" id="app-content"></main>
+    </div>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav class="mobile-nav" aria-label="Mobile navigation" id="mobile-nav">
+      <button type="button" class="mobile-nav-btn active" data-route="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-route="ledger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>Ledger</span>
+      </button>
+      <button type="button" class="mobile-nav-btn add-btn" id="btn-add-mobile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Add</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-route="budgets">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>Budgets</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" id="btn-mobile-more" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <span>Menu</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Quick Add / Edit Transaction Modal -->
+  <div class="modal-backdrop hidden" id="tx-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tx-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="tx-modal-title">Add transaction</h2>
+        <button type="button" class="btn btn-ghost btn-sm btn-icon" id="tx-modal-close" aria-label="Close">✕</button>
+      </div>
+      <form id="tx-form">
+        <div class="modal-body stack-sm">
+          <div class="segmented full" id="tx-type-tabs">
+            <button type="button" class="seg-btn active expense" data-type="expense">Expense</button>
+            <button type="button" class="seg-btn" data-type="income">Income</button>
+            <button type="button" class="seg-btn" data-type="transfer">Transfer</button>
+            <button type="button" class="seg-btn" data-type="iou">Borrow/Give</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="field span-2">
+              <label class="field-label" for="tx-amount">
+                <span>Amount</span>
+                <span class="xs muted" id="tx-calc-preview">Supports +, -, *, / (e.g. 240+65)</span>
+              </label>
+              <input type="text" inputmode="decimal" class="input input-lg-amount" id="tx-amount" placeholder="0.00" required autocomplete="off">
+              <div class="calc-ops-bar" id="tx-calc-ops">
+                <button type="button" class="btn btn-xs calc-op-btn" data-op="+">+</button>
+                <button type="button" class="btn btn-xs calc-op-btn" data-op="-">−</button>
+                <button type="button" class="btn btn-xs calc-op-btn" data-op="*">×</button>
+                <button type="button" class="btn btn-xs calc-op-btn" data-op="/">÷</button>
+                <button type="button" class="btn btn-xs calc-op-btn" data-op="=">=</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="tx-date">Date</label>
+              <div class="row gap-1">
+                <input type="date" class="input flex-1" id="tx-date" required>
+                <button type="button" class="btn btn-sm" id="tx-date-today" title="Today">Now</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="tx-time">Time</label>
+              <input type="time" class="input" id="tx-time">
+            </div>
+
+            <div class="field span-2" id="tx-account-wrap">
+              <label class="field-label" for="tx-account" id="tx-account-label">Account</label>
+              <select class="select" id="tx-account" required></select>
+            </div>
+
+            <div class="field hidden" id="tx-to-account-wrap">
+              <label class="field-label" for="tx-to-account">To Account</label>
+              <select class="select" id="tx-to-account"></select>
+            </div>
+
+            <div class="field span-2 hidden" id="tx-iou-wrap">
+              <div class="form-grid">
+                <div class="field">
+                  <label class="field-label" for="tx-iou-dir">Action</label>
+                  <select class="select" id="tx-iou-dir">
+                    <option value="lent">Give / Lend (Someone owes me)</option>
+                    <option value="borrowed">Borrow (I owe someone)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="tx-iou-person">Person Name</label>
+                  <input type="text" class="input" id="tx-iou-person" list="iou-person-datalist" placeholder="e.g. Rahul, Ananya" autocomplete="off">
+                  <datalist id="iou-person-datalist"></datalist>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="tx-iou-due">Due Date (Optional)</label>
+                  <input type="date" class="input" id="tx-iou-due">
+                </div>
+                <div class="field">
+                  <label class="field-label">Ledger Balance</label>
+                  <label class="row gap-1 small mt-1">
+                    <input type="checkbox" class="checkbox-input" id="tx-iou-affect-acc" checked>
+                    <span>Update account balance</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="field span-2" id="tx-category-wrap">
+              <label class="field-label" for="tx-category">
+                <span>Category</span>
+                <button type="button" class="btn btn-ghost btn-xs" id="tx-toggle-split">Split</button>
+              </label>
+              <select class="select hidden" id="tx-category" aria-hidden="true" tabindex="-1"></select>
+              <div class="cat-picker" id="tx-cat-picker" role="radiogroup" aria-label="Category"></div>
+            </div>
+
+            <div class="field span-2 hidden" id="tx-splits-wrap">
+              <div class="row-between mb-1">
+                <span class="xs bold secondary">Split Across Categories</span>
+                <button type="button" class="btn btn-sm" id="tx-add-split-row">+ Add Split</button>
+              </div>
+              <div id="tx-splits-list" class="stack-sm"></div>
+              <div class="xs muted mt-1" id="tx-split-summary"></div>
+            </div>
+
+            <div class="field span-2">
+              <label class="field-label" for="tx-merchant">Payee / Description</label>
+              <input type="text" class="input" id="tx-merchant" list="merchant-datalist" placeholder="e.g. Groceries Store, Salary, Rent" autocomplete="off">
+              <datalist id="merchant-datalist"></datalist>
+              <div class="chip-row hidden" id="tx-recent-chips" aria-label="Recent payees"></div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="tx-tags">Tags (comma separated)</label>
+              <input type="text" class="input" id="tx-tags" list="tags-datalist" placeholder="e.g. essential, reimbursable" autocomplete="off">
+              <datalist id="tags-datalist"></datalist>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="tx-receipt-input">Receipt Photo (Local)</label>
+              <div class="row gap-1">
+                <input type="file" accept="image/*" id="tx-receipt-input" class="input input-file-compact">
+                <button type="button" class="btn btn-sm btn-danger-outline hidden" id="tx-receipt-clear">Clear</button>
+              </div>
+            </div>
+
+            <div class="field span-2 hidden" id="tx-receipt-preview-wrap">
+              <img id="tx-receipt-preview" class="receipt-preview" alt="Receipt attachment preview">
+            </div>
+
+            <div class="field span-2">
+              <label class="field-label" for="tx-notes">Notes</label>
+              <textarea class="textarea" id="tx-notes" rows="2" placeholder="Optional details, invoice ref, or memo"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger-outline hidden" id="tx-btn-delete">Delete</button>
+          <button type="button" class="btn hidden" id="tx-btn-duplicate">Copy</button>
+          <div class="flex-1 hide-mobile"></div>
+          <button type="button" class="btn" id="tx-btn-cancel">Cancel</button>
+          <button type="button" class="btn hidden" id="tx-btn-save-new">Save &amp; add another</button>
+          <button type="submit" class="btn btn-primary" id="tx-btn-save">Save entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Generic Reusable Modal -->
+  <div class="modal-backdrop hidden" id="generic-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" id="generic-modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="generic-modal-title">Dialog</h2>
+        <button type="button" class="btn btn-ghost btn-sm btn-icon" id="generic-modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="generic-modal-body"></div>
+      <div class="modal-footer hidden" id="generic-modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- PIN Lock Overlay -->
+  <div class="pin-overlay hidden" id="pin-overlay">
+    <div class="pin-box">
+      <img src="./assets/icon.svg" alt="" class="brand-logo">
+      <h1 class="pin-title">Hishob</h1>
+      <p class="pin-lock-state">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        Locked
+      </p>
+      <p class="pin-prompt" id="pin-prompt-label">Enter your 4-digit PIN to open. Tap the dots if the keypad is not showing.</p>
+      <form id="pin-unlock-form" class="stack-sm" novalidate>
+        <div class="pin-dots" id="pin-dots"><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span></div>
+        <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" enterkeyhint="done" autocomplete="off" class="pin-native-input" id="pin-native-input" aria-label="Enter 4-digit PIN" required>
+        <div class="xs expense-text pin-err-slot" id="pin-error"></div>
+        <button type="submit" class="btn btn-primary btn-block" id="pin-submit-btn">Unlock</button>
+      </form>
+      <p class="pin-foot">Your records stay on this device.</p>
+    </div>
+  </div>
+
+  <!-- Command Palette (Ctrl/Cmd + K) -->
+  <div class="cmdk-backdrop hidden" id="cmdk-backdrop" role="dialog" aria-modal="true" aria-label="Search and jump to anything">
+    <div class="cmdk">
+      <div class="cmdk-input-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="cmdk-input" id="cmdk-input" placeholder="Search transactions, or jump to a page…" autocomplete="off" spellcheck="false" aria-label="Search">
+        <span class="kbd">Esc</span>
+      </div>
+      <div class="cmdk-list" id="cmdk-list" role="listbox"></div>
+      <div class="cmdk-foot hide-mobile"><span>↑↓ to move</span><span>Enter to open</span><span>Esc to close</span></div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toast-root" aria-live="polite"></div>
+
+  <!-- Dedicated A4 Print Statement Root -->
+  <div id="print-sheet-root" class="print-sheet-root" aria-hidden="true"></div>
+
+  <!-- Scripts (ordered classic defer so file:// and offline PWA both work cleanly) -->
+  <script defer src="./js/namespace.js"></script>
+  <script defer src="./js/calc.js"></script>
+  <script defer src="./js/storage.js"></script>
+  <script defer src="./js/auth-ui.js"></script>
+  <script defer src="./js/backup.js"></script>
+  <script defer src="./js/charts.js"></script>
+  <script defer src="./js/seed.js"></script>
+  <script defer src="./js/state.js"></script>
+  <script defer src="./js/views/overview.js"></script>
+  <script defer src="./js/views/ledger.js"></script>
+  <script defer src="./js/views/budgets.js"></script>
+  <script defer src="./js/views/accounts.js"></script>
+  <script defer src="./js/views/recurring.js"></script>
+  <script defer src="./js/views/goals.js"></script>
+  <script defer src="./js/views/reports.js"></script>
+  <script defer src="./js/views/settings.js"></script>
+  <script defer src="./js/palette.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>

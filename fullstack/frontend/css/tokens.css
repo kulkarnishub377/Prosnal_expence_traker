@@ -1,0 +1,191 @@
+/* ==========================================================================
+   Ledger Design Tokens — Bottle Green & Marigold
+   A calm green-ink base (money, growth) with a single warm marigold accent
+   (the coin). Fonts are bundled locally so the PWA stays 100% offline.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../assets/fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../assets/fonts/bricolage-grotesque-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("../assets/fonts/figtree-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("../assets/fonts/figtree-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-canvas: #F0F3EE;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F6F8F4;
+  --bg-muted: #E6EBE5;
+  --bg-hover: #EEF2EC;
+  --bg-active: #DFF0E6;
+
+  /* Borders */
+  --border-hairline: #DDE3DB;
+  --border-strong: #C3CCC1;
+  --border-focus: #0E4D3A;
+
+  /* Ink */
+  --text-primary: #101A16;
+  --text-secondary: #43524B;
+  --text-muted: #69776F;
+  --text-inverse: #FFFFFF;
+
+  /* Brand */
+  --accent-primary: #0E4D3A;
+  --accent-primary-hover: #0A3B2C;
+  --accent-primary-soft: #DFF0E6;
+  --accent-primary-text: #0B4231;
+
+  --accent-neutral: #17231E;
+  --accent-neutral-hover: #26362F;
+
+  /* The coin — one warm accent, used sparingly */
+  --accent-coin: #F2A900;
+  --accent-coin-soft: #FFF2CC;
+  --accent-coin-ink: #5A3C00;
+
+  /* Semantic */
+  --income-color: #0C7A4D;
+  --income-soft: #DDF3E8;
+  --expense-color: #C23B2B;
+  --expense-soft: #FBE7E3;
+  --warning-color: #A8620A;
+  --warning-soft: #FCEFD6;
+  --transfer-color: #4B5C54;
+  --transfer-soft: #E8EEEA;
+
+  /* Hero (one bold moment per screen) */
+  --hero-bg: linear-gradient(145deg, #0B3F30 0%, #0E4D3A 55%, #115B44 100%);
+  --hero-ink: #F2FAF5;
+  --hero-ink-dim: rgba(242, 250, 245, 0.68);
+  --hero-line: rgba(242, 250, 245, 0.16);
+  --hero-chip: rgba(242, 250, 245, 0.12);
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-full: 999px;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Layout metrics */
+  --sidebar-w: 248px;
+  --topbar-h: 60px;
+  --mobile-nav-h: 62px;
+
+  /* Typography */
+  --font-sans: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Bricolage Grotesque", "Figtree", -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgba(16, 40, 30, 0.05), 0 1px 1px rgba(16, 40, 30, 0.03);
+  --shadow-raised: 0 6px 18px rgba(16, 40, 30, 0.09);
+  --shadow-modal: 0 24px 60px rgba(8, 28, 20, 0.28);
+  --shadow-popover: 0 8px 24px rgba(8, 28, 20, 0.16);
+  --focus-ring: 0 0 0 3px rgba(14, 77, 58, 0.22);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur-med: 220ms;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-canvas: #0A110E;
+  --bg-surface: #121C17;
+  --bg-subtle: #17231D;
+  --bg-muted: #1D2B24;
+  --bg-hover: #1A2821;
+  --bg-active: #17382B;
+
+  --border-hairline: #22332A;
+  --border-strong: #35493F;
+  --border-focus: #3FD08F;
+
+  --text-primary: #EAF3EE;
+  --text-secondary: #B3C4BB;
+  --text-muted: #82958B;
+  --text-inverse: #08130E;
+
+  --accent-primary: #2FBF85;
+  --accent-primary-hover: #45D09A;
+  --accent-primary-soft: #17382B;
+  --accent-primary-text: #6FE0B0;
+
+  --accent-neutral: #E4EFE9;
+  --accent-neutral-hover: #FFFFFF;
+
+  --accent-coin: #FFC53D;
+  --accent-coin-soft: #34290C;
+  --accent-coin-ink: #FFE3A0;
+
+  --income-color: #4FD39A;
+  --income-soft: #15352A;
+  --expense-color: #F0776A;
+  --expense-soft: #3A1E1A;
+  --warning-color: #F0AE55;
+  --warning-soft: #33260F;
+  --transfer-color: #A5B8AE;
+  --transfer-soft: #1F2D26;
+
+  --hero-bg: linear-gradient(145deg, #0D3A2C 0%, #0F4A39 55%, #12563F 100%);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-raised: 0 8px 22px rgba(0, 0, 0, 0.4);
+  --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.6);
+  --shadow-popover: 0 10px 28px rgba(0, 0, 0, 0.5);
+  --focus-ring: 0 0 0 3px rgba(63, 208, 143, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-med: 0ms;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

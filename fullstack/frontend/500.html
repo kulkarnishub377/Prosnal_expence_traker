@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0E4D3A">
+  <title>Something went wrong — Hishob</title>
+  <!--
+    Shown when the app cannot start or the server fails. It is self-contained
+    (inline styles and logo) so it still works when css/ or js/ files are the
+    thing that failed. Static hosts do not serve a 500 page by themselves; the
+    local server (tools/serve.py) and the app's own crash screen use it.
+  -->
+  <style>
+    :root {
+      --bg: #F0F3EE; --card: #FFFFFF; --ink: #101A16; --ink-2: #43524B; --ink-3: #69776F;
+      --line: #DDE3DB; --green: #0E4D3A; --green-hover: #0A3B2C; --on-green: #FFFFFF;
+      --warn-bg: #FCEFD6; --warn-ink: #7A4A00;
+    }
+    :root[data-theme="dark"] {
+      --bg: #0A110E; --card: #121C17; --ink: #EAF3EE; --ink-2: #B3C4BB; --ink-3: #82958B;
+      --line: #22332A; --green: #2FBF85; --green-hover: #45D09A; --on-green: #08130E;
+      --warn-bg: #33260F; --warn-ink: #F0AE55;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); }
+    body {
+      font-family: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+      display: grid; place-items: center; min-height: 100vh; min-height: 100dvh; padding: 24px 20px;
+    }
+    main { width: 100%; max-width: 440px; text-align: center; }
+    .code {
+      display: flex; align-items: center; justify-content: center; gap: 0.02em;
+      margin: 0 0 8px; font-weight: 800; letter-spacing: -0.04em; line-height: 1;
+      font-size: clamp(96px, 28vw, 148px);
+    }
+    .code svg { width: 0.78em; height: 0.78em; flex-shrink: 0; margin: 0 0.03em; }
+    h1 { margin: 0 0 10px; font-size: 24px; letter-spacing: -0.015em; }
+    p { margin: 0 auto 20px; max-width: 36ch; color: var(--ink-2); }
+    .safe {
+      display: block; margin: 0 auto 24px; max-width: 36ch; padding: 10px 14px; border-radius: 10px;
+      background: var(--warn-bg); color: var(--warn-ink); font-size: 14px; text-align: left;
+    }
+    .actions { display: flex; flex-direction: column; gap: 10px; max-width: 320px; margin: 0 auto; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 20px;
+      border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+      font: inherit; font-weight: 650; text-decoration: none; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--ink-3); }
+    .btn-primary { background: var(--green); border-color: var(--green); color: var(--on-green); }
+    .btn-primary:hover { background: var(--green-hover); border-color: var(--green-hover); }
+    .btn:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+    .status { min-height: 20px; margin-top: 12px; font-size: 13px; color: var(--ink-3); }
+    .brand { display: inline-flex; align-items: center; gap: 8px; margin-top: 28px; font-weight: 700; color: var(--ink-2); font-size: 14px; }
+    .brand svg { width: 22px; height: 22px; border-radius: 6px; }
+  </style>
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('sk_personal_ledger_mirror_v1');
+        var t = raw && JSON.parse(raw).settings && JSON.parse(raw).settings.theme;
+        if (t === 'system' || !t) t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (_) {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      }
+    })();
+  </script>
+</head>
+<body>
+  <main>
+    <div class="code" role="img" aria-label="Error 500">
+      5
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs><linearGradient id="coin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC93C"/><stop offset="1" stop-color="#EE9F00"/></linearGradient></defs>
+        <circle cx="50" cy="50" r="49" fill="url(#coin)"/>
+        <circle cx="50" cy="50" r="37" fill="none" stroke="#B06F00" stroke-opacity=".4" stroke-width="4.5"/>
+        <g fill="none" stroke="#6B3F00" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(50 50) scale(.96) translate(-316 -262)">
+          <g transform="translate(0 -2)"><path d="M297 243H335"/><path d="M297 257H335"/><path d="M305 243H318a13 13 0 0 1 0 26H305l22 21"/></g>
+        </g>
+      </svg>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="49" fill="url(#coin)"/>
+        <circle cx="50" cy="50" r="37" fill="none" stroke="#B06F00" stroke-opacity=".4" stroke-width="4.5"/>
+        <g fill="none" stroke="#6B3F00" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(50 50) scale(.96) translate(-316 -262)">
+          <g transform="translate(0 -2)"><path d="M297 243H335"/><path d="M297 257H335"/><path d="M305 243H318a13 13 0 0 1 0 26H305l22 21"/></g>
+        </g>
+      </svg>
+    </div>
+    <h1>Something went wrong</h1>
+    <p>Hishob couldn’t finish what it was doing. This is a problem on our side, not something you did.</p>
+    <span class="safe" id="safe">Your entries are stored on this device and haven’t been deleted.</span>
+    <div class="actions">
+      <a class="btn btn-primary" id="home" href="./">Try again</a>
+      <button class="btn" type="button" id="save" hidden>Download my data</button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <div class="brand" aria-hidden="true">
+      <svg viewBox="0 0 512 512"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#136B50"/><stop offset="1" stop-color="#0A3B2C"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="url(#b)"/><path d="M138 118c0-9 7-16 16-16h26c9 0 16 7 16 16v204h170c9 0 16 7 16 16v22c0 9-7 16-16 16H154c-9 0-16-7-16-16V118z" fill="#F2FAF5"/></svg>
+      Hishob
+    </div>
+  </main>
+  <script>
+    (function () {
+      var KEY = 'sk_personal_ledger_mirror_v1';
+      try { var home = localStorage.getItem('hishob_home'); if (home) document.getElementById('home').setAttribute('href', home); } catch (_) {}
+
+      // If a copy of the ledger is readable on this device, let the person save it
+      // before trying anything else. It is the same format "Restore from backup" accepts.
+      var raw = null;
+      try { raw = localStorage.getItem(KEY); } catch (_) {}
+      var saveBtn = document.getElementById('save');
+      if (raw) {
+        saveBtn.hidden = false;
+        saveBtn.addEventListener('click', function () {
+          var stamp = new Date().toISOString().slice(0, 10);
+          var url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+          var a = document.createElement('a');
+          a.href = url; a.download = 'hishob-backup-' + stamp + '.json';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          document.getElementById('status').textContent = 'Saved. Keep this file somewhere safe.';
+        });
+      } else {
+        document.getElementById('safe').textContent = 'No copy of your entries could be read here. If you use Hishob on this device, open it and download a backup from Settings.';
+      }
+    })();
+  </script>
+</body>
+</html>

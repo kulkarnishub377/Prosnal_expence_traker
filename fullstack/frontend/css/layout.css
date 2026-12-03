@@ -1,0 +1,627 @@
+/* ==========================================================================
+   App Shell & Responsive Layout
+   Desktop: grouped sidebar + sticky topbar. Mobile: bottom tab bar with a
+   raised "Add" button and slide-up bottom sheets.
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--accent-primary-text);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.num, .amount-text {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  z-index: 200;
+  background: var(--accent-neutral);
+  color: var(--bg-surface);
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 10px;
+}
+
+/* App Shell */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* ---------- Desktop Sidebar ---------- */
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+}
+
+.sidebar-brand {
+  height: var(--topbar-h);
+  padding: 0 var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.brand-mark small {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+  margin-top: -2px;
+}
+
+.brand-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(10, 59, 44, 0.28);
+}
+
+.sidebar-quick-add {
+  padding: var(--space-2) var(--space-4) var(--space-3);
+}
+
+.sidebar-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  margin-top: 8px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 13px;
+  text-align: left;
+  transition: border-color var(--dur-fast), background var(--dur-fast);
+}
+
+.sidebar-search:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+}
+
+.sidebar-search svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.sidebar-search .kbd {
+  margin-left: auto;
+}
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 var(--space-3) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-group-label {
+  margin: 14px 10px 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--text-muted);
+}
+
+.nav-group-label:first-child {
+  margin-top: 4px;
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+
+.nav-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.nav-item.active {
+  background: var(--bg-active);
+  color: var(--accent-primary-text);
+  font-weight: 650;
+}
+
+.nav-item.active::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent-coin);
+}
+
+.nav-item svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.nav-badge {
+  margin-left: auto;
+  min-width: 20px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background: var(--accent-coin);
+  color: #3B2700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-footer {
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.sidebar-footer-actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* ---------- Main Workspace ---------- */
+.main-area {
+  flex: 1;
+  margin-left: var(--sidebar-w);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.topbar {
+  height: var(--topbar-h);
+  background: color-mix(in srgb, var(--bg-canvas) 82%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid var(--border-hairline);
+  padding: 0 var(--space-5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.mobile-brand-mini {
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.mobile-brand-mini .brand-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.page-title-sep {
+  display: none;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* ---------- Page Content ---------- */
+.content-wrap {
+  flex: 1;
+  padding: var(--space-5);
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.content-wrap > * {
+  animation: view-in var(--dur-med) var(--ease-out) both;
+}
+
+@keyframes view-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Grids */
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.grid-main-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.stack-sm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.stack-md {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.btn.mobile-menu-btn,
+.btn.sidebar-close-btn,
+.sidebar-backdrop {
+  display: none;
+}
+
+.mobile-nav {
+  display: none;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  :root { --sidebar-w: 216px; }
+  .content-wrap { padding: var(--space-4); }
+}
+
+@media (max-width: 960px) {
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-main-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .btn.mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  body.mobile-nav-open {
+    overflow: hidden;
+  }
+
+  body.mobile-nav-open .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 20, 14, 0.55);
+    z-index: 50;
+    animation: fade-in var(--dur-med) both;
+  }
+
+  body.mobile-nav-open .sidebar {
+    display: flex;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 290px;
+    max-width: 86vw;
+    z-index: 55;
+    box-shadow: var(--shadow-modal);
+    animation: drawer-in var(--dur-med) var(--ease-out) both;
+  }
+
+  body.mobile-nav-open .btn.sidebar-close-btn {
+    display: inline-flex;
+  }
+
+  .main-area {
+    margin-left: 0;
+    padding-bottom: calc(var(--mobile-nav-h) + env(safe-area-inset-bottom, 0px) + 18px);
+  }
+
+  :root { --topbar-h: 56px; }
+
+  .topbar {
+    padding: 0 var(--space-3);
+  }
+
+  .mobile-brand-mini {
+    display: flex;
+  }
+
+  .page-title {
+    font-size: 18px;
+  }
+
+  .content-wrap {
+    padding: var(--space-3);
+  }
+
+  .grid-2, .grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hide-mobile {
+    display: none !important;
+  }
+
+  /* The bottom bar already has Add; the drawer has Theme. Keep the topbar uncluttered. */
+  #btn-add-top,
+  #btn-theme-top {
+    display: none;
+  }
+
+  /* Bottom tab bar with raised centre button */
+  .mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    height: var(--mobile-nav-h);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 22px;
+    box-shadow: var(--shadow-raised);
+    z-index: 40;
+  }
+
+  .mobile-nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 2px;
+    cursor: pointer;
+    position: relative;
+    border-radius: 18px;
+    transition: color var(--dur-fast);
+  }
+
+  .mobile-nav-btn svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .mobile-nav-btn.active {
+    color: var(--accent-primary-text);
+  }
+
+  .mobile-nav-btn.active::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    width: 18px;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--accent-coin);
+  }
+
+  .mobile-nav-btn.add-btn {
+    background: var(--accent-primary);
+    color: var(--text-inverse);
+    width: 54px;
+    height: 54px;
+    margin: -16px auto 0;
+    border-radius: 50%;
+    box-shadow: 0 8px 18px rgba(10, 59, 44, 0.4), 0 0 0 5px var(--bg-canvas);
+    justify-content: center;
+    gap: 0;
+  }
+
+  .mobile-nav-btn.add-btn span {
+    display: none;
+  }
+
+  .mobile-nav-btn.add-btn svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .mobile-nav-btn.add-btn::after {
+    display: none;
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes drawer-in {
+  from { transform: translateX(-24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* ---------- Print Statement Styling — A4 Portrait ---------- */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+.print-sheet-root {
+  display: none;
+}
+
+@media print {
+  .sidebar, .sidebar-backdrop, .topbar, .mobile-nav, .no-print, .toast-container, .modal-backdrop, .pin-overlay, .cmdk-backdrop {
+    display: none !important;
+  }
+  body.printing-a4-report .app-shell {
+    display: none !important;
+  }
+  body.printing-a4-report .print-sheet-root {
+    display: block !important;
+  }
+  .main-area {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+  .content-wrap {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+  .content-wrap > * {
+    animation: none !important;
+  }
+  body, .card {
+    background: #FFFFFF !important;
+    color: #141413 !important;
+    border-color: #C8C8C4 !important;
+  }
+  .print-only-header {
+    display: block !important;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #141413;
+  }
+}
+
+.print-only-header {
+  display: none;
+}
